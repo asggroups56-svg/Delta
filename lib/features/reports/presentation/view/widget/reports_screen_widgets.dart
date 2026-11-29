@@ -4,11 +4,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:my_template/core/custom_widgets/custom_form_field/custom_form_field.dart';
 import 'package:my_template/core/theme/app_colors.dart';
+import 'package:my_template/core/theme/app_text_style.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Page header
-// ─────────────────────────────────────────────────────────────────────────────
 class ReportsPageHeaderWidget extends StatelessWidget {
   final VoidCallback onExport;
   final VoidCallback onToggleLanguage;
@@ -58,12 +56,12 @@ class ReportsPageHeaderWidget extends StatelessWidget {
                     children: [
                       Text(
                         isArabic ? 'مركز التقارير' : 'REPORT CENTER',
-                        style: TextStyle(color: accent, fontSize: 9.sp, fontWeight: FontWeight.w800, letterSpacing: 0.8),
+                        style: AppTextStyle.bodySmall(context).copyWith(color: accent, fontSize: 9.sp, fontWeight: FontWeight.w800, letterSpacing: 0.8),
                       ),
                       Gap(2.h),
                       Text(
                         isArabic ? 'التقارير والتحليلات' : 'Reports & analytics',
-                        style: TextStyle(color: AppColor.titleFormFiledColor(context), fontSize: 17.sp, fontWeight: FontWeight.w800),
+                        style: AppTextStyle.bodyMedium(context).copyWith(color: AppColor.titleFormFiledColor(context), fontSize: 17.sp, fontWeight: FontWeight.w800),
                       ),
                     ],
                   ),
@@ -116,9 +114,9 @@ class _ReportHeaderMetric extends StatelessWidget {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: TextStyle(color: AppColor.titleFormFiledColor(context), fontSize: 14.sp, fontWeight: FontWeight.w800, height: 1.0)),
+          Text(value, style: AppTextStyle.bodySmall(context).copyWith(color: AppColor.titleFormFiledColor(context), fontSize: 14.sp, fontWeight: FontWeight.w800, height: 1.0)),
           Gap(3.h),
-          Text(label, style: TextStyle(color: AppColor.darkTextColor(context), fontSize: 9.5.sp)),
+          Text(label, style: AppTextStyle.bodySmall(context).copyWith(color: AppColor.darkTextColor(context), fontSize: 9.5.sp)),
         ],
       ),
     ],
@@ -143,7 +141,7 @@ class _HeaderActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = AppColor.primaryColor(context);
-    final foreground = filled ? Colors.white : accent;
+    final foreground = filled ? AppColor.whiteColor(context): accent;
 
     return Tooltip(
       message: tooltip,
@@ -170,7 +168,7 @@ class _HeaderActionButton extends StatelessWidget {
                     Gap(5.w),
                     Text(
                       label!,
-                      style: TextStyle(
+                      style: AppTextStyle.bodySmall(context).copyWith(
                         color: foreground,
                         fontSize: 11.sp,
                         fontWeight: FontWeight.w700,
@@ -219,7 +217,7 @@ class ReportsSearchFieldWidget extends StatelessWidget {
         controller: controller,
         onChanged: onChanged,
         hintText: hintText ?? AppLocaleKey.searchReports.tr(),
-        hintStyle: TextStyle(
+        hintStyle: AppTextStyle.bodySmall(context).copyWith(
           color: AppColor.darkTextColor(context).withValues(alpha: 0.65),
           fontSize: 12.5.sp,
           fontWeight: FontWeight.w400,
@@ -259,7 +257,7 @@ class ReportsSearchSummaryWidget extends StatelessWidget {
               '${AppLocaleKey.searchResultsFor.tr()} "$query"',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
+              style: AppTextStyle.bodySmall(context).copyWith(
                 fontSize: 10.5.sp,
                 color: AppColor.darkTextColor(context),
               ),
@@ -273,7 +271,7 @@ class ReportsSearchSummaryWidget extends StatelessWidget {
             ),
             child: Text(
               '$resultCount',
-              style: TextStyle(
+              style: AppTextStyle.bodySmall(context).copyWith(
                 fontSize: 10.sp,
                 fontWeight: FontWeight.w700,
                 color: accent,
@@ -336,8 +334,8 @@ class ReportsCategoryFilterWidget extends StatelessWidget {
                   children: [
                     Text(
                       categories[category],
-                      style: TextStyle(
-                        color: isSelected ? Colors.white : AppColor.darkTextColor(context),
+                      style: AppTextStyle.bodySmall(context).copyWith(
+                        color: isSelected ? AppColor.whiteColor(context) : AppColor.darkTextColor(context),
                         fontSize: 11.sp,
                         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                       ),
@@ -346,13 +344,13 @@ class ReportsCategoryFilterWidget extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
                       decoration: BoxDecoration(
-                        color: isSelected ? Colors.white.withValues(alpha: 0.18) : accent.withValues(alpha: 0.08),
+                        color: isSelected ? AppColor.whiteColor(context).withValues(alpha: 0.18) : accent.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(7.r),
                       ),
                       child: Text(
                         '${reportCounts[category]}',
-                        style: TextStyle(
-                          color: isSelected ? Colors.white : accent,
+                        style: AppTextStyle.bodySmall(context).copyWith(
+                          color: isSelected ? AppColor.whiteColor(context) : accent,
                           fontSize: 9.sp,
                           fontWeight: FontWeight.w700,
                         ),
@@ -584,7 +582,7 @@ class _ReportsCategoryAccordionListWidgetState
                     section.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    style: AppTextStyle.bodySmall(context).copyWith(
                       color: isExpanded
                           ? accent
                           : AppColor.titleFormFiledColor(context),
@@ -596,7 +594,7 @@ class _ReportsCategoryAccordionListWidgetState
                   Gap(3.h),
                   Text(
                     '${section.reports.length} ${isArabic ? 'تقارير' : 'reports'}',
-                    style: TextStyle(
+                    style: AppTextStyle.bodySmall(context).copyWith(
                       color: AppColor.darkTextColor(context),
                       fontSize: 11.sp,
                       height: 1.3,
@@ -724,7 +722,7 @@ class ReportsEmptyStateWidget extends StatelessWidget {
                         ? 'لا توجد تقارير في هذا القسم'
                         : 'No reports in this section'),
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: AppTextStyle.bodySmall(context).copyWith(
                 fontSize: 13.5.sp,
                 fontWeight: FontWeight.w700,
                 color: AppColor.titleFormFiledColor(context),
@@ -740,7 +738,7 @@ class ReportsEmptyStateWidget extends StatelessWidget {
                         ? 'اختر قسماً آخر أو اعرض كل التقارير'
                         : 'Select another category or view all reports'),
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: AppTextStyle.bodySmall(context).copyWith(
                 fontSize: 11.sp,
                 height: 1.55,
                 color: AppColor.darkTextColor(context),
@@ -762,10 +760,10 @@ class ReportsEmptyStateWidget extends StatelessWidget {
                     hasSearch
                         ? AppLocaleKey.clearSearch.tr()
                         : AppLocaleKey.allReports.tr(),
-                    style: TextStyle(
+                    style: AppTextStyle.bodySmall(context).copyWith(
                       fontSize: 11.5.sp,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: AppColor.whiteColor(context),
                     ),
                   ),
                 ),
