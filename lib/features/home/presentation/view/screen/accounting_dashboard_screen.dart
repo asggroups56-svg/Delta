@@ -8,6 +8,7 @@ import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
 import 'package:my_template/core/utils/navigator_methods.dart';
 import 'package:my_template/features/lookup/presentation/widgets/accounts_tree_section.dart';
+import 'package:my_template/features/lookup/presentation/widgets/cost_centers_tree_section.dart';
 import 'package:my_template/features/auth/presentation/view/cubit/auth_cubit.dart';
 import 'package:my_template/features/home/presentation/view/widget/ai_fab_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/bank_card_widget.dart';
@@ -39,7 +40,8 @@ class AccountingDashboardScreen extends StatefulWidget {
 
 class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  int _currentView = 0; // 0 = شجرة الحسابات (Tree View), 1 = لوحة المؤشرات والعمليات (Dashboard)
+  int _currentView =
+      0; // 0 = شجرة الحسابات (Tree View), 1 = لوحة المؤشرات والعمليات (Dashboard)
 
   bool get _isAr => context.locale.languageCode == 'ar';
   String _t(String ar, String en) => _isAr ? ar : en;
@@ -82,17 +84,27 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
             children: [
               DashboardTopHeaderWidget(
                 title: AppLocaleKey.moduleAccounting.tr(),
-                subtitle: _t('دليل الحسابات واللوحة المالية', 'Chart of Accounts & Dashboard'),
+                subtitle: _t(
+                  'دليل الحسابات واللوحة المالية',
+                  'Chart of Accounts & Dashboard',
+                ),
                 onToggleLanguage: _toggleLanguage,
                 onOpenDrawer: () => _scaffoldKey.currentState?.openDrawer(),
               ),
               _buildViewSwitcher(context),
               Gap(10.h),
               if (_currentView == 0)
-                // ── شجرة الحسابات بالكامل من أعلى إلى أسفل ──
+                // ── شجرة الحسابات ثم شجرة مراكز التكلفة ──
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: const AccountsTreeSection(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const AccountsTreeSection(),
+                      Gap(16.h),
+                      const CostCentersTreeSection(),
+                    ],
+                  ),
                 )
               else
                 // ── بطاقات العمليات والمؤشرات ──
@@ -101,60 +113,60 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
                   child: Column(
                     children: [
                       const SalesCardWidget(),
-                    Gap(16.h),
-                    const PurchasesCardWidget(),
-                    Gap(16.h),
-                    const BankCardWidget(),
-                    Gap(16.h),
-                    const CashCardWidget(),
-                    Gap(16.h),
-                    TaxAdjustmentsCardWidget(
-                      onTap: () {
-                        NewEntryBottomSheetWidget.show(
-                          context,
-                          AppLocaleKey.taxAdjustments.tr(),
-                        );
-                      },
-                    ),
-                    Gap(16.h),
-                    TaxReturnsCardWidget(
-                      onTap: () {
-                        NewEntryBottomSheetWidget.show(
-                          context,
-                          AppLocaleKey.taxReturnsCard.tr(),
-                        );
-                      },
-                    ),
-                    Gap(16.h),
-                    Ifrs16CardWidget(
-                      onTap: () {
-                        NewEntryBottomSheetWidget.show(
-                          context,
-                          AppLocaleKey.ifrs16Asset.tr(),
-                        );
-                      },
-                    ),
-                    Gap(16.h),
-                    ZakatCardWidget(
-                      onTap: () {
-                        NewEntryBottomSheetWidget.show(
-                          context,
-                          AppLocaleKey.zakatLabel.tr(),
-                        );
-                      },
-                    ),
-                  ],
+                      Gap(16.h),
+                      const PurchasesCardWidget(),
+                      Gap(16.h),
+                      const BankCardWidget(),
+                      Gap(16.h),
+                      const CashCardWidget(),
+                      Gap(16.h),
+                      TaxAdjustmentsCardWidget(
+                        onTap: () {
+                          NewEntryBottomSheetWidget.show(
+                            context,
+                            AppLocaleKey.taxAdjustments.tr(),
+                          );
+                        },
+                      ),
+                      Gap(16.h),
+                      TaxReturnsCardWidget(
+                        onTap: () {
+                          NewEntryBottomSheetWidget.show(
+                            context,
+                            AppLocaleKey.taxReturnsCard.tr(),
+                          );
+                        },
+                      ),
+                      Gap(16.h),
+                      Ifrs16CardWidget(
+                        onTap: () {
+                          NewEntryBottomSheetWidget.show(
+                            context,
+                            AppLocaleKey.ifrs16Asset.tr(),
+                          );
+                        },
+                      ),
+                      Gap(16.h),
+                      ZakatCardWidget(
+                        onTap: () {
+                          NewEntryBottomSheetWidget.show(
+                            context,
+                            AppLocaleKey.zakatLabel.tr(),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-              ),
               Gap(widget.embeddedInShell ? 110.h : 80.h),
             ],
           ),
         ),
       ),
     );
- 
   }
-   Widget _buildViewSwitcher(BuildContext context) {
+
+  Widget _buildViewSwitcher(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Container(
@@ -258,4 +270,3 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
     );
   }
 }
- 

@@ -77,6 +77,12 @@ class AuthResponseModel extends Equatable {
   final bool isSuccess;
   final String userId;
   final String message;
+  final String branchId;
+  final String databaseId;
+  final String userName;
+  final String branchName;
+  final String databaseDisplayName;
+  final Map<String, String> dbsDisplayNamesOnly;
 
   const AuthResponseModel({
     required this.token,
@@ -84,25 +90,78 @@ class AuthResponseModel extends Equatable {
     required this.isSuccess,
     required this.userId,
     required this.message,
+    this.branchId = '',
+    this.databaseId = '',
+    this.userName = '',
+    this.branchName = '',
+    this.databaseDisplayName = '',
+    this.dbsDisplayNamesOnly = const <String, String>{},
   });
 
-  factory AuthResponseModel.fromJson(Map<String, dynamic> json) =>
-      AuthResponseModel(
-        token: json['token'] as String? ?? '',
-        refreshToken: json['refreshToken'] as String? ?? '',
-        isSuccess: json['isSuccess'] as bool? ?? false,
-        userId: json['userId'] as String? ?? '',
-        message: json['message'] as String? ?? '',
-      );
+  /// Alias matching the API's `success` field name.
+  bool get success => isSuccess;
+
+  factory AuthResponseModel.fromJson(Map<String, dynamic> json) {
+    final rawDisplayNames = json['dbsDisplayNamesOnly'];
+
+    return AuthResponseModel(
+      token: _asString(json['token']),
+      refreshToken: _asString(json['refreshToken']),
+      // The API returns `success`; older payloads used `isSuccess`.
+      isSuccess: _asBool(json['success'] ?? json['isSuccess']),
+      userId: _asString(json['userId']),
+      message: _asString(json['message']),
+      branchId: _asString(json['branchId']),
+      databaseId: _asString(json['databaseId']),
+      userName: _asString(json['userName']),
+      branchName: _asString(json['branchName']),
+      databaseDisplayName: _asString(json['databaseDisplayName']),
+      dbsDisplayNamesOnly: rawDisplayNames is Map
+          ? rawDisplayNames.map(
+              (key, value) => MapEntry(key.toString(), value?.toString() ?? ''),
+            )
+          : const <String, String>{},
+    );
+  }
 
   Map<String, dynamic> toJson() => {
     'token': token,
     'refreshToken': refreshToken,
-    'isSuccess': isSuccess,
+    'success': isSuccess,
     'userId': userId,
     'message': message,
+    'branchId': branchId,
+    'databaseId': databaseId,
+    'userName': userName,
+    'branchName': branchName,
+    'databaseDisplayName': databaseDisplayName,
+    'dbsDisplayNamesOnly': dbsDisplayNamesOnly,
   };
 
   @override
-  List<Object?> get props => [token, refreshToken, isSuccess, userId, message];
+  List<Object?> get props => [
+    token,
+    refreshToken,
+    isSuccess,
+    userId,
+    message,
+    branchId,
+    databaseId,
+    userName,
+    branchName,
+    databaseDisplayName,
+    dbsDisplayNamesOnly,
+  ];
+}
+
+String _asString(dynamic value) => value?.toString() ?? '';
+
+bool _asBool(dynamic value) {
+  if (value is bool) return value;
+  if (value is num) return value != 0;
+  if (value is String) {
+    final normalized = value.toLowerCase();
+    return normalized == 'true' || normalized == '1';
+  }
+  return false;
 }

@@ -2,25 +2,17 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:my_template/core/cache/shared_pref/shared_pref.dart';
 import 'package:my_template/core/routes/routes_name.dart';
 import 'package:my_template/core/services/services_locator.dart';
 import 'package:my_template/core/theme/app_colors.dart';
-import 'package:my_template/core/theme/app_text_style.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
 import 'package:my_template/core/utils/navigator_methods.dart';
 import 'package:my_template/features/auth/presentation/view/cubit/auth_cubit.dart';
 import 'package:my_template/features/home/presentation/view/widget/ai_chat_bottom_sheet_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/ai_fab_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/annual_financial_overview_widget.dart';
-import 'package:my_template/features/home/presentation/view/widget/category_filters_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/dashboard_top_header_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/delta_welcome_banner_widget.dart';
-import 'package:my_template/features/home/presentation/view/widget/documents_header_widget.dart';
-import 'package:my_template/features/home/presentation/view/widget/folder_list_widget.dart';
-import 'package:my_template/features/home/presentation/view/widget/grid_modules_widget.dart';
-import 'package:my_template/features/home/presentation/view/widget/quick_shortcuts_widget.dart';
-import 'package:my_template/features/home/presentation/view/widget/recent_activities_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/side_drawer_widget.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -78,79 +70,79 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> gridModules = [
-      {
-        'id': 'discussion',
-        'title': AppLocaleKey.moduleDiscuss.tr(),
-        'icon': Icons.chat_bubble_outline_rounded,
-        'gradient': [AppColor.royalIndigo, AppColor.electricCyan],
-        'badge': '3',
-      },
-      {
-        'id': 'knowledge',
-        'title': AppLocaleKey.moduleKnowledge.tr(),
-        'icon': Icons.collections_bookmark_outlined,
-        'gradient': [AppColor.indigoLight, AppColor.skyBlue],
-        'badge': 'New',
-      },
-      {
-        'id': 'dashboards',
-        'title': AppLocaleKey.moduleReports.tr(),
-        'icon': Icons.dashboard_customize_outlined,
-        'gradient': [AppColor.purpleAccent, AppColor.royalIndigo],
-      },
-      {
-        'id': 'accounting',
-        'title': AppLocaleKey.moduleAccounting.tr(),
-        'icon': Icons.account_balance_outlined,
-        'gradient': [AppColor.emeraldTeal, AppColor.mintTeal],
-      },
-      {
-        'id': 'documents',
-        'title': AppLocaleKey.moduleDocuments.tr(),
-        'icon': Icons.folder_special_outlined,
-        'gradient': [AppColor.warningOrange, const Color(0xFFFBBF24)],
-      },
-      {
-        'id': 'apps',
-        'title': AppLocaleKey.moduleApps.tr(),
-        'icon': Icons.grid_view_rounded,
-        'gradient': [AppColor.electricCyan, AppColor.skyBlue],
-      },
-      {
-        'id': 'settings',
-        'title': AppLocaleKey.moduleSettings.tr(),
-        'icon': Icons.settings_outlined,
-        'gradient': [const Color(0xFF475569), const Color(0xFF64748B)],
-      },
-    ];
+    // final List<Map<String, dynamic>> gridModules = [
+    //   {
+    //     'id': 'discussion',
+    //     'title': AppLocaleKey.moduleDiscuss.tr(),
+    //     'icon': Icons.chat_bubble_outline_rounded,
+    //     'gradient': [AppColor.royalIndigo, AppColor.electricCyan],
+    //     'badge': '3',
+    //   },
+    //   {
+    //     'id': 'knowledge',
+    //     'title': AppLocaleKey.moduleKnowledge.tr(),
+    //     'icon': Icons.collections_bookmark_outlined,
+    //     'gradient': [AppColor.indigoLight, AppColor.skyBlue],
+    //     'badge': 'New',
+    //   },
+    //   {
+    //     'id': 'dashboards',
+    //     'title': AppLocaleKey.moduleReports.tr(),
+    //     'icon': Icons.dashboard_customize_outlined,
+    //     'gradient': [AppColor.purpleAccent, AppColor.royalIndigo],
+    //   },
+    //   {
+    //     'id': 'accounting',
+    //     'title': AppLocaleKey.moduleAccounting.tr(),
+    //     'icon': Icons.account_balance_outlined,
+    //     'gradient': [AppColor.emeraldTeal, AppColor.mintTeal],
+    //   },
+    //   {
+    //     'id': 'documents',
+    //     'title': AppLocaleKey.moduleDocuments.tr(),
+    //     'icon': Icons.folder_special_outlined,
+    //     'gradient': [AppColor.warningOrange, const Color(0xFFFBBF24)],
+    //   },
+    //   {
+    //     'id': 'apps',
+    //     'title': AppLocaleKey.moduleApps.tr(),
+    //     'icon': Icons.grid_view_rounded,
+    //     'gradient': [AppColor.electricCyan, AppColor.skyBlue],
+    //   },
+    //   {
+    //     'id': 'settings',
+    //     'title': AppLocaleKey.moduleSettings.tr(),
+    //     'icon': Icons.settings_outlined,
+    //     'gradient': [const Color(0xFF475569), const Color(0xFF64748B)],
+    //   },
+    // ];
 
-    final List<Map<String, dynamic>> documentFolders = [
-      {
-        'name': AppLocaleKey.folderInsurance.tr(),
-        'count': AppLocaleKey.folderInsuranceCount.tr(),
-        'icon': Icons.security_rounded,
-        'color': AppColor.emeraldTeal,
-      },
-      {
-        'name': AppLocaleKey.folderLoans.tr(),
-        'count': AppLocaleKey.folderLoansCount.tr(),
-        'icon': Icons.account_balance_wallet_outlined,
-        'color': AppColor.royalIndigo,
-      },
-      {
-        'name': AppLocaleKey.folderRegistrations.tr(),
-        'count': AppLocaleKey.folderRegistrationsCount.tr(),
-        'icon': Icons.assignment_outlined,
-        'color': AppColor.purpleAccent,
-      },
-      {
-        'name': AppLocaleKey.folderContracts.tr(),
-        'count': AppLocaleKey.folderContractsCount.tr(),
-        'icon': Icons.description_outlined,
-        'color': AppColor.warningOrange,
-      },
-    ];
+    // final List<Map<String, dynamic>> documentFolders = [
+    //   {
+    //     'name': AppLocaleKey.folderInsurance.tr(),
+    //     'count': AppLocaleKey.folderInsuranceCount.tr(),
+    //     'icon': Icons.security_rounded,
+    //     'color': AppColor.emeraldTeal,
+    //   },
+    //   {
+    //     'name': AppLocaleKey.folderLoans.tr(),
+    //     'count': AppLocaleKey.folderLoansCount.tr(),
+    //     'icon': Icons.account_balance_wallet_outlined,
+    //     'color': AppColor.royalIndigo,
+    //   },
+    //   {
+    //     'name': AppLocaleKey.folderRegistrations.tr(),
+    //     'count': AppLocaleKey.folderRegistrationsCount.tr(),
+    //     'icon': Icons.assignment_outlined,
+    //     'color': AppColor.purpleAccent,
+    //   },
+    //   {
+    //     'name': AppLocaleKey.folderContracts.tr(),
+    //     'count': AppLocaleKey.folderContractsCount.tr(),
+    //     'icon': Icons.description_outlined,
+    //     'color': AppColor.warningOrange,
+    //   },
+    // ];
 
     return Scaffold(
       key: _scaffoldKey,

@@ -893,7 +893,7 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
         borderRadius: BorderRadius.circular(10.r),
       ),
       child: Text(
-        '$count ${_t('مستوي', 'sub')}',
+        ' ${_t('المستوي', 'sub')}$count',
         style: TextStyle(
           fontSize: 8.5.sp,
           fontWeight: FontWeight.w700,

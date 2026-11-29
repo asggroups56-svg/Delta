@@ -87,6 +87,19 @@ abstract interface class LookupRepo {
     int pageSize = 20,
   });
 
+  /// Loads the flat cost-center rows used to build the cost-center tree on the
+  /// Accounts page. Mirrors the `CostCenter/GetLight` request shape.
+  Future<Either<Failure, CostCentersTreeResponse>> getCostCentersTree({
+    required String languageCode,
+    int? costCenterNo,
+    String? centerName,
+    int? centerType,
+    int? centerLevel,
+    int centerKind = 0,
+    int page = 1,
+    int pageSize = 10,
+  });
+
   Future<Either<Failure, CashVoucherLightResponse>> getCashVoucherLight({
     required String languageCode,
     required int voucherType,
@@ -255,30 +268,23 @@ class LookupRepoImpl implements LookupRepo {
     return handleDioRequest(
       request: () async {
         final trimmedName = accountName?.trim();
-        final body = <String, dynamic>{
-          'idAsString': null,
-          'SearchWord': (trimmedName != null && trimmedName.isNotEmpty)
-              ? trimmedName
-              : accountNo?.toString(),
-          'FromAccountNo': accountNo,
-          'ToAccountNo': accountNo,
-          'IncludeAccountsHasCostCenters': true,
-          'page': page.toString(),
-          'pageSize': pageSize.toString(),
-        };
-        if (accountType != null) body['AccountType'] = accountType;
-        if (accountLevel != null) body['AccountLevel'] = accountLevel;
-
         final response = await apiConsumer.post(
           EndPoints.chartOfAccountLight,
-          body: body,
+          body: <String, dynamic>{
+            'AccountNo': accountNo,
+            'AccountName': (trimmedName != null && trimmedName.isNotEmpty)
+                ? trimmedName
+                : null,
+            'AccountType': accountType,
+            'AccountLevel': accountLevel,
+            'page': page.toString(),
+            'pageSize': pageSize.toString(),
+          },
           options: Options(
             headers: {'Accept-Language': languageCode == 'ar' ? 'ar' : 'en'},
           ),
         );
-        return AccountsTreeResponse.fromJson(
-          response as Map<String, dynamic>,
-        );
+        return AccountsTreeResponse.fromJson(response as Map<String, dynamic>);
       },
     );
   }
@@ -371,6 +377,41 @@ class LookupRepoImpl implements LookupRepo {
           ),
         );
         return CostCenterLightResponse.fromJson(
+          response as Map<String, dynamic>,
+        );
+      },
+    );
+  }
+
+  @override
+  Future<Either<Failure, CostCentersTreeResponse>> getCostCentersTree({
+    required String languageCode,
+    int? costCenterNo,
+    String? centerName,
+    int? centerType,
+    int? centerLevel,
+    int centerKind = 0,
+    int page = 1,
+    int pageSize = 10,
+  }) {
+    return handleDioRequest(
+      request: () async {
+        final response = await apiConsumer.post(
+          EndPoints.costCenterLight,
+          body: <String, dynamic>{
+            'CostCenterNo': costCenterNo,
+            'CenterName': centerName,
+            'CenterType': centerType,
+            'CenterLevel': centerLevel,
+            'CenterKind': centerKind,
+            'page': page.toString(),
+            'pageSize': pageSize.toString(),
+          },
+          options: Options(
+            headers: {'Accept-Language': languageCode == 'ar' ? 'ar' : 'en'},
+          ),
+        );
+        return CostCentersTreeResponse.fromJson(
           response as Map<String, dynamic>,
         );
       },
