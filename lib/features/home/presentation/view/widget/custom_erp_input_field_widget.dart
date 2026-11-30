@@ -29,7 +29,7 @@ class CustomErpInputFieldWidget extends StatelessWidget {
           label,
           style: AppTextStyle.bodyMedium(context).copyWith(
             fontWeight: FontWeight.w600,
-            color: AppColor.whiteColor(context).withValues(alpha: 0.7),
+            color: AppColor.backColor(context).withValues(alpha: 0.7),
           ),
         ),
         Gap(6.h),
@@ -41,13 +41,13 @@ class CustomErpInputFieldWidget extends StatelessWidget {
           style: AppTextStyle.bodyMedium(context).copyWith(
             fontWeight: FontWeight.w500,
             fontSize: 12.sp,
-            color: AppColor.whiteColor(context),
+            color: AppColor.backColor(context),
           ),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: AppTextStyle.bodySmall(context).copyWith(
               fontSize: 11.sp,
-              color: AppColor.whiteColor(context).withValues(alpha: 0.3),
+              color: AppColor.backColor(context).withValues(alpha: 0.3),
             ),
             filled: true,
             fillColor: AppColor.textFormFillColor(context),

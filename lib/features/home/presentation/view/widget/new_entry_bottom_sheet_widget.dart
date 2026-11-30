@@ -38,7 +38,7 @@ class NewEntryBottomSheetWidget extends StatelessWidget {
           topRight: Radius.circular(24.r),
         ),
         border: Border.all(
-          color: AppColor.whiteColor(context).withValues(alpha: 0.08),
+          color: AppColor.backColor(context).withValues(alpha: 0.08),
         ),
       ),
       child: SingleChildScrollView(
@@ -52,7 +52,7 @@ class NewEntryBottomSheetWidget extends StatelessWidget {
                 width: 40.w,
                 height: 4.h,
                 decoration: BoxDecoration(
-                  color: AppColor.whiteColor(context).withValues(alpha: 0.24),
+                  color: AppColor.backColor(context).withValues(alpha: 0.24),
                   borderRadius: BorderRadius.circular(4.r),
                 ),
               ),
@@ -77,14 +77,14 @@ class NewEntryBottomSheetWidget extends StatelessWidget {
                   onPressed: () => Navigator.pop(context),
                   icon: Icon(
                     Icons.close_rounded,
-                    color: AppColor.whiteColor(context).withValues(alpha: 0.7),
+                    color: AppColor.backColor(context).withValues(alpha: 0.7),
                     size: 20.r,
                   ),
                 ),
               ],
             ),
             Divider(
-              color: AppColor.whiteColor(context).withValues(alpha: 0.1),
+              color: AppColor.backColor(context).withValues(alpha: 0.1),
               height: 20.h,
             ),
             CustomErpInputFieldWidget(
@@ -127,7 +127,7 @@ class NewEntryBottomSheetWidget extends StatelessWidget {
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(
-                        color: AppColor.whiteColor(
+                        color: AppColor.backColor(
                           context,
                         ).withValues(alpha: 0.24),
                       ),
@@ -141,7 +141,7 @@ class NewEntryBottomSheetWidget extends StatelessWidget {
                       AppLocaleKey.saveDraft.tr(),
                       style: TextStyle(
                         fontSize: 12.sp,
-                        color: AppColor.whiteColor(
+                        color: AppColor.backColor(
                           context,
                         ).withValues(alpha: 0.7),
                       ),
