@@ -25,9 +25,9 @@ class _BanksSliderWidgetState extends State<BanksSliderWidget> {
   void initState() {
     super.initState();
     _scrollController = ScrollController();
-    _bankList = (widget.banks != null && widget.banks!.isNotEmpty)
-        ? widget.banks!
-        : BANKSDATAModel.sampleBanks;
+    // Only use the sample list when no list was supplied at all. An explicit
+    // empty list means the endpoint returned no banks, so it must stay empty.
+    _bankList = widget.banks ?? BANKSDATAModel.sampleBanks;
 
     _startScrolling();
   }
@@ -35,9 +35,7 @@ class _BanksSliderWidgetState extends State<BanksSliderWidget> {
   @override
   void didUpdateWidget(covariant BanksSliderWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.banks != oldWidget.banks &&
-        widget.banks != null &&
-        widget.banks!.isNotEmpty) {
+    if (widget.banks != oldWidget.banks && widget.banks != null) {
       setState(() {
         _bankList = widget.banks!;
       });
