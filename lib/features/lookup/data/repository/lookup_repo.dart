@@ -7,6 +7,7 @@ import '../../../../core/network/end_points.dart';
 import '../../../home/data/models/banks_data_model.dart';
 import '../models/accounts_tree_model.dart';
 import '../models/assistant_code_light_model.dart';
+import '../models/assistant_code_tree_model.dart';
 import '../models/chart_of_account_light_model.dart';
 import '../models/cash_voucher_light_model.dart';
 import '../models/category_light_model.dart';
@@ -34,6 +35,17 @@ abstract interface class LookupRepo {
     String? searchWord,
     int page = 1,
     int pageSize = 100,
+  });
+
+  Future<Either<Failure, AssistantCodesTreeResponse>> getAssistantCodesTree({
+    required String languageCode,
+    int? assCode,
+    int? mainAccountNo,
+    String? assName,
+    int? accountType,
+    int? accountLevel,
+    int page = 1,
+    int pageSize = 10,
   });
 
   Future<Either<Failure, ChartOfAccountLightResponse>> getChartOfAccountLight({
@@ -200,6 +212,42 @@ class LookupRepoImpl implements LookupRepo {
           ),
         );
         return AssistantCodeLightResponse.fromJson(response);
+      },
+    );
+  }
+
+  @override
+  Future<Either<Failure, AssistantCodesTreeResponse>> getAssistantCodesTree({
+    required String languageCode,
+    int? assCode,
+    int? mainAccountNo,
+    String? assName,
+    int? accountType,
+    int? accountLevel,
+    int page = 1,
+    int pageSize = 10,
+  }) {
+    return handleDioRequest(
+      request: () async {
+        final trimmedName = assName?.trim();
+        final response = await apiConsumer.post(
+          EndPoints.assistantCode,
+          body: <String, dynamic>{
+            'AssCode': assCode,
+            'MainAccountNo': mainAccountNo,
+            'AssName': (trimmedName != null && trimmedName.isNotEmpty)
+                ? trimmedName
+                : null,
+            'AccountType': accountType,
+            'AccountLevel': accountLevel,
+            'page': page.toString(),
+            'pageSize': pageSize.toString(),
+          },
+          options: Options(
+            headers: {'Accept-Language': languageCode == 'ar' ? 'ar' : 'en'},
+          ),
+        );
+        return AssistantCodesTreeResponse.fromJson(response);
       },
     );
   }

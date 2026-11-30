@@ -8,6 +8,7 @@ import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
 import 'package:my_template/core/utils/navigator_methods.dart';
 import 'package:my_template/features/lookup/presentation/widgets/accounts_tree_section.dart';
+import 'package:my_template/features/lookup/presentation/widgets/assistant_codes_tree_section.dart';
 import 'package:my_template/features/lookup/presentation/widgets/cost_centers_tree_section.dart';
 import 'package:my_template/features/auth/presentation/view/cubit/auth_cubit.dart';
 import 'package:my_template/features/home/presentation/view/widget/ai_fab_widget.dart';
@@ -94,13 +95,15 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
               _buildViewSwitcher(context),
               Gap(10.h),
               if (_currentView == 0)
-                // ── شجرة الحسابات ثم شجرة مراكز التكلفة ──
+                // ── الشجرات الثلاث تحت بعض: شجرة الحسابات، الحساب المساعد، مراكز التكلفة ──
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const AccountsTreeSection(),
+                      Gap(16.h),
+                      const AssistantCodesTreeSection(),
                       Gap(16.h),
                       const CostCentersTreeSection(),
                     ],
