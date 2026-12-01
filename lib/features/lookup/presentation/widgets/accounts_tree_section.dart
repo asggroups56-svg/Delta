@@ -34,11 +34,15 @@ class AccountsTreeSection extends StatefulWidget {
   /// is deferred until the section is actually opened by the user.
   final bool autoLoad;
 
+  /// Notifies the parent when the whole tree section card is folded/unfolded.
+  final ValueChanged<bool>? onSectionOpenChanged;
+
   const AccountsTreeSection({
     super.key,
     this.pageSize = 100,
     this.embedded = false,
     this.autoLoad = true,
+    this.onSectionOpenChanged,
   });
 
   @override
@@ -53,23 +57,24 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
   @override
   bool get wantKeepAlive => true;
 
-  static const _accent = Color(0xFF7C3AED);
-  static const _gradientStart = Color(0xFF3F3D9E);
-  static const _gradientMiddle = Color(0xFF6D28D9);
-  static const _gradientEnd = Color(0xFF9333EA);
+  static const _accent = Color(0xFF4F46E5);
+  static const _gradientStart = Color(0xFF3730A3);
+  static const _gradientMiddle = Color(0xFF4F46E5);
+  static const _gradientEnd = Color(0xFF7C3AED);
   static const _debitColor = Color(0xFF10B981);
   static const _creditColor = Color(0xFFF97316);
   static const _levelColors = <Color>[
     Color(0xFF4F46E5), // level 1 - indigo
-    Color(0xFF0284C7), // level 2 - sky
-    Color(0xFF0D9488), // level 3 - teal
-    Color(0xFFD97706), // level 4 - amber
+    Color(0xFF6366F1), // level 2 - light indigo
+    Color(0xFF7C3AED), // level 3 - violet
+    Color(0xFF0284C7), // level 4 - sky
     Color(0xFFE11D48), // level 5+ - rose
   ];
 
   final TextEditingController _searchController = TextEditingController();
   final Set<int> _collapsed = <int>{};
   int? _natureFilter; // null = all, 0 = debit, 1 = credit
+  bool _sectionOpen = true;
 
   Timer? _debounce;
   List<AccountsTreeModel> _accounts = <AccountsTreeModel>[];
@@ -193,6 +198,16 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
     _onSearchChanged('');
   }
 
+  bool get isSectionOpen => _sectionOpen;
+
+  void setSectionOpen(bool open) {
+    if (_sectionOpen == open) return;
+    setState(() => _sectionOpen = open);
+    widget.onSectionOpenChanged?.call(open);
+  }
+
+  void _toggleSection() => setSectionOpen(!_sectionOpen);
+
   void _toggleNode(int accountNo) {
     setState(() {
       if (!_collapsed.add(accountNo)) {
@@ -252,16 +267,7 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
       (max, account) => account.accountLevel > max ? account.accountLevel : max,
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _buildContent(context, forest, foreground, maxLevel),
-        if (_hasMore) ...[
-          Gap(12.h),
-          _buildLoadMore(context),
-        ],
-      ],
-    );
+    return _buildContent(context, forest, foreground, maxLevel);
   }
 
   // ── Tree Header & Controls ────────────────────────────────────────────────
@@ -272,199 +278,265 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
     Color foreground,
     int maxLevel,
   ) {
-    if (_isLoading) return _buildSkeleton(context);
-
-    if (_error != null && _accounts.isEmpty) {
-      return _buildErrorState(context, foreground);
-    }
-
-    if (_accounts.isEmpty) {
-      return _buildEmptyState(foreground);
-    }
-
     return Container(
       decoration: BoxDecoration(
         color: AppColor.cardColor(context),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: AppColor.borderColor(context)),
+        border: Border.all(
+          color: _accent.withValues(alpha: 0.30),
+          width: 1.2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
+            color: _accent.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // ── Header Row ──
-          Row(
-            children: [
-              // ايقونة المدرسة بجانب كلمة شجرة الحسابات
-              Container(
-                padding: EdgeInsets.all(8.r),
-                decoration: BoxDecoration(
-                  color: AppColor.primaryColor(context).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(
-                    color: AppColor.primaryColor(context).withValues(alpha: 0.22),
-                  ),
-                ),
-                child: Icon(
-                  Icons.school_rounded,
-                  size: 20.r,
-                  color: AppColor.primaryColor(context),
-                ),
+          // ── Top Color Accent Stripe ──
+          Container(
+            height: 3.5.h,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [_gradientStart, _gradientMiddle, _gradientEnd],
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
               ),
-              Gap(10.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _t('شجرة الحسابات', 'Chart of Accounts'),
-                      style: TextStyle(
-                        fontSize: 15.5.sp,
-                        fontWeight: FontWeight.w800,
-                        color: foreground,
-                        fontFamily: 'Tajawal',
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                    Gap(2.h),
-                    Text(
-                      '${_totalRecords > 0 ? _totalRecords : _accounts.length} ${_t('حساب', 'accounts')}${maxLevel > 0 ? ' · $maxLevel ${_t('مستويات', 'levels')}' : ''}',
-                      style: TextStyle(
-                        fontSize: 10.5.sp,
-                        color: AppColor.darkTextColor(context),
-                        fontFamily: 'Tajawal',
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _actionIconButton(
-                context,
-                icon: _collapsed.isEmpty
-                    ? Icons.unfold_less_rounded
-                    : Icons.unfold_more_rounded,
-                tooltip: _collapsed.isEmpty
-                    ? _t('طي الكل', 'Collapse all')
-                    : _t('توسيع الكل', 'Expand all'),
-                onTap: _accounts.isEmpty ? null : _toggleAll,
-              ),
-              Gap(6.w),
-              _actionIconButton(
-                context,
-                icon: Icons.refresh_rounded,
-                tooltip: _t('تحديث', 'Refresh'),
-                onTap: _isLoading ? null : () => _fetch(page: 1, reset: true),
-              ),
-              Gap(8.w),
-              // وفي النهاية أيقونة الشجرة
-              Container(
-                padding: EdgeInsets.all(8.r),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [_gradientStart, _gradientEnd],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(12.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: _accent.withValues(alpha: 0.28),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Icon(
-                  Icons.account_tree_rounded,
-                  size: 20.r,
-                  color: Colors.white,
-                ),
-              ),
-            ],
+            ),
           ),
-         
 
-          // ── Nature Filter Chips ──
-        
-          Gap(12.h),
-          Divider(
-            height: 1,
-            color: AppColor.borderColor(context).withValues(alpha: 0.45),
-          ),
-          Gap(10.h),
-
-          // ── Tree Nodes or Filter Empty State ──
-          if (forest.isEmpty)
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: 24.h),
-              child: Center(
-                child: Column(
+          // ── Header Row (tappable to fold/unfold the whole tree card) ──
+          Material(
+            color: _accent.withValues(alpha: 0.06),
+            child: InkWell(
+              onTap: _toggleSection,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+                child: Row(
                   children: [
-                    Icon(
-                      Icons.filter_list_off_rounded,
-                      size: 32.r,
-                      color: foreground.withValues(alpha: 0.4),
-                    ),
-                    Gap(8.h),
-                    Text(
-                      _t('لا توجد حسابات مطابقة للفلتر', 'No accounts match the filter'),
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: foreground.withValues(alpha: 0.6),
-                        fontFamily: 'Tajawal',
+                    // ايقونة المدرسة بجانب كلمة شجرة الحسابات
+                    Container(
+                      padding: EdgeInsets.all(7.5.r),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [_gradientStart, _gradientEnd],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(11.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _accent.withValues(alpha: 0.25),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.school_rounded,
+                        size: 18.r,
+                        color: Colors.white,
                       ),
                     ),
-                    Gap(8.h),
-                    TextButton(
-                      onPressed: () {
-                        setState(() {
-                          _natureFilter = null;
-                        });
-                        if (_query.isNotEmpty) _clearSearch();
-                      },
-                      child: Text(_t('إعادة تعيين الفلتر', 'Reset filter')),
+                    Gap(9.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _t('شجرة الحسابات', 'Chart of Accounts'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14.5.sp,
+                              fontWeight: FontWeight.w800,
+                              color: foreground,
+                              fontFamily: 'Tajawal',
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                          Gap(2.h),
+                          Text(
+                            '${_totalRecords > 0 ? _totalRecords : _accounts.length} ${_t('حساب', 'accounts')}${maxLevel > 0 ? ' · $maxLevel ${_t('مستويات', 'levels')}' : ''}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5.sp,
+                              color: _accent.withValues(alpha: 0.85),
+                              fontFamily: 'Tajawal',
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    _actionIconButton(
+                      context,
+                      icon: _collapsed.isEmpty
+                          ? Icons.unfold_less_rounded
+                          : Icons.unfold_more_rounded,
+                      tooltip: _collapsed.isEmpty
+                          ? _t('طي الفروع', 'Collapse branches')
+                          : _t('توسيع الفروع', 'Expand branches'),
+                      onTap: _accounts.isEmpty ? null : _toggleAll,
+                    ),
+                    Gap(5.w),
+                    _actionIconButton(
+                      context,
+                      icon: Icons.refresh_rounded,
+                      tooltip: _t('تحديث', 'Refresh'),
+                      onTap: _isLoading ? null : () => _fetch(page: 1, reset: true),
+                    ),
+                    Gap(5.w),
+                    // زر لم / فتح الشجرة بالكامل
+                    Tooltip(
+                      message: _sectionOpen
+                          ? _t('لم الشجرة', 'Collapse tree')
+                          : _t('فتح الشجرة', 'Expand tree'),
+                      child: InkWell(
+                        onTap: _toggleSection,
+                        borderRadius: BorderRadius.circular(10.r),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 6.r,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _accent.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(10.r),
+                            border: Border.all(
+                              color: _accent.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: AnimatedRotation(
+                            turns: _sectionOpen ? 0 : 0.5,
+                            duration: const Duration(milliseconds: 200),
+                            child: Icon(
+                              Icons.keyboard_arrow_up_rounded,
+                              size: 19.r,
+                              color: _accent,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ],
-                ),
-              ),
-            )
-          else
-            for (var i = 0; i < forest.length; i++) ...[
-              _buildTreeNode(
-                context,
-                forest[i],
-                foreground,
-                depth: 0,
-                isLast: i == forest.length - 1,
-              ),
-              if (i < forest.length - 1)
-                Divider(
-                  height: 14.h,
-                  thickness: 0.8,
-                  color: AppColor.borderColor(context).withValues(alpha: 0.35),
-                ),
-            ],
-
-          if (_error != null) ...[
-            Gap(10.h),
-            Center(
-              child: TextButton.icon(
-                onPressed: () => _fetch(page: 1, reset: true),
-                icon: const Icon(Icons.refresh_rounded, size: 16),
-                label: Text(
-                  _t('تعذر التحديث، أعد المحاولة', 'Refresh failed. Try again'),
                 ),
               ),
             ),
-          ],
+          ),
+
+          // ── Collapsible Body ──
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: !_sectionOpen
+                ? const SizedBox(width: double.infinity)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Divider(
+                        height: 1,
+                        color: _accent.withValues(alpha: 0.18),
+                      ),
+                      if (_isLoading && _accounts.isEmpty)
+                        _buildSkeleton(context)
+                      else if (_error != null && _accounts.isEmpty)
+                        _buildErrorState(context, foreground)
+                      else if (_accounts.isEmpty)
+                        _buildEmptyState(foreground)
+                      else
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 12.h,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (forest.isEmpty)
+                                Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 24.h),
+                                  child: Center(
+                                    child: Column(
+                                      children: [
+                                        Icon(
+                                          Icons.filter_list_off_rounded,
+                                          size: 32.r,
+                                          color: foreground.withValues(alpha: 0.4),
+                                        ),
+                                        Gap(8.h),
+                                        Text(
+                                          _t(
+                                            'لا توجد حسابات مطابقة للفلتر',
+                                            'No accounts match the filter',
+                                          ),
+                                          style: TextStyle(
+                                            fontSize: 12.sp,
+                                            color: foreground.withValues(alpha: 0.6),
+                                            fontFamily: 'Tajawal',
+                                          ),
+                                        ),
+                                        Gap(8.h),
+                                        TextButton(
+                                          onPressed: () {
+                                            setState(() {
+                                              _natureFilter = null;
+                                            });
+                                            if (_query.isNotEmpty) _clearSearch();
+                                          },
+                                          child: Text(
+                                            _t('إعادة تعيين الفلتر', 'Reset filter'),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )
+                              else
+                                for (var i = 0; i < forest.length; i++) ...[
+                                  _buildTreeNode(
+                                    context,
+                                    forest[i],
+                                    foreground,
+                                    depth: 0,
+                                    isLast: i == forest.length - 1,
+                                  ),
+                                  if (i < forest.length - 1)
+                                    Divider(
+                                      height: 14.h,
+                                      thickness: 0.8,
+                                      color: _accent.withValues(alpha: 0.14),
+                                    ),
+                                ],
+                              if (_error != null) ...[
+                                Gap(10.h),
+                                Center(
+                                  child: TextButton.icon(
+                                    onPressed: () => _fetch(page: 1, reset: true),
+                                    icon: const Icon(Icons.refresh_rounded, size: 16),
+                                    label: Text(
+                                      _t(
+                                        'تعذر التحديث، أعد المحاولة',
+                                        'Refresh failed. Try again',
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      if (_hasMore) _buildLoadMore(context),
+                    ],
+                  ),
+          ),
         ],
       ),
     );
@@ -484,20 +556,20 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
           onTap: onTap,
           borderRadius: BorderRadius.circular(10.r),
           child: Container(
-            padding: EdgeInsets.all(7.r),
+            padding: EdgeInsets.all(6.5.r),
             decoration: BoxDecoration(
-              color: AppColor.borderColor(context).withValues(alpha: 0.25),
+              color: _accent.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(10.r),
               border: Border.all(
-                color: AppColor.borderColor(context).withValues(alpha: 0.5),
+                color: _accent.withValues(alpha: 0.22),
               ),
             ),
             child: Icon(
               icon,
-              size: 18.r,
+              size: 17.r,
               color: onTap == null
                   ? AppColor.darkTextColor(context).withValues(alpha: 0.4)
-                  : AppColor.titleFormFiledColor(context),
+                  : _accent,
             ),
           ),
         ),

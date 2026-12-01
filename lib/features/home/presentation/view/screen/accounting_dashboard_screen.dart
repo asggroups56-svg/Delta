@@ -41,8 +41,32 @@ class AccountingDashboardScreen extends StatefulWidget {
 
 class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final GlobalKey<AccountsTreeSectionState> _accountsTreeKey =
+      GlobalKey<AccountsTreeSectionState>();
+  final GlobalKey<AssistantCodesTreeSectionState> _assistantTreeKey =
+      GlobalKey<AssistantCodesTreeSectionState>();
+  final GlobalKey<CostCentersTreeSectionState> _costCentersTreeKey =
+      GlobalKey<CostCentersTreeSectionState>();
+
   int _currentView =
       0; // 0 = شجرة الحسابات (Tree View), 1 = لوحة المؤشرات والعمليات (Dashboard)
+  bool _accountsOpen = true;
+  bool _assistantOpen = true;
+  bool _costCentersOpen = true;
+
+  bool get _anyTreeOpen => _accountsOpen || _assistantOpen || _costCentersOpen;
+
+  void _toggleAllTrees() {
+    final nextOpen = !_anyTreeOpen;
+    _accountsTreeKey.currentState?.setSectionOpen(nextOpen);
+    _assistantTreeKey.currentState?.setSectionOpen(nextOpen);
+    _costCentersTreeKey.currentState?.setSectionOpen(nextOpen);
+    setState(() {
+      _accountsOpen = nextOpen;
+      _assistantOpen = nextOpen;
+      _costCentersOpen = nextOpen;
+    });
+  }
 
   bool get _isAr => context.locale.languageCode == 'ar';
   String _t(String ar, String en) => _isAr ? ar : en;
@@ -101,11 +125,34 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const AccountsTreeSection(),
+                      _buildTreesToolbar(context),
+                      Gap(10.h),
+                      AccountsTreeSection(
+                        key: _accountsTreeKey,
+                        onSectionOpenChanged: (open) {
+                          if (_accountsOpen != open) {
+                            setState(() => _accountsOpen = open);
+                          }
+                        },
+                      ),
                       Gap(16.h),
-                      const AssistantCodesTreeSection(),
+                      AssistantCodesTreeSection(
+                        key: _assistantTreeKey,
+                        onSectionOpenChanged: (open) {
+                          if (_assistantOpen != open) {
+                            setState(() => _assistantOpen = open);
+                          }
+                        },
+                      ),
                       Gap(16.h),
-                      const CostCentersTreeSection(),
+                      CostCentersTreeSection(
+                        key: _costCentersTreeKey,
+                        onSectionOpenChanged: (open) {
+                          if (_costCentersOpen != open) {
+                            setState(() => _costCentersOpen = open);
+                          }
+                        },
+                      ),
                     ],
                   ),
                 )
@@ -165,6 +212,113 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildTreesToolbar(BuildContext context) {
+    final primary = AppColor.primaryColor(context);
+    final foreground = AppColor.titleFormFiledColor(context);
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      decoration: BoxDecoration(
+        color: AppColor.cardColor(context),
+        borderRadius: BorderRadius.circular(13.r),
+        border: Border.all(
+          color: AppColor.borderColor(context).withValues(alpha: 0.75),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.025),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _treeColorDot(const Color(0xFF4F46E5)),
+              Gap(4.w),
+              _treeColorDot(const Color(0xFFD97706)),
+              Gap(4.w),
+              _treeColorDot(const Color(0xFF059669)),
+            ],
+          ),
+          Gap(8.w),
+          Expanded(
+            child: Text(
+              _t('دليل الشجرات المحاسبية', 'Accounting Trees'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.5.sp,
+                fontWeight: FontWeight.w800,
+                color: foreground,
+                fontFamily: 'Tajawal',
+              ),
+            ),
+          ),
+          Gap(8.w),
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: _toggleAllTrees,
+              borderRadius: BorderRadius.circular(10.r),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                decoration: BoxDecoration(
+                  color: _anyTreeOpen
+                      ? primary.withValues(alpha: 0.1)
+                      : primary,
+                  borderRadius: BorderRadius.circular(10.r),
+                  border: Border.all(
+                    color: primary.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _anyTreeOpen
+                          ? Icons.unfold_less_rounded
+                          : Icons.unfold_more_rounded,
+                      size: 16.r,
+                      color: _anyTreeOpen ? primary : Colors.white,
+                    ),
+                    Gap(5.w),
+                    Text(
+                      _anyTreeOpen
+                          ? _t('لم الشجرات', 'Collapse all')
+                          : _t('فتح الشجرات', 'Expand all'),
+                      style: TextStyle(
+                        fontSize: 11.5.sp,
+                        fontWeight: FontWeight.w700,
+                        color: _anyTreeOpen ? primary : Colors.white,
+                        fontFamily: 'Tajawal',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _treeColorDot(Color color) {
+    return Container(
+      width: 8.r,
+      height: 8.r,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
       ),
     );
   }

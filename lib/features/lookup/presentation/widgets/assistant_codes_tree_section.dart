@@ -17,12 +17,14 @@ class AssistantCodesTreeSection extends StatefulWidget {
   final int pageSize;
   final bool embedded;
   final bool autoLoad;
+  final ValueChanged<bool>? onSectionOpenChanged;
 
   const AssistantCodesTreeSection({
     super.key,
     this.pageSize = 20,
     this.embedded = false,
     this.autoLoad = true,
+    this.onSectionOpenChanged,
   });
 
   @override
@@ -51,15 +53,15 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
   @override
   bool get wantKeepAlive => true;
 
-  static const _accent = Color(0xFF6366F1);
-  static const _gradientStart = Color(0xFF4338CA);
-  static const _gradientEnd = Color(0xFF6366F1);
+  static const _accent = Color(0xFFD97706);
+  static const _gradientStart = Color(0xFFB45309);
+  static const _gradientEnd = Color(0xFFF59E0B);
   static const _levelColors = <Color>[
-    Color(0xFF4338CA),
-    Color(0xFF0284C7),
-    Color(0xFF0D9488),
-    Color(0xFFD97706),
-    Color(0xFFE11D48),
+    Color(0xFFD97706), // level 1 - amber
+    Color(0xFFEA580C), // level 2 - orange
+    Color(0xFF0284C7), // level 3 - sky
+    Color(0xFF0D9488), // level 4 - teal
+    Color(0xFFE11D48), // level 5+ - rose
   ];
 
   final TextEditingController _searchController = TextEditingController();
@@ -267,6 +269,16 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
     });
   }
 
+  bool get isSectionOpen => _sectionOpen;
+
+  void setSectionOpen(bool open) {
+    if (_sectionOpen == open) return;
+    setState(() => _sectionOpen = open);
+    widget.onSectionOpenChanged?.call(open);
+  }
+
+  void _toggleSection() => setSectionOpen(!_sectionOpen);
+
   void _collapseAll() {
     setState(() {
       _autoExpandAll = false;
@@ -332,12 +344,15 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
       decoration: BoxDecoration(
         color: AppColor.cardColor(context),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: AppColor.borderColor(context)),
+        border: Border.all(
+          color: _accent.withValues(alpha: 0.30),
+          width: 1.2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
+            color: _accent.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -345,11 +360,24 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          InkWell(
-            onTap: () => setState(() => _sectionOpen = !_sectionOpen),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(12.w, 14.h, 12.w, 10.h),
-              child: _buildHeader(foreground, maxLevel),
+          Container(
+            height: 3.5.h,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [_gradientStart, _gradientEnd],
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
+              ),
+            ),
+          ),
+          Material(
+            color: _accent.withValues(alpha: 0.06),
+            child: InkWell(
+              onTap: _toggleSection,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+                child: _buildHeader(foreground, maxLevel),
+              ),
             ),
           ),
           AnimatedSize(
@@ -361,8 +389,12 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      Divider(
+                        height: 1,
+                        color: _accent.withValues(alpha: 0.18),
+                      ),
                       Padding(
-                        padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 10.h),
+                        padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 10.h),
                         child: _buildSearchField(foreground),
                       ),
                       _buildColumnHeader(),
@@ -415,33 +447,35 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
     return Row(
       children: [
         Container(
-          padding: EdgeInsets.all(9.r),
+          padding: EdgeInsets.all(7.5.r),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               colors: [_gradientStart, _gradientEnd],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(12.r),
+            borderRadius: BorderRadius.circular(11.r),
             boxShadow: [
               BoxShadow(
-                color: _accent.withValues(alpha: 0.28),
+                color: _accent.withValues(alpha: 0.25),
                 blurRadius: 8,
                 offset: const Offset(0, 3),
               ),
             ],
           ),
-          child: Icon(Icons.account_tree_rounded, size: 20.r, color: Colors.white),
+          child: Icon(Icons.account_tree_rounded, size: 18.r, color: Colors.white),
         ),
-        Gap(10.w),
+        Gap(9.w),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 _t('شجرة الحسابات المساعدة', 'Assistant Codes Tree'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 15.sp,
+                  fontSize: 14.5.sp,
                   fontWeight: FontWeight.w800,
                   color: foreground,
                   fontFamily: 'Tajawal',
@@ -451,10 +485,13 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
               Text(
                 '$total ${_t('حساب', 'accounts')}'
                 '${maxLevel > 0 ? ' · $maxLevel ${_t('مستويات', 'levels')}' : ''}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 10.5.sp,
-                  color: AppColor.darkTextColor(context),
+                  color: _accent.withValues(alpha: 0.9),
                   fontFamily: 'Tajawal',
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -465,26 +502,45 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
           tooltip: _t('توسيع الكل', 'Expand all'),
           onTap: _codes.isEmpty ? null : _expandAll,
         ),
-        Gap(6.w),
+        Gap(5.w),
         _iconBtn(
           icon: Icons.unfold_less_rounded,
           tooltip: _t('طي الكل', 'Collapse all'),
           onTap: _codes.isEmpty ? null : _collapseAll,
         ),
-        Gap(6.w),
+        Gap(5.w),
         _iconBtn(
           icon: Icons.refresh_rounded,
           tooltip: _t('تحديث', 'Refresh'),
           onTap: _isLoading ? null : () => _fetch(page: 1, reset: true),
         ),
-        Gap(6.w),
-        AnimatedRotation(
-          turns: _sectionOpen ? 0 : 0.5,
-          duration: const Duration(milliseconds: 200),
-          child: Icon(
-            Icons.keyboard_arrow_up_rounded,
-            size: 24.r,
-            color: AppColor.darkTextColor(context),
+        Gap(5.w),
+        Tooltip(
+          message: _sectionOpen
+              ? _t('لم الشجرة', 'Collapse tree')
+              : _t('فتح الشجرة', 'Expand tree'),
+          child: InkWell(
+            onTap: _toggleSection,
+            borderRadius: BorderRadius.circular(10.r),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.r),
+              decoration: BoxDecoration(
+                color: _accent.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10.r),
+                border: Border.all(
+                  color: _accent.withValues(alpha: 0.35),
+                ),
+              ),
+              child: AnimatedRotation(
+                turns: _sectionOpen ? 0 : 0.5,
+                duration: const Duration(milliseconds: 200),
+                child: Icon(
+                  Icons.keyboard_arrow_up_rounded,
+                  size: 19.r,
+                  color: _accent,
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -502,20 +558,20 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
         onTap: onTap,
         borderRadius: BorderRadius.circular(10.r),
         child: Container(
-          padding: EdgeInsets.all(7.r),
+          padding: EdgeInsets.all(6.5.r),
           decoration: BoxDecoration(
-            color: AppColor.borderColor(context).withValues(alpha: 0.25),
+            color: _accent.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(10.r),
             border: Border.all(
-              color: AppColor.borderColor(context).withValues(alpha: 0.5),
+              color: _accent.withValues(alpha: 0.22),
             ),
           ),
           child: Icon(
             icon,
-            size: 18.r,
+            size: 17.r,
             color: onTap == null
                 ? AppColor.darkTextColor(context).withValues(alpha: 0.4)
-                : AppColor.titleFormFiledColor(context),
+                : _accent,
           ),
         ),
       ),
@@ -524,63 +580,68 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
 
   Widget _buildSearchField(Color foreground) {
     final active = _query.isNotEmpty;
-    return TextField(
-              controller: _searchController,
-              onChanged: _onSearchChanged,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) {
-                _debounce?.cancel();
-                _fetch(page: 1, reset: true);
-              },
-              style: TextStyle(
-                fontSize: 12.5.sp,
-                color: foreground,
-                fontFamily: 'Tajawal',
-              ),
-              decoration: InputDecoration(
-                hintText: _t(
-                  'بحث بالكود أو الاسم...',
-                  'Search by code or name...',
-                ),
-                hintStyle: TextStyle(
-                  fontSize: 11.5.sp,
-                  color: AppColor.darkTextColor(context).withValues(alpha: 0.55),
-                  fontFamily: 'Tajawal',
-                ),
-                border: InputBorder.none,
-                isDense: true,
-
-                contentPadding: EdgeInsets.symmetric(vertical: 11.h),
-                prefixIcon: Icon(Icons.search),
-                 suffixIcon: 
-           active? IconButton(
-              icon: Icon(Icons.close_rounded, size: 18.r),
-              color: AppColor.darkTextColor(context),
-              splashRadius: 18.r,
-              tooltip: _t('مسح البحث', 'Clear search'),
-              onPressed: _clearSearch,
-            ) : Gap(0),
-
-              ),
-            );
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColor.textFormFillColor(context),
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: _accent.withValues(alpha: 0.22)),
+      ),
+      child: TextField(
+        controller: _searchController,
+        onChanged: _onSearchChanged,
+        textInputAction: TextInputAction.search,
+        onSubmitted: (_) {
+          _debounce?.cancel();
+          _fetch(page: 1, reset: true);
+        },
+        style: TextStyle(
+          fontSize: 12.5.sp,
+          color: foreground,
+          fontFamily: 'Tajawal',
+        ),
+        decoration: InputDecoration(
+          hintText: _t(
+            'بحث بالكود أو الاسم...',
+            'Search by code or name...',
+          ),
+          hintStyle: TextStyle(
+            fontSize: 11.5.sp,
+            color: AppColor.darkTextColor(context).withValues(alpha: 0.55),
+            fontFamily: 'Tajawal',
+          ),
+          border: InputBorder.none,
+          isDense: true,
+          contentPadding: EdgeInsets.symmetric(vertical: 11.h),
+          prefixIcon: Icon(Icons.search_rounded, size: 19.r, color: _accent),
+          suffixIcon: active
+              ? IconButton(
+                  icon: Icon(Icons.close_rounded, size: 18.r),
+                  color: AppColor.darkTextColor(context),
+                  splashRadius: 18.r,
+                  tooltip: _t('مسح البحث', 'Clear search'),
+                  onPressed: _clearSearch,
+                )
+              : null,
+        ),
+      ),
+    );
   }
 
-             
   /// Table-like column header (like SAP / Odoo).
   Widget _buildColumnHeader() {
     final style = TextStyle(
       fontSize: 10.sp,
       fontWeight: FontWeight.w700,
-      color: AppColor.darkTextColor(context),
+      color: _accent,
       fontFamily: 'Tajawal',
     );
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
       decoration: BoxDecoration(
-        color: AppColor.borderColor(context).withValues(alpha: 0.22),
+        color: _accent.withValues(alpha: 0.06),
         border: Border.symmetric(
           horizontal: BorderSide(
-            color: AppColor.borderColor(context).withValues(alpha: 0.6),
+            color: _accent.withValues(alpha: 0.18),
           ),
         ),
       ),
@@ -936,7 +997,10 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: AppColor.borderColor(context).withValues(alpha: 0.18),
+        color: _accent.withValues(alpha: 0.05),
+        border: Border(
+          top: BorderSide(color: _accent.withValues(alpha: 0.16)),
+        ),
       ),
       child: Row(
         children: [

@@ -177,15 +177,13 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
   // ── Pick file (PDF / image / document) ────────────────────────────────────
   Future<void> _pickFile() async {
     HapticFeedback.mediumImpact();
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'bmp'],
-      withData: false,
-      withReadStream: false,
     );
-    if (result == null || result.files.isEmpty) return;
+    if (result.isEmpty) return;
 
-    final pf = result.files.first;
+    final pf = result.first;
     final path = pf.path;
     if (path == null) return;
 
@@ -194,11 +192,13 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
 
     // ── انسخ الملف لمجلد دائم بالتطبيق عشان نضمن استقرار المسار ──────────
     File stableFile;
+    int pickedFileSizeBytes;
     try {
       final appDir = await getApplicationDocumentsDirectory();
       final newPath =
           '${appDir.path}/picked_${DateTime.now().millisecondsSinceEpoch}.$ext';
       stableFile = await File(path).copy(newPath);
+      pickedFileSizeBytes = await stableFile.length();
     } catch (e) {
       debugPrint('فشل نسخ الملف: $e');
       CommonMethods.showToast(
@@ -212,7 +212,7 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
       _pickedFile = stableFile;
       _pickedFileName = pf.name;
       _pickedFileExt = ext;
-      _pickedFileSizeBytes = pf.size;
+      _pickedFileSizeBytes = pickedFileSizeBytes;
       _showResults = false;
       _isProcessing = true;
       _rawOcrText = '';
