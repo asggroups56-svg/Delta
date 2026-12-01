@@ -100,5 +100,7 @@ class EndPoints {
   static const String costCenterLight = 'CostCenter/GetLight';
   static const String cashVoucherLight = 'CashVoucher/GetLight';
   static const String banksDataLight = 'BanksData/GetLight';
+  static const String vatReturnGet = 'VatReturn/Get';
+  static const String vatReturnReport = 'Report/VatReturnReport';
   static String detailsUser(int id) => '$users/$id';
 }

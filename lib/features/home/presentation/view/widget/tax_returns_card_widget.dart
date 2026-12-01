@@ -74,7 +74,7 @@ class TaxReturnsCardWidget extends StatelessWidget {
                     ],
                   ),
                   child: Text(
-                    AppLocaleKey.newBtn.tr(),
+                    AppLocaleKey.viewTaxReturns.tr(),
                     style: TextStyle(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.bold,

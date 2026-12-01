@@ -246,6 +246,7 @@
   "statementSalesWithVatDesc": "تقرير مبيعات العملاء وضريبة القيمة المضافة (AAR1000)",
   "statementPurchasesWithVat": "المشتريات مع ضريبة القيمة المضافة (AAR1001)",
   "statementPurchasesWithVatDesc": "تقرير مشتريات الموردين وضريبة القيمة المضافة (AAR1001)",
+  "viewTaxReturns": "عرض الإقرارات",
   "statementTrialBalanceByCategories": "تقرير ميزان المراجعة حسب الفئات",
   "statementTrialBalanceByCategoriesDesc": "عرض أرصدة الحسابات مجمعة حسب الفئات",
   "statementStandardIndicatorData": "بيانات المؤشر القياسي",

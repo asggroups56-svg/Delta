@@ -285,10 +285,7 @@ class _FullscreenPdfViewerScreenState extends State<FullscreenPdfViewerScreen> {
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            AppColor.cardColor(context),
-            AppColor.cardSurfaceColor(context),
-          ],
+          colors: [AppColor.deepColor(context), AppColor.primaryColor(context)],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
@@ -458,7 +455,7 @@ class _FullscreenPdfViewerScreenState extends State<FullscreenPdfViewerScreen> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: AppColor.cardSurfaceColor(context),
+        color: AppColor.deepColor(context),
         border: Border(
           bottom: BorderSide(
             color: AppColor.whiteColor(context).withValues(alpha: 0.06),
@@ -565,7 +562,7 @@ class _FullscreenPdfViewerScreenState extends State<FullscreenPdfViewerScreen> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: AppColor.cardSurfaceColor(context),
+        color: AppColor.deepColor(context),
         border: Border(
           top: BorderSide(
             color: AppColor.whiteColor(context).withValues(alpha: 0.1),

@@ -23,6 +23,8 @@ import 'package:my_template/features/home/presentation/view/widget/side_drawer_a
 import 'package:my_template/features/home/presentation/view/widget/tax_adjustments_card_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/tax_returns_card_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/zakat_card_widget.dart';
+import 'package:my_template/features/reports/data/repository/reports_repo.dart';
+import 'package:my_template/features/reports/presentation/view/screen/vat_returns_screen.dart';
 
 class AccountingDashboardScreen extends StatefulWidget {
   final bool embeddedInShell;
@@ -181,9 +183,12 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
                       Gap(16.h),
                       TaxReturnsCardWidget(
                         onTap: () {
-                          NewEntryBottomSheetWidget.show(
-                            context,
-                            AppLocaleKey.taxReturnsCard.tr(),
+                          Navigator.of(context).push<void>(
+                            MaterialPageRoute<void>(
+                              builder: (_) => VatReturnsScreen(
+                                reportsRepo: sl<ReportsRepo>(),
+                              ),
+                            ),
                           );
                         },
                       ),

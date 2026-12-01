@@ -66,6 +66,7 @@ import '../models/subsidiary_ledger_account_report_request_model.dart';
 import '../models/trial_balance_by_categories_report_request_model.dart';
 import '../models/trial_balance_report_request_model.dart';
 import '../models/trial_balances_report_for_period_request_model.dart';
+import '../models/vat_return_model.dart';
 import '../models/withdraw_and_depositing_voucher_report_request_model.dart';
 
 abstract interface class ReportsRepo {
@@ -289,6 +290,18 @@ abstract interface class ReportsRepo {
     int taxTreatment = 1,
     int taxPeriod = 3,
     required String languageCode,
+    String exportType = 'pdf',
+  });
+
+  Future<Either<Failure, VatReturnResponseModel>> getVatReturns({
+    int? transNo,
+    int page = 1,
+    int pageSize = 10,
+  });
+
+  Future<Either<Failure, File>> getVatReturnReport({
+    required int transNo,
+    String reportName = 'AGL1000',
     String exportType = 'pdf',
   });
 
@@ -1606,6 +1619,57 @@ class ReportsRepoImpl implements ReportsRepo {
           fileNamePrefix: 'purchases_with_vat_report',
           exportType: requestModel.exportType,
           headers: {'Accept-Language': languageCode == 'ar' ? 'ar' : 'en'},
+        );
+      },
+    );
+  }
+
+  @override
+  Future<Either<Failure, VatReturnResponseModel>> getVatReturns({
+    int? transNo,
+    int page = 1,
+    int pageSize = 10,
+  }) {
+    return handleDioRequest(
+      request: () async {
+        final requestModel = VatReturnRequestModel(
+          transNo: transNo,
+          page: page,
+          pageSize: pageSize,
+        );
+        final response = await apiConsumer.post(
+          EndPoints.vatReturnGet,
+          body: requestModel.toJson(),
+        );
+        if (response is! Map) {
+          throw const FormatException('Invalid VAT return response.');
+        }
+        return VatReturnResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        );
+      },
+    );
+  }
+
+  @override
+  Future<Either<Failure, File>> getVatReturnReport({
+    required int transNo,
+    String reportName = 'AGL1000',
+    String exportType = 'pdf',
+  }) {
+    return handleDioRequest(
+      request: () async {
+        final requestModel = VatReturnReportRequestModel(
+          transNo: transNo,
+          reportName: reportName,
+          exportType: exportType,
+        );
+
+        return _downloadReport(
+          endpoint: EndPoints.vatReturnReport,
+          body: requestModel.toJson(),
+          fileNamePrefix: 'vat_return_$transNo',
+          exportType: requestModel.exportType,
         );
       },
     );

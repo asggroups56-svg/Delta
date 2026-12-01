@@ -297,6 +297,7 @@ class AppLocaleKey {
   static const String statementPurchasesWithVat = 'statementPurchasesWithVat';
   static const String statementPurchasesWithVatDesc =
       'statementPurchasesWithVatDesc';
+  static const String viewTaxReturns = 'viewTaxReturns';
   static const String statementTrialBalanceByCategories =
       'statementTrialBalanceByCategories';
   static const String statementTrialBalanceByCategoriesDesc =
