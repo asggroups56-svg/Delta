@@ -11,6 +11,7 @@ import '../../../../core/services/services_locator.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/models/accounts_tree_model.dart';
 import '../../data/repository/lookup_repo.dart';
+import 'tree_scroll_pagination.dart';
 
 /// Chart-of-accounts tree shown on the organization page.
 ///
@@ -21,8 +22,8 @@ import '../../data/repository/lookup_repo.dart';
 /// caller (e.g. the parent collapsible section) calls [fetchIfNeeded] via a
 /// [GlobalKey<AccountsTreeSectionState>].
 class AccountsTreeSection extends StatefulWidget {
-  /// Page size used while loading the tree. Large enough to render most charts
-  /// in one request; a "load more" action is shown while `hasMore` is true.
+  /// Page size used while loading the tree. Additional pages load automatically
+  /// as the user approaches the end of the visible tree.
   final int pageSize;
 
   /// Drops the card background/border so the tree can sit inside another
@@ -73,6 +74,7 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
 
   final TextEditingController _searchController = TextEditingController();
   final Set<int> _collapsed = <int>{};
+  final TreeScrollPagination _scrollPagination = TreeScrollPagination();
   int? _natureFilter; // null = all, 0 = debit, 1 = credit
   bool _sectionOpen = true;
 
@@ -86,6 +88,7 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
   bool _isLoading = false;
   bool _isLoadingMore = false;
   bool _hasMore = false;
+  bool _paginationLayoutPending = false;
 
   bool get _isAr => context.locale.languageCode == 'ar';
   String _t(String ar, String en) => _isAr ? ar : en;
@@ -100,6 +103,12 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
     }
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _scrollPagination.attach(context, _onScroll);
+  }
+
   /// Called externally (e.g. when the parent accordion opens) to trigger the
   /// first load only once.  Safe to call multiple times – subsequent calls are
   /// no-ops once data has been fetched.
@@ -112,6 +121,7 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
   @override
   void dispose() {
     _debounce?.cancel();
+    _scrollPagination.detach(_onScroll);
     _searchController.dispose();
     super.dispose();
   }
@@ -132,6 +142,7 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
         _page = 0;
         _totalRecords = 0;
         _hasMore = false;
+        _paginationLayoutPending = false;
         _collapsed.clear();
       } else {
         _isLoadingMore = true;
@@ -159,6 +170,7 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
       },
       (response) {
         // Merge pages by account number so re-fetching a page never duplicates.
+        final previousCount = reset ? 0 : _accounts.length;
         final merged = <int, AccountsTreeModel>{};
         if (!reset) {
           for (final account in _accounts) {
@@ -169,6 +181,8 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
           merged[account.accountNo] = account;
         }
 
+        _paginationLayoutPending =
+            response.hasMore && merged.length > previousCount;
         setState(() {
           _accounts = merged.values.toList();
           _page = page;
@@ -180,6 +194,27 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
         });
       },
     );
+  }
+
+  void _onScroll() => _loadMoreIfNeeded();
+
+  void _onPaginationLayoutEnd() {
+    if (!_paginationLayoutPending) return;
+    _paginationLayoutPending = false;
+    _loadMoreIfNeeded();
+  }
+
+  void _loadMoreIfNeeded() {
+    if (!_sectionOpen ||
+        !_hasMore ||
+        _isLoading ||
+        _isLoadingMore ||
+        _error != null ||
+        !_scrollPagination.isNearViewportEnd) {
+      return;
+    }
+
+    _fetch(page: _page + 1);
   }
 
   bool _isNumeric(String value) => int.tryParse(value) != null;
@@ -202,7 +237,12 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
 
   void setSectionOpen(bool open) {
     if (_sectionOpen == open) return;
-    setState(() => _sectionOpen = open);
+    setState(() {
+      _sectionOpen = open;
+      if (open && _hasMore && _accounts.isNotEmpty) {
+        _paginationLayoutPending = true;
+      }
+    });
     widget.onSectionOpenChanged?.call(open);
   }
 
@@ -436,6 +476,7 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
+            onEnd: _onPaginationLayoutEnd,
             child: !_sectionOpen
                 ? const SizedBox(width: double.infinity)
                 : Column(
@@ -533,10 +574,23 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
                             ],
                           ),
                         ),
-                      if (_hasMore) _buildLoadMore(context),
+                      if (_isLoadingMore)
+                        Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12.h),
+                          child: Center(
+                            child: SizedBox.square(
+                              dimension: 18.r,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: _accent,
+                              ),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
           ),
+          SizedBox(key: _scrollPagination.anchorKey, height: 1),
         ],
       ),
     );
@@ -577,7 +631,6 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
     );
   }
 
-  
   Widget _buildSkeleton(BuildContext context) {
     final fill = AppColor.borderColor(context).withValues(alpha: 0.55);
     final shimmer = AppColor.cardColor(context).withValues(alpha: 0.7);
@@ -874,19 +927,19 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
                               fontFamily: 'Tajawal',
                             ),
                           ),
+                        Gap(4.h),
+                        Wrap(
+                          spacing: 6.w,
+                          runSpacing: 4.h,
+                          children: [
+                            if (hasChildren)
+                              _childCountBadge(node.children.length, color),
+                            _natureBadge(account.acctNature),
+                          ],
+                        ),
                       ],
                     ),
                   ),
-
-                  // Child count badge if parent
-                  if (hasChildren) ...[
-                    Gap(6.w),
-                    _childCountBadge(node.children.length, color),
-                  ],
-                  Gap(6.w),
-
-                  // Nature badge (مدين / دائن)
-                  _natureBadge(account.acctNature),
                 ],
               ),
             ),
@@ -994,39 +1047,6 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
           fontWeight: FontWeight.w700,
           color: color,
           fontFamily: 'Tajawal',
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLoadMore(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(14.w, 2.h, 14.w, 14.h),
-      child: OutlinedButton.icon(
-        onPressed: _isLoadingMore ? null : () => _fetch(page: _page + 1),
-        icon: _isLoadingMore
-            ? SizedBox(
-                width: 14.r,
-                height: 14.r,
-                child: const CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: _accent,
-                ),
-              )
-            : const Icon(Icons.expand_more_rounded, size: 17),
-        label: Text(_t('تحميل المزيد', 'Load more')),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: _accent,
-          minimumSize: Size.fromHeight(38.h),
-          side: BorderSide(color: _accent.withValues(alpha: 0.28)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.r),
-          ),
-          textStyle: TextStyle(
-            fontSize: 11.5.sp,
-            fontWeight: FontWeight.w700,
-            fontFamily: 'Tajawal',
-          ),
         ),
       ),
     );

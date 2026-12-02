@@ -53,6 +53,7 @@ abstract interface class LookupRepo {
     num? fromAccountNo,
     num? toAccountNo,
     int? accountType,
+    
     int? accountLevel,
     bool includeAccountRangeFields = true,
     bool? includeAccountsHasCostCenters = true,
@@ -100,7 +101,7 @@ abstract interface class LookupRepo {
   });
 
   /// Loads the flat cost-center rows used to build the cost-center tree on the
-  /// Accounts page. Mirrors the `CostCenter/GetLight` request shape.
+  /// Accounts page. Mirrors the `CostCenter/Get` request shape.
   Future<Either<Failure, CostCentersTreeResponse>> getCostCentersTree({
     required String languageCode,
     int? costCenterNo,
@@ -323,8 +324,10 @@ class LookupRepoImpl implements LookupRepo {
             'AccountName': (trimmedName != null && trimmedName.isNotEmpty)
                 ? trimmedName
                 : null,
+            if (languageCode == 'en') 'EaccountName': null,
             'AccountType': accountType,
             'AccountLevel': accountLevel,
+            'SearchWord': null,
             'page': page.toString(),
             'pageSize': pageSize.toString(),
           },
@@ -452,6 +455,7 @@ class LookupRepoImpl implements LookupRepo {
             'CenterType': centerType,
             'CenterLevel': centerLevel,
             'CenterKind': centerKind,
+            'SearchWord': null,
             'page': page.toString(),
             'pageSize': pageSize.toString(),
           },

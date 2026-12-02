@@ -87,7 +87,7 @@ Map<String, dynamic> _account({
 
 void main() {
   group('LookupRepoImpl.getAccountsTree', () {
-    test('posts the tree query to ChartOfAccount/GetLight', () async {
+    test('posts the tree query to ChartOfAccount/Get', () async {
       final api = _RecordingApiConsumer();
       final repo = LookupRepoImpl(api);
 
@@ -95,13 +95,13 @@ void main() {
 
       expect(result.isRight(), isTrue);
       expect(api.lastPath, EndPoints.chartOfAccountLight);
-      expect(api.lastPath, 'ChartOfAccount/GetLight');
+      expect(api.lastPath, 'ChartOfAccount/Get');
       expect(api.lastBody, <String, dynamic>{
-        'idAsString': null,
+        'AccountNo': null,
+        'AccountName': null,
         'SearchWord': null,
-        'FromAccountNo': null,
-        'ToAccountNo': null,
-        'IncludeAccountsHasCostCenters': true,
+        'AccountType': null,
+        'AccountLevel': null,
         'page': '1',
         'pageSize': '10',
       });
@@ -122,15 +122,14 @@ void main() {
         pageSize: 25,
       );
 
-      expect(api.lastPath, 'ChartOfAccount/GetLight');
+      expect(api.lastPath, 'ChartOfAccount/Get');
       expect(api.lastBody, <String, dynamic>{
-        'idAsString': null,
-        'SearchWord': 'Assets',
-        'FromAccountNo': 11,
-        'ToAccountNo': 11,
-        'IncludeAccountsHasCostCenters': true,
+        'AccountNo': 11,
+        'AccountName': 'Assets',
+        'EaccountName': null,
         'AccountType': 0,
         'AccountLevel': 2,
+        'SearchWord': null,
         'page': '3',
         'pageSize': '25',
       });
@@ -138,18 +137,18 @@ void main() {
     });
 
     test(
-      'uses the account number as SearchWord when no name is given',
+      'sends the account number filter when no name is given',
       () async {
         final api = _RecordingApiConsumer();
         final repo = LookupRepoImpl(api);
 
         await repo.getAccountsTree(languageCode: 'ar', accountNo: 1101);
 
-        expect(api.lastBody?['SearchWord'], '1101');
-        expect(api.lastBody?['FromAccountNo'], 1101);
-        expect(api.lastBody?['ToAccountNo'], 1101);
-        expect(api.lastBody, isNot(contains('AccountType')));
-        expect(api.lastBody, isNot(contains('AccountLevel')));
+        expect(api.lastBody?['AccountNo'], 1101);
+        expect(api.lastBody?['AccountName'], isNull);
+        expect(api.lastBody?['SearchWord'], isNull);
+        expect(api.lastBody?['AccountType'], isNull);
+        expect(api.lastBody?['AccountLevel'], isNull);
         expect(api.lastOptions?.headers?['Accept-Language'], 'ar');
       },
     );

@@ -11,6 +11,7 @@ import '../../../../core/services/services_locator.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/models/assistant_code_tree_model.dart';
 import '../../data/repository/lookup_repo.dart';
+import 'tree_scroll_pagination.dart';
 
 /// Assistant Codes Tree (ERP style chart-of-accounts tree).
 class AssistantCodesTreeSection extends StatefulWidget {
@@ -67,6 +68,7 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
   final TextEditingController _searchController = TextEditingController();
   final Set<int> _expanded = <int>{};
   final Set<int> _defaultApplied = <int>{};
+  final TreeScrollPagination _scrollPagination = TreeScrollPagination();
 
   Timer? _debounce;
   List<AssistantCodeTreeModel> _codes = <AssistantCodeTreeModel>[];
@@ -80,6 +82,7 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
   bool _isLoading = false;
   bool _isLoadingMore = false;
   bool _hasMore = false;
+  bool _paginationLayoutPending = false;
   bool _autoExpandAll = false; // used while searching
   bool _sectionOpen = true;
 
@@ -96,6 +99,12 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
     }
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _scrollPagination.attach(context, _onScroll);
+  }
+
   void fetchIfNeeded() {
     if (_codes.isEmpty && !_isLoading && _error == null) {
       _fetch(page: 1, reset: true);
@@ -105,6 +114,7 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
   @override
   void dispose() {
     _debounce?.cancel();
+    _scrollPagination.detach(_onScroll);
     _searchController.dispose();
     super.dispose();
   }
@@ -130,6 +140,7 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
         _page = 0;
         _totalRecords = 0;
         _hasMore = false;
+        _paginationLayoutPending = false;
         _expanded.clear();
         _defaultApplied.clear();
         _selected = null;
@@ -165,6 +176,7 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
         });
       },
       (response) {
+        final previousCount = reset ? 0 : _codes.length;
         final merged = <int, AssistantCodeTreeModel>{};
         if (!reset) {
           for (final item in _codes) {
@@ -177,6 +189,8 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
         final codes = merged.values.toList();
         final forest = buildAssistantCodesForest(codes);
 
+        _paginationLayoutPending =
+            response.hasMore && codes.length > previousCount;
         setState(() {
           _codes = codes;
           _forest = forest;
@@ -191,6 +205,27 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
         });
       },
     );
+  }
+
+  void _onScroll() => _loadMoreIfNeeded();
+
+  void _onPaginationLayoutEnd() {
+    if (!_paginationLayoutPending) return;
+    _paginationLayoutPending = false;
+    _loadMoreIfNeeded();
+  }
+
+  void _loadMoreIfNeeded() {
+    if (!_sectionOpen ||
+        !_hasMore ||
+        _isLoading ||
+        _isLoadingMore ||
+        _error != null ||
+        !_scrollPagination.isNearViewportEnd) {
+      return;
+    }
+
+    _fetch(page: _page + 1);
   }
 
   /// ERP default: roots are opened to show their first level,
@@ -273,7 +308,12 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
 
   void setSectionOpen(bool open) {
     if (_sectionOpen == open) return;
-    setState(() => _sectionOpen = open);
+    setState(() {
+      _sectionOpen = open;
+      if (open && _hasMore && _codes.isNotEmpty) {
+        _paginationLayoutPending = true;
+      }
+    });
     widget.onSectionOpenChanged?.call(open);
   }
 
@@ -384,6 +424,7 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
+            onEnd: _onPaginationLayoutEnd,
             child: !_sectionOpen
                 ? const SizedBox(width: double.infinity)
                 : Column(
@@ -435,6 +476,7 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
                     ],
                   ),
           ),
+          SizedBox(key: _scrollPagination.anchorKey, height: 1),
         ],
       ),
     );
@@ -1014,34 +1056,10 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
               ),
             ),
           ),
-          if (_hasMore)
-            OutlinedButton.icon(
-              onPressed: _isLoadingMore ? null : () => _fetch(page: _page + 1),
-              icon: _isLoadingMore
-                  ? SizedBox(
-                      width: 14.r,
-                      height: 14.r,
-                      child: const CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.expand_more_rounded, size: 18),
-              label: Text(
-                _isLoadingMore
-                    ? _t('جارٍ التحميل...', 'Loading...')
-                    : _t('تحميل المزيد', 'Load more'),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: _accent,
-                side: BorderSide(color: _accent.withValues(alpha: 0.4)),
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 7.h),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-                textStyle: TextStyle(
-                  fontSize: 11.5.sp,
-                  fontWeight: FontWeight.w700,
-                  fontFamily: 'Tajawal',
-                ),
-              ),
+          if (_isLoadingMore)
+            SizedBox.square(
+              dimension: 18.r,
+              child: const CircularProgressIndicator(strokeWidth: 2),
             ),
         ],
       ),

@@ -11,14 +11,15 @@ import '../../../../core/services/services_locator.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/models/cost_center_light_model.dart';
 import '../../data/repository/lookup_repo.dart';
+import 'tree_scroll_pagination.dart';
 
 /// Cost-center tree shown on the Accounts page, under the chart of accounts.
 ///
 /// Loads the flat rows from `CostCenter/GetLight`, merges paged results and
 /// renders the hierarchy with expandable/collapsible levels.
 class CostCentersTreeSection extends StatefulWidget {
-  /// Page size used while loading the tree. A "load more" action is shown
-  /// while `hasMore` is true.
+  /// Page size used while loading the tree. Additional pages load automatically
+  /// as the user approaches the end of the visible tree.
   final int pageSize;
 
   /// Drops the card background/border so the tree can sit inside another
@@ -64,6 +65,7 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
 
   final TextEditingController _searchController = TextEditingController();
   final Set<int> _collapsed = <int>{};
+  final TreeScrollPagination _scrollPagination = TreeScrollPagination();
   bool _sectionOpen = true;
 
   Timer? _debounce;
@@ -76,6 +78,7 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
   bool _isLoading = false;
   bool _isLoadingMore = false;
   bool _hasMore = false;
+  bool _paginationLayoutPending = false;
 
   bool get _isAr => context.locale.languageCode == 'ar';
   String _t(String ar, String en) => _isAr ? ar : en;
@@ -90,6 +93,12 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
     }
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _scrollPagination.attach(context, _onScroll);
+  }
+
   /// Called externally (e.g. when a parent accordion opens) to trigger the
   /// first load only once. Safe to call multiple times.
   void fetchIfNeeded() {
@@ -101,6 +110,7 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
   @override
   void dispose() {
     _debounce?.cancel();
+    _scrollPagination.detach(_onScroll);
     _searchController.dispose();
     super.dispose();
   }
@@ -122,6 +132,7 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
         _page = 0;
         _totalRecords = 0;
         _hasMore = false;
+        _paginationLayoutPending = false;
         _collapsed.clear();
       } else {
         _isLoadingMore = true;
@@ -149,6 +160,7 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
       },
       (response) {
         // Merge pages by center number so re-fetching a page never duplicates.
+        final previousCount = reset ? 0 : _centers.length;
         final merged = <int, CostCenterLightModel>{};
         if (!reset) {
           for (final center in _centers) {
@@ -159,6 +171,8 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
           merged[center.costCenterNo] = center;
         }
 
+        _paginationLayoutPending =
+            response.hasMore && merged.length > previousCount;
         setState(() {
           _centers = merged.values.toList();
           _page = page;
@@ -170,6 +184,27 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
         });
       },
     );
+  }
+
+  void _onScroll() => _loadMoreIfNeeded();
+
+  void _onPaginationLayoutEnd() {
+    if (!_paginationLayoutPending) return;
+    _paginationLayoutPending = false;
+    _loadMoreIfNeeded();
+  }
+
+  void _loadMoreIfNeeded() {
+    if (!_sectionOpen ||
+        !_hasMore ||
+        _isLoading ||
+        _isLoadingMore ||
+        _error != null ||
+        !_scrollPagination.isNearViewportEnd) {
+      return;
+    }
+
+    _fetch(page: _page + 1);
   }
 
   void _onSearchChanged(String value) {
@@ -190,7 +225,12 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
 
   void setSectionOpen(bool open) {
     if (_sectionOpen == open) return;
-    setState(() => _sectionOpen = open);
+    setState(() {
+      _sectionOpen = open;
+      if (open && _hasMore && _centers.isNotEmpty) {
+        _paginationLayoutPending = true;
+      }
+    });
     widget.onSectionOpenChanged?.call(open);
   }
 
@@ -399,6 +439,7 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
+            onEnd: _onPaginationLayoutEnd,
             child: !_sectionOpen
                 ? const SizedBox(width: double.infinity)
                 : Column(
@@ -500,10 +541,23 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
                             ],
                           ),
                         ),
-                      if (_hasMore) _buildLoadMore(context),
+                      if (_isLoadingMore)
+                        Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12.h),
+                          child: Center(
+                            child: SizedBox.square(
+                              dimension: 18.r,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: _accent,
+                              ),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
           ),
+          SizedBox(key: _scrollPagination.anchorKey, height: 1),
         ],
       ),
     );
@@ -993,39 +1047,6 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
           fontWeight: FontWeight.w700,
           color: color,
           fontFamily: 'Tajawal',
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLoadMore(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(14.w, 2.h, 14.w, 14.h),
-      child: OutlinedButton.icon(
-        onPressed: _isLoadingMore ? null : () => _fetch(page: _page + 1),
-        icon: _isLoadingMore
-            ? SizedBox(
-                width: 14.r,
-                height: 14.r,
-                child: const CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: _accent,
-                ),
-              )
-            : const Icon(Icons.expand_more_rounded, size: 17),
-        label: Text(_t('تحميل المزيد', 'Load more')),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: _accent,
-          minimumSize: Size.fromHeight(38.h),
-          side: BorderSide(color: _accent.withValues(alpha: 0.28)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.r),
-          ),
-          textStyle: TextStyle(
-            fontSize: 11.5.sp,
-            fontWeight: FontWeight.w700,
-            fontFamily: 'Tajawal',
-          ),
         ),
       ),
     );

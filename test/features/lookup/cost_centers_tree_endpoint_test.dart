@@ -79,7 +79,7 @@ Map<String, dynamic> _center({
 
 void main() {
   group('LookupRepoImpl.getCostCentersTree', () {
-    test('posts the tree query to CostCenter/GetLight', () async {
+    test('posts the tree query to CostCenter/Get', () async {
       final api = _RecordingApiConsumer();
       final repo = LookupRepoImpl(api);
 
@@ -87,13 +87,14 @@ void main() {
 
       expect(result.isRight(), isTrue);
       expect(api.lastPath, EndPoints.costCenterLight);
-      expect(api.lastPath, 'CostCenter/GetLight');
+      expect(api.lastPath, 'CostCenter/Get');
       expect(api.lastBody, <String, dynamic>{
         'CostCenterNo': null,
         'CenterName': null,
         'CenterType': null,
         'CenterLevel': null,
         'CenterKind': 0,
+        'SearchWord': null,
         'page': '1',
         'pageSize': '10',
       });
@@ -115,13 +116,14 @@ void main() {
         pageSize: 25,
       );
 
-      expect(api.lastPath, 'CostCenter/GetLight');
+      expect(api.lastPath, 'CostCenter/Get');
       expect(api.lastBody, <String, dynamic>{
         'CostCenterNo': 120,
         'CenterName': 'Projects',
         'CenterType': 1,
         'CenterLevel': 2,
         'CenterKind': 3,
+        'SearchWord': null,
         'page': '2',
         'pageSize': '25',
       });

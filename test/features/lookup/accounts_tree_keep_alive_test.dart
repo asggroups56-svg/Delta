@@ -26,7 +26,7 @@ class _CountingApi implements ApiConsumer {
       'chartOfAccounts': <Map<String, dynamic>>[
         _account(1, 1, 'الأصول', null),
         _account(11, 2, 'الأصول المتداولة', 1),
-        _account(1101, 3, 'النقدية بالصندوق', 11),
+        _account(11010001, 3, 'النقدية بالصندوق', 11),
         _account(2, 1, 'الخصوم', null),
       ],
       'hasMore': false,
@@ -79,7 +79,7 @@ void main() {
   testWidgets('tree keeps its expanded state while scrolling away and back', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(390, 800);
+    tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -122,11 +122,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
 
+    expect(tester.takeException(), isNull);
     expect(api.treeRequests, 1);
     expect(find.text('الأصول المتداولة'), findsOneWidget);
 
     // Collapse the root manually.
-    await tester.tap(find.text('الأصول'));
+    await tester.tap(find.text('الأصول').first);
     await tester.pumpAndSettle();
     expect(find.text('الأصول المتداولة'), findsNothing);
 
