@@ -9,8 +9,9 @@ import 'package:my_template/features/home/data/models/banks_data_model.dart';
 
 class BanksSliderWidget extends StatefulWidget {
   final List<BANKSDATAModel>? banks;
+  final ValueChanged<BANKSDATAModel>? onBankTap;
 
-  const BanksSliderWidget({super.key, this.banks});
+  const BanksSliderWidget({super.key, this.banks, this.onBankTap});
 
   @override
   State<BanksSliderWidget> createState() => _BanksSliderWidgetState();
@@ -43,6 +44,7 @@ class _BanksSliderWidgetState extends State<BanksSliderWidget> {
   }
 
   void _startScrolling() {
+    if (widget.onBankTap != null) return;
     _timer = Timer.periodic(const Duration(milliseconds: 60), (timer) {
       if (_scrollController.hasClients && _bankList.isNotEmpty) {
         final double maxScroll = _scrollController.position.maxScrollExtent;
@@ -103,7 +105,10 @@ class _BanksSliderWidgetState extends State<BanksSliderWidget> {
       child: ListView.builder(
         controller: _scrollController,
         scrollDirection: Axis.horizontal,
-        physics: const NeverScrollableScrollPhysics(),
+        physics: widget.onBankTap == null
+            ? const NeverScrollableScrollPhysics()
+            : const BouncingScrollPhysics(),
+        itemCount: widget.onBankTap == null ? null : _bankList.length,
         itemBuilder: (context, index) {
           final bank = _bankList[index % _bankList.length];
           final brandColor = _getBankColor(bank.bankCode ?? index);
@@ -112,61 +117,77 @@ class _BanksSliderWidgetState extends State<BanksSliderWidget> {
               : (bank.bankNameEng ?? bank.bankName ?? '');
           final logoText = _getBankLogoText(bank);
 
-          return Container(
-            margin: EdgeInsets.symmetric(horizontal: 10.w),
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 32.w,
-                  height: 32.h,
-                  decoration: BoxDecoration(
-                    color: brandColor,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: brandColor.withValues(alpha: 0.35),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 10.w),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: widget.onBankTap == null
+                    ? null
+                    : () => widget.onBankTap!(bank),
+                borderRadius: BorderRadius.circular(12.r),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 6.h,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 32.w,
+                        height: 32.h,
+                        decoration: BoxDecoration(
+                          color: brandColor,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: brandColor.withValues(alpha: 0.35),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          logoText,
+                          style: TextStyle(
+                            color: AppColor.buttonTextColor(context),
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                      Gap(8.w),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            displayName,
+                            style: AppTextStyle.bodySmall(context).copyWith(
+                              color: AppColor.titleFormFiledColor(context),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                          if (bank.bankAccNo != null)
+                            Text(
+                              '#${bank.bankAccNo!.toInt()}',
+                              style: TextStyle(
+                                fontSize: 9.sp,
+                                color: AppColor.emeraldTeal.withValues(
+                                  alpha: 0.8,
+                                ),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                        ],
                       ),
                     ],
                   ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    logoText,
-                    style: TextStyle(
-                      color: AppColor.buttonTextColor(context),
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
                 ),
-                Gap(8.w),
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      displayName,
-                      style: AppTextStyle.bodySmall(context).copyWith(
-                        color: AppColor.titleFormFiledColor(context),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12.sp,
-                      ),
-                    ),
-                    if (bank.bankAccNo != null)
-                      Text(
-                        '#${bank.bankAccNo!.toInt()}',
-                        style: TextStyle(
-                          fontSize: 9.sp,
-                          color: AppColor.emeraldTeal.withValues(alpha: 0.8),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                  ],
-                ),
-              ],
+              ),
             ),
           );
         },

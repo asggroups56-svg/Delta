@@ -53,7 +53,7 @@ abstract interface class LookupRepo {
     num? fromAccountNo,
     num? toAccountNo,
     int? accountType,
-    
+
     int? accountLevel,
     bool includeAccountRangeFields = true,
     bool? includeAccountsHasCostCenters = true,
@@ -129,6 +129,14 @@ abstract interface class LookupRepo {
     String? searchWord,
     int page = 1,
     int pageSize = 3,
+  });
+
+  Future<Either<Failure, List<BANKSDATAModel>>> getBanksData({
+    required String languageCode,
+    int? bankCode,
+    String? bankName,
+    int page = 1,
+    int pageSize = 10,
   });
 }
 
@@ -516,6 +524,33 @@ class LookupRepoImpl implements LookupRepo {
           body: {
             'idAsString': idAsString,
             'SearchWord': searchWord,
+            'page': page.toString(),
+            'pageSize': pageSize.toString(),
+          },
+          options: Options(
+            headers: {'Accept-Language': languageCode == 'ar' ? 'ar' : 'en'},
+          ),
+        );
+        return BANKSDATAModel.listFromResponse(response);
+      },
+    );
+  }
+
+  @override
+  Future<Either<Failure, List<BANKSDATAModel>>> getBanksData({
+    required String languageCode,
+    int? bankCode,
+    String? bankName,
+    int page = 1,
+    int pageSize = 10,
+  }) {
+    return handleDioRequest(
+      request: () async {
+        final response = await apiConsumer.post(
+          EndPoints.banksData,
+          body: {
+            'bankCode': bankCode,
+            'bankName': bankName,
             'page': page.toString(),
             'pageSize': pageSize.toString(),
           },

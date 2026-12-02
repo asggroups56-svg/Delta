@@ -64,7 +64,7 @@ class _RecordingApiConsumer implements ApiConsumer {
 
 void main() {
   group('LookupRepoImpl bank methods', () {
-    test('posts the bank lookup to BanksData/GetLight', () async {
+    test('posts the report bank lookup to BanksData/GetLight', () async {
       final api = _RecordingApiConsumer();
       final repo = LookupRepoImpl(api);
 
@@ -103,6 +103,30 @@ void main() {
         (_) => fail('Expected an empty bank list'),
         (banks) => expect(banks, isEmpty),
       );
+      expect(api.lastOptions?.headers?['Accept-Language'], 'ar');
+      expect(api.lastPath, 'BanksData/GetLight');
+      expect(api.lastBody, <String, dynamic>{
+        'idAsString': null,
+        'SearchWord': null,
+        'page': '1',
+        'pageSize': '3',
+      });
+    });
+
+    test('posts the dashboard bank request to BanksData/Get', () async {
+      final api = _RecordingApiConsumer();
+      final repo = LookupRepoImpl(api);
+
+      final result = await repo.getBanksData(languageCode: 'ar');
+
+      expect(result.isRight(), isTrue);
+      expect(api.lastPath, EndPoints.banksData);
+      expect(api.lastBody, <String, dynamic>{
+        'bankCode': null,
+        'bankName': null,
+        'page': '1',
+        'pageSize': '10',
+      });
       expect(api.lastOptions?.headers?['Accept-Language'], 'ar');
     });
   });

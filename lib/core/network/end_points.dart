@@ -99,6 +99,7 @@ class EndPoints {
   static const String customerDatumLight = 'CustomerDatum/GetLight';
   static const String costCenterLight = 'CostCenter/Get';
   static const String cashVoucherLight = 'CashVoucher/GetLight';
+  static const String banksData = 'BanksData/Get';
   static const String banksDataLight = 'BanksData/GetLight';
   static const String vatReturnGet = 'VatReturn/Get';
   static const String vatReturnReport = 'Report/VatReturnReport';

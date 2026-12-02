@@ -1,14 +1,20 @@
+import 'dart:io';
+
 import 'package:animate_do/animate_do.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
+import 'package:my_template/core/custom_widgets/custom_toast/custom_toast.dart';
 import 'package:my_template/core/services/services_locator.dart';
 import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/theme/app_text_style.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
+import 'package:my_template/core/utils/common_methods.dart';
 import 'package:my_template/features/home/data/models/banks_data_model.dart';
 import 'package:my_template/features/lookup/data/repository/lookup_repo.dart';
+import 'package:my_template/features/reports/data/repository/reports_repo.dart';
+import 'package:my_template/features/reports/presentation/view/widget/pdf_preview_panel.dart';
 
 import 'banks_slider_widget.dart';
 
@@ -22,6 +28,9 @@ class BankCardWidget extends StatefulWidget {
 class _BankCardWidgetState extends State<BankCardWidget> {
   List<BANKSDATAModel> _banks = const [];
   bool _isLoading = true;
+  bool _isGeneratingReport = false;
+  File? _reportFile;
+  String? _reportTitle;
   String? _errorMessage;
   String? _languageCode;
 
@@ -52,9 +61,9 @@ class _BankCardWidgetState extends State<BankCardWidget> {
       _errorMessage = null;
     });
 
-    final result = await sl<LookupRepo>().getBanksDataLight(
+    final result = await sl<LookupRepo>().getBanksData(
       languageCode: Localizations.localeOf(context).languageCode,
-      pageSize: 100,
+      pageSize: 10,
     );
     if (!mounted) return;
 
@@ -67,6 +76,60 @@ class _BankCardWidgetState extends State<BankCardWidget> {
         _isLoading = false;
         _banks = banks;
       }),
+    );
+  }
+
+  Future<void> _showBankLedgerReport(BANKSDATAModel bank) async {
+    if (_isGeneratingReport) return;
+    final accountNo = bank.bankAccNo?.toInt();
+    if (accountNo == null) {
+      CommonMethods.showToast(
+        message: _isArabic
+            ? 'لا يوجد رقم حساب مرتبط بهذا البنك'
+            : 'This bank has no linked account number',
+        type: ToastType.warning,
+      );
+      return;
+    }
+
+    setState(() {
+      _isGeneratingReport = true;
+      _reportFile = null;
+      _reportTitle = null;
+    });
+    final result = await sl<ReportsRepo>().getGeneralLedgerPostingReport(
+      fromAccountNo: accountNo,
+      toAccountNo: accountNo,
+      accountsWithZeroBalances: false,
+      ledgerReportType: 1,
+      reportPageType: 5,
+      reportName: 'AGL021CLP',
+      languageCode: Localizations.localeOf(context).languageCode,
+      exportType: 'pdf',
+    );
+    if (!mounted) return;
+
+    result.fold(
+      (failure) {
+        setState(() => _isGeneratingReport = false);
+        CommonMethods.showToast(
+          message: failure.errMessage,
+          type: ToastType.error,
+        );
+      },
+      (file) {
+        final bankName = _isArabic
+            ? (bank.bankName ?? bank.bankNameEng ?? '')
+            : (bank.bankNameEng ?? bank.bankName ?? '');
+        final title = _isArabic
+            ? 'ح/ الأستاذ إجمالي - $bankName'
+            : 'General Ledger Summary - $bankName';
+        setState(() {
+          _isGeneratingReport = false;
+          _reportFile = file;
+          _reportTitle = title;
+        });
+      },
     );
   }
 
@@ -252,7 +315,51 @@ class _BankCardWidgetState extends State<BankCardWidget> {
       );
     }
 
-    return BanksSliderWidget(banks: _banks);
+    return Column(
+      children: [
+        BanksSliderWidget(
+          banks: _banks,
+          onBankTap: _isGeneratingReport ? null : _showBankLedgerReport,
+        ),
+        if (_isGeneratingReport) ...[
+          Gap(10.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 16.r,
+                height: 16.r,
+                child: const CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColor.emeraldTeal,
+                ),
+              ),
+              Gap(8.w),
+              Text(
+                _isArabic ? 'جاري إعداد التقرير...' : 'Preparing report...',
+                style: AppTextStyle.bodySmall(context),
+              ),
+            ],
+          ),
+        ],
+        if (_reportFile != null && _reportTitle != null) ...[
+          Gap(12.h),
+          SizedBox(
+            height: 500.h,
+            child: PdfPreviewPanel(
+              file: _reportFile!,
+              title: _reportTitle!,
+              onClose: () {
+                setState(() {
+                  _reportFile = null;
+                  _reportTitle = null;
+                });
+              },
+            ),
+          ),
+        ],
+      ],
+    );
   }
 
   Widget _buildActionButton({
