@@ -13,6 +13,8 @@ import '../../../data/models/journal_config.dart';
 import '../cubit/company_cubit.dart';
 import '../cubit/company_state.dart';
 import '../widget/company_info_section.dart';
+import 'company_portal_screen.dart';
+
 class CompanyProfileScreen extends StatefulWidget {
   final Future<void> Function()? onLogout;
   final VoidCallback? onToggleLanguage;
@@ -20,6 +22,7 @@ class CompanyProfileScreen extends StatefulWidget {
   @override
   State<CompanyProfileScreen> createState() => _CompanyProfileScreenState();
 }
+
 class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
   bool get _isAr => context.locale.languageCode == 'ar';
   String _t(String ar, String en) => _isAr ? ar : en;
@@ -32,7 +35,6 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
         languageCode: context.locale.languageCode,
       );
     });
-    
   }
 
   Future<void> _load() => context.read<CompanyCubit>().getCompany(
@@ -137,7 +139,15 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                         ),
                         Gap(20.h),
 
-                        // 7. Logout Button
+                        CompanyInfoSection(
+                          icon: Icons.language_rounded,
+                          color: const Color(0xFF0F766E),
+                          title: _t('بوابة المنشأة', 'Company Portal'),
+                          rows: [_buildCompanyPortalLauncher(context)],
+                        ),
+                        Gap(20.h),
+
+                        // Logout Button
                         _buildLogoutButton(context),
                         Gap(80.h),
                       ],
@@ -149,6 +159,78 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildCompanyPortalLauncher(BuildContext context) {
+    const portalColor = Color(0xFF0F766E);
+
+    return Material(
+      color: portalColor.withValues(alpha: 0.06),
+      borderRadius: BorderRadius.circular(14.r),
+      child: InkWell(
+        onTap: () {
+          Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => const CompanyPortalScreen(),
+            ),
+          );
+        },
+        borderRadius: BorderRadius.circular(14.r),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 16.h),
+          child: Row(
+            children: [
+              Container(
+                width: 42.r,
+                height: 42.r,
+                decoration: BoxDecoration(
+                  color: portalColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: const Icon(Icons.language_rounded, color: portalColor),
+              ),
+              Gap(12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _t('فتح بوابة المنشأة', 'Open company portal'),
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w700,
+                        color: AppColor.titleFormFiledColor(context),
+                        fontFamily: 'Tajawal',
+                      ),
+                    ),
+                    Gap(4.h),
+                    Text(
+                      _t(
+                        'تسجيل الدخول وعرض البوابة داخل التطبيق',
+                        'Sign in and use the portal inside the app',
+                      ),
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        color: AppColor.darkTextColor(context),
+                        fontFamily: 'Tajawal',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Gap(8.w),
+              Icon(
+                _isAr
+                    ? Icons.arrow_back_ios_new_rounded
+                    : Icons.arrow_forward_ios_rounded,
+                size: 16.r,
+                color: portalColor,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

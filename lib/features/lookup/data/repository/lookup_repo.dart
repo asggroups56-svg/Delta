@@ -316,6 +316,8 @@ class LookupRepoImpl implements LookupRepo {
     String? accountName,
     int? accountType,
     int? accountLevel,
+    String? searchWord,
+    String?EaccountName,
     int page = 1,
     int pageSize = 10,
   }) {
@@ -326,7 +328,7 @@ class LookupRepoImpl implements LookupRepo {
       request: () async {
         final trimmedName = accountName?.trim();
         final response = await apiConsumer.post(
-          EndPoints.chartOfAccountLight,
+          EndPoints.chartOfAccount,
           body: <String, dynamic>{
             'AccountNo': accountNo,
             'AccountName': (trimmedName != null && trimmedName.isNotEmpty)
@@ -338,6 +340,7 @@ class LookupRepoImpl implements LookupRepo {
             'SearchWord': null,
             'page': page.toString(),
             'pageSize': pageSize.toString(),
+            'EaccountName': EaccountName,
           },
           options: Options(
             headers: {'Accept-Language': languageCode == 'ar' ? 'ar' : 'en'},

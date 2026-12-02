@@ -91,7 +91,8 @@ class EndPoints {
   static const String accountsCentersComparisonReport =
       'Report/AccountsCentersComparisonReport';
   static const String currenciesReport = 'Report/CurrenciesReport';
-  static const String chartOfAccountLight = 'ChartOfAccount/Get';
+  static const String chartOfAccountLight = 'ChartOfAccount/GetLight';
+  static const String chartOfAccount = 'ChartOfAccount/Get';
   static const String accountCategoryLight = 'AccCat/GetLight';
   static const String centerCategory = 'CenterCat/Get';
   static const String assistantCode = 'AssistantCode/Get';
