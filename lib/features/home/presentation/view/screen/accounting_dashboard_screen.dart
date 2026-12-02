@@ -21,9 +21,11 @@ import 'package:my_template/features/home/presentation/view/widget/purchases_car
 import 'package:my_template/features/home/presentation/view/widget/sales_card_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/side_drawer_accounting_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/tax_adjustments_card_widget.dart';
+import 'package:my_template/features/home/presentation/view/widget/tax_invoice_card_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/tax_returns_card_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/zakat_card_widget.dart';
 import 'package:my_template/features/reports/data/repository/reports_repo.dart';
+import 'package:my_template/features/reports/presentation/view/screen/tax_invoice_webview_screen.dart';
 import 'package:my_template/features/reports/presentation/view/screen/vat_returns_screen.dart';
 
 class AccountingDashboardScreen extends StatefulWidget {
@@ -193,6 +195,16 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
                         },
                       ),
                       Gap(16.h),
+                      TaxInvoiceCardWidget(
+                        onTap: () {
+                          Navigator.of(context).push<void>(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const TaxInvoiceWebViewScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                      Gap(16.h),
                       Ifrs16CardWidget(
                         onTap: () {
                           NewEntryBottomSheetWidget.show(
@@ -281,9 +293,7 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
                       ? primary.withValues(alpha: 0.1)
                       : primary,
                   borderRadius: BorderRadius.circular(10.r),
-                  border: Border.all(
-                    color: primary.withValues(alpha: 0.28),
-                  ),
+                  border: Border.all(color: primary.withValues(alpha: 0.28)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -321,10 +331,7 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
     return Container(
       width: 8.r,
       height: 8.r,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 

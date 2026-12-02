@@ -1,22 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-class CompanyPortalWebView extends StatefulWidget {
-  const CompanyPortalWebView({super.key});
+enum _WebViewRequestError { untrustedOrigin }
 
-  static final Uri _portalUri = Uri.parse(
-    'https://delta-icloud.com:5002/Auth/Login?ReturnUrl=%2F',
-  );
+class InAppWebView extends StatefulWidget {
+  const InAppWebView({super.key, required this.uri, this.headers = const {}});
+
+  final Uri uri;
+  final Map<String, String> headers;
 
   @override
-  State<CompanyPortalWebView> createState() => _CompanyPortalWebViewState();
+  State<InAppWebView> createState() => _InAppWebViewState();
 }
 
-class _CompanyPortalWebViewState extends State<CompanyPortalWebView> {
+class _InAppWebViewState extends State<InAppWebView> {
   late final WebViewController _controller;
   bool _isLoading = true;
   bool _hasError = false;
   int _progress = 0;
+  _WebViewRequestError? _requestError;
 
   @override
   void initState() {
@@ -35,6 +37,7 @@ class _CompanyPortalWebViewState extends State<CompanyPortalWebView> {
               _isLoading = true;
               _hasError = false;
               _progress = 0;
+              _requestError = null;
             });
           },
           onPageFinished: (_) {
@@ -50,11 +53,51 @@ class _CompanyPortalWebViewState extends State<CompanyPortalWebView> {
             setState(() {
               _isLoading = false;
               _hasError = true;
+              _requestError = null;
             });
           },
         ),
-      )
-      ..loadRequest(CompanyPortalWebView._portalUri);
+      );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadRequest();
+    });
+  }
+
+  Map<String, String>? _requestHeaders() {
+    _requestError = null;
+    final containsAuthorizationHeader = widget.headers.keys.any(
+      (key) => key.toLowerCase() == 'authorization',
+    );
+    if (!containsAuthorizationHeader) return widget.headers;
+
+    final isTrustedOrigin =
+        widget.uri.scheme == 'https' &&
+        widget.uri.host == 'delta-icloud.com' &&
+        widget.uri.port == 5002;
+    if (!isTrustedOrigin) {
+      _requestError = _WebViewRequestError.untrustedOrigin;
+      return null;
+    }
+
+    return widget.headers;
+  }
+
+  Future<void> _loadRequest() async {
+    final headers = _requestHeaders();
+    if (headers == null) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _hasError = true;
+        });
+      } else {
+        _isLoading = false;
+        _hasError = true;
+      }
+      return;
+    }
+
+    await _controller.loadRequest(widget.uri, headers: headers);
   }
 
   Future<void> _retry() async {
@@ -62,13 +105,21 @@ class _CompanyPortalWebViewState extends State<CompanyPortalWebView> {
       _isLoading = true;
       _hasError = false;
       _progress = 0;
+      _requestError = null;
     });
-    await _controller.loadRequest(CompanyPortalWebView._portalUri);
+    await _loadRequest();
   }
 
   @override
   Widget build(BuildContext context) {
     final isArabic = Directionality.of(context) == TextDirection.rtl;
+    final requestErrorMessage = switch (_requestError) {
+      _WebViewRequestError.untrustedOrigin =>
+        isArabic
+            ? 'لم يتم إرسال رمز الدخول إلى نطاق غير موثوق'
+            : 'The sign-in token was not sent to an untrusted domain',
+      null => null,
+    };
 
     return Stack(
       fit: StackFit.expand,
@@ -90,9 +141,10 @@ class _CompanyPortalWebViewState extends State<CompanyPortalWebView> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    isArabic
-                        ? 'تعذر تحميل بوابة المنشأة'
-                        : 'Could not load the company portal',
+                    requestErrorMessage ??
+                        (isArabic
+                            ? 'تعذر تحميل الصفحة'
+                            : 'Could not load this page'),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
