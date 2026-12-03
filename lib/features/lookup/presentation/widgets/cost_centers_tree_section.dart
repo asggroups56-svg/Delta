@@ -350,14 +350,13 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
                         children: [
                           Text(
                             _t('شجرة مراكز التكلفة', 'Cost Center Tree'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
                             style: TextStyle(
-                              fontSize: 14.5.sp,
+                              fontSize: 13.5.sp,
                               fontWeight: FontWeight.w800,
                               color: foreground,
                               fontFamily: 'Tajawal',
-                              letterSpacing: -0.2,
+                              height: 1.2,
                             ),
                           ),
                           Gap(2.h),

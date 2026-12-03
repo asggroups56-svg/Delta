@@ -1,16 +1,13 @@
 import 'dart:convert';
-
 class CashVoucherLightModel {
   final String voucherNo;
   final String? description;
   final String? englishDescription;
-
   const CashVoucherLightModel({
     required this.voucherNo,
     this.description,
     this.englishDescription,
   });
-
   factory CashVoucherLightModel.fromJson(Map<String, dynamic> json) {
     final normalized = {
       for (final entry in json.entries) entry.key.toLowerCase(): entry.value,
@@ -24,7 +21,6 @@ class CashVoucherLightModel {
         'Cash voucher response is missing its voucher number.',
       );
     }
-
     return CashVoucherLightModel(
       voucherNo: voucherNo.toString(),
       description: normalized['description']?.toString(),
@@ -35,7 +31,6 @@ class CashVoucherLightModel {
     );
   }
 }
-
 class CashVoucherLightResponse {
   final List<CashVoucherLightModel> vouchers;
   final bool hasMore;
@@ -46,7 +41,6 @@ class CashVoucherLightResponse {
     required this.hasMore,
     required this.totalRecords,
   });
-
   factory CashVoucherLightResponse.fromJson(dynamic value) {
     final decoded = value is String ? jsonDecode(value) : value;
     final source = _findVoucherList(decoded);
@@ -55,7 +49,6 @@ class CashVoucherLightResponse {
         'Cash voucher response does not contain a voucher list.',
       );
     }
-
     final vouchers = source
         .map(
           (item) => CashVoucherLightModel.fromJson(

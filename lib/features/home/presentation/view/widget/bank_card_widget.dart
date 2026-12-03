@@ -16,6 +16,7 @@ import 'package:my_template/features/lookup/data/repository/lookup_repo.dart';
 import 'package:my_template/features/reports/data/repository/reports_repo.dart';
 import 'package:my_template/features/reports/presentation/view/widget/pdf_preview_panel.dart';
 
+import 'accounting_ui.dart';
 import 'banks_slider_widget.dart';
 
 class BankCardWidget extends StatefulWidget {
@@ -26,6 +27,8 @@ class BankCardWidget extends StatefulWidget {
 }
 
 class _BankCardWidgetState extends State<BankCardWidget> {
+  static const _accent = AppColor.emeraldTeal;
+
   List<BANKSDATAModel> _banks = const [];
   bool _isLoading = true;
   bool _isGeneratingReport = false;
@@ -138,82 +141,48 @@ class _BankCardWidgetState extends State<BankCardWidget> {
     return FadeInUp(
       delay: const Duration(milliseconds: 150),
       duration: const Duration(milliseconds: 350),
-      child: Container(
-        padding: EdgeInsets.all(16.r),
-        decoration: BoxDecoration(
-          color: AppColor.cardColor(context),
-          borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: AppColor.borderColor(context)),
+      child: AccountingCardShell(
+        accent: _accent,
+        icon: Icons.account_balance_rounded,
+        title: AppLocaleKey.bankCard.tr(),
+        subtitle: AppLocaleKey.bankDesc.tr(),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!_isLoading && _errorMessage == null) ...[
+              _buildCountBadge(),
+              Gap(6.w),
+            ],
+            _buildRefreshButton(context),
+          ],
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          AppLocaleKey.bankCard.tr(),
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyle.bodyMedium(context).copyWith(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.bold,
-                            color: AppColor.emeraldTeal,
-                          ),
-                        ),
-                      ),
-                      if (!_isLoading && _errorMessage == null) ...[
-                        Gap(8.w),
-                        _buildCountBadge(),
-                      ],
-                    ],
-                  ),
-                ),
-                IconButton(
-                  onPressed: _isLoading ? null : _loadBanks,
-                  tooltip: _isArabic ? 'تحديث البنوك' : 'Refresh banks',
-                  visualDensity: VisualDensity.compact,
-                  icon: Icon(
-                    Icons.refresh_rounded,
-                    color: AppColor.darkTextColor(context),
-                    size: 20.r,
-                  ),
-                ),
-              ],
-            ),
-            Gap(6.h),
-            Text(
-              AppLocaleKey.bankDesc.tr(),
-              style: AppTextStyle.bodySmall(context).copyWith(
-                fontSize: 11.sp,
-                color: AppColor.darkTextColor(context),
-                height: 1.4,
-              ),
-            ),
-            Gap(12.h),
-            _buildBanksSection(),
+            _buildBanksSection(context),
             Gap(14.h),
             Row(
               children: [
                 Expanded(
                   child: _buildActionButton(
+                    context,
+                    icon: Icons.link_rounded,
                     label: AppLocaleKey.connectBank.tr(),
-                    background: AppColor.emeraldTeal.withValues(alpha: 0.15),
-                    border: AppColor.emeraldTeal.withValues(alpha: 0.3),
-                    foreground: AppColor.emeraldTeal,
+                    background: _accent.withValues(alpha: 0.10),
+                    border: _accent.withValues(alpha: 0.20),
+                    foreground: _accent,
                     bold: true,
                   ),
                 ),
                 Gap(10.w),
                 Expanded(
                   child: _buildActionButton(
+                    context,
+                    icon: Icons.upload_file_rounded,
                     label: AppLocaleKey.importStatement.tr(),
                     background: AppColor.cardSurfaceColor(context),
                     border: AppColor.borderColor(context),
-                    foreground: AppColor.darkTextColor(context),
+                    foreground: AppColor.titleFormFiledColor(context),
                   ),
                 ),
               ],
@@ -226,96 +195,109 @@ class _BankCardWidgetState extends State<BankCardWidget> {
 
   Widget _buildCountBadge() {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
       decoration: BoxDecoration(
-        color: AppColor.emeraldTeal.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8.r),
+        color: _accent.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: _accent.withValues(alpha: 0.18)),
       ),
       child: Text(
         '${_banks.length}',
         style: TextStyle(
           fontSize: 10.sp,
           fontWeight: FontWeight.w800,
-          color: AppColor.emeraldTeal,
+          color: _accent,
+          fontFamily: 'Tajawal',
         ),
       ),
     );
   }
 
-  Widget _buildBanksSection() {
-    if (_isLoading) {
-      return SizedBox(
-        height: 48.h,
-        child: Center(
-          child: SizedBox(
-            width: 20.r,
-            height: 20.r,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.2,
-              color: AppColor.emeraldTeal,
-            ),
+  Widget _buildRefreshButton(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _isLoading ? null : _loadBanks,
+        borderRadius: BorderRadius.circular(10.r),
+        child: Container(
+          padding: EdgeInsets.all(7.r),
+          decoration: BoxDecoration(
+            color: _accent.withValues(alpha: 0.07),
+            borderRadius: BorderRadius.circular(10.r),
+            border: Border.all(color: _accent.withValues(alpha: 0.16)),
           ),
+          child: _isLoading
+              ? SizedBox(
+                  width: 14.r,
+                  height: 14.r,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: _accent,
+                  ),
+                )
+              : Icon(Icons.refresh_rounded, size: 16.r, color: _accent),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBanksSection(BuildContext context) {
+    if (_isLoading) {
+      return _stateCard(
+        context,
+        icon: Icons.sync_rounded,
+        iconColor: _accent,
+        title: _isArabic ? 'جاري تحميل البنوك' : 'Loading bank accounts',
+        subtitle: _isArabic
+            ? 'يتم جلب الحسابات المرتبطة من الخادم'
+            : 'Fetching connected accounts from the server',
+        trailing: SizedBox(
+          width: 18.r,
+          height: 18.r,
+          child: CircularProgressIndicator(strokeWidth: 2.2, color: _accent),
         ),
       );
     }
 
     if (_errorMessage != null) {
-      return Container(
-        height: 60.h,
-        padding: EdgeInsets.symmetric(horizontal: 12.w),
-        decoration: BoxDecoration(
-          color: AppColor.cardSurfaceColor(context),
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: AppColor.borderColor(context)),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.cloud_off_rounded,
-              size: 18.r,
-              color: const Color(0xFFDC2626),
+      return _stateCard(
+        context,
+        icon: Icons.cloud_off_rounded,
+        iconColor: AppColor.roseDanger,
+        title: _isArabic ? 'تعذر تحميل بيانات البنوك' : 'Could not load banks',
+        subtitle: _isArabic
+            ? 'تحقق من الاتصال ثم أعد المحاولة'
+            : 'Check your connection and try again',
+        trailing: TextButton(
+          onPressed: _loadBanks,
+          style: TextButton.styleFrom(
+            foregroundColor: _accent,
+            textStyle: TextStyle(
+              fontSize: 10.5.sp,
+              fontWeight: FontWeight.w800,
+              fontFamily: 'Tajawal',
             ),
-            Gap(8.w),
-            Expanded(
-              child: Text(
-                _isArabic ? 'تعذر تحميل بيانات البنوك' : 'Could not load banks',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  color: AppColor.darkTextColor(context),
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: _loadBanks,
-              child: Text(_isArabic ? 'إعادة المحاولة' : 'Retry'),
-            ),
-          ],
+          ),
+          child: Text(_isArabic ? 'إعادة المحاولة' : 'Retry'),
         ),
       );
     }
 
     if (_banks.isEmpty) {
-      return Container(
-        height: 60.h,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppColor.cardSurfaceColor(context),
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: AppColor.borderColor(context)),
-        ),
-        child: Text(
-          _isArabic ? 'لا توجد بنوك مسجلة' : 'No banks found',
-          style: TextStyle(
-            fontSize: 11.sp,
-            color: AppColor.darkTextColor(context),
-          ),
-        ),
+      return _stateCard(
+        context,
+        icon: Icons.account_balance_wallet_outlined,
+        iconColor: _accent,
+        title: _isArabic ? 'لا توجد بنوك مسجلة' : 'No banks connected yet',
+        subtitle: _isArabic
+            ? 'اربط حسابك البنكي لعرض الأرصدة والتقارير'
+            : 'Connect a bank account to see balances and reports',
+        trailing: Icon(Icons.arrow_forward_rounded, size: 16.r, color: _accent),
       );
     }
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         BanksSliderWidget(
           banks: _banks,
@@ -331,13 +313,18 @@ class _BankCardWidgetState extends State<BankCardWidget> {
                 height: 16.r,
                 child: const CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColor.emeraldTeal,
+                  color: _accent,
                 ),
               ),
               Gap(8.w),
               Text(
                 _isArabic ? 'جاري إعداد التقرير...' : 'Preparing report...',
-                style: AppTextStyle.bodySmall(context),
+                style: TextStyle(
+                  fontSize: 10.5.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColor.darkTextColor(context),
+                  fontFamily: 'Tajawal',
+                ),
               ),
             ],
           ),
@@ -362,7 +349,64 @@ class _BankCardWidgetState extends State<BankCardWidget> {
     );
   }
 
-  Widget _buildActionButton({
+  Widget _stateCard(
+    BuildContext context, {
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String subtitle,
+    Widget? trailing,
+  }) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 11.h),
+      decoration: BoxDecoration(
+        color: AppColor.cardSurfaceColor(context),
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: AppColor.borderColor(context)),
+      ),
+      child: Row(
+        children: [
+          AccountingIconTile(accent: iconColor, icon: icon, size: 34),
+          Gap(10.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5.sp,
+                    fontWeight: FontWeight.w800,
+                    color: AppColor.titleFormFiledColor(context),
+                    fontFamily: 'Tajawal',
+                  ),
+                ),
+                Gap(2.h),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 9.5.sp,
+                    fontWeight: FontWeight.w500,
+                    color: AppColor.darkTextColor(context),
+                    fontFamily: 'Tajawal',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (trailing != null) ...[Gap(8.w), trailing],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionButton(
+    BuildContext context, {
+    required IconData icon,
     required String label,
     required Color background,
     required Color border,
@@ -370,21 +414,31 @@ class _BankCardWidgetState extends State<BankCardWidget> {
     bool bold = false,
   }) {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: 8.h),
+      padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(10.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: border),
       ),
-      child: Center(
-        child: Text(
-          label,
-          style: AppTextStyle.bodySmall(context).copyWith(
-            fontSize: 11.sp,
-            fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-            color: foreground,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 14.r, color: foreground),
+          Gap(6.w),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyle.bodySmall(context).copyWith(
+                fontSize: 10.5.sp,
+                fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+                color: foreground,
+                fontFamily: 'Tajawal',
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

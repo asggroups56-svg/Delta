@@ -486,6 +486,7 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
 
   Widget _buildHeader(Color foreground, int maxLevel) {
     final total = _totalRecords > 0 ? _totalRecords : _codes.length;
+    final allCollapsed = !_autoExpandAll && _expanded.isEmpty;
     return Row(
       children: [
         Container(
@@ -514,13 +515,13 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
             children: [
               Text(
                 _t('شجرة الحسابات المساعدة', 'Assistant Codes Tree'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
                 style: TextStyle(
-                  fontSize: 14.5.sp,
+                  fontSize: 13.5.sp,
                   fontWeight: FontWeight.w800,
                   color: foreground,
                   fontFamily: 'Tajawal',
+                  height: 1.2,
                 ),
               ),
               Gap(2.h),
@@ -539,16 +540,17 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
             ],
           ),
         ),
+        Gap(6.w),
         _iconBtn(
-          icon: Icons.unfold_more_rounded,
-          tooltip: _t('توسيع الكل', 'Expand all'),
-          onTap: _codes.isEmpty ? null : _expandAll,
-        ),
-        Gap(5.w),
-        _iconBtn(
-          icon: Icons.unfold_less_rounded,
-          tooltip: _t('طي الكل', 'Collapse all'),
-          onTap: _codes.isEmpty ? null : _collapseAll,
+          icon: allCollapsed
+              ? Icons.unfold_more_rounded
+              : Icons.unfold_less_rounded,
+          tooltip: allCollapsed
+              ? _t('توسيع الفروع', 'Expand branches')
+              : _t('طي الفروع', 'Collapse branches'),
+          onTap: _codes.isEmpty
+              ? null
+              : (allCollapsed ? _expandAll : _collapseAll),
         ),
         Gap(5.w),
         _iconBtn(

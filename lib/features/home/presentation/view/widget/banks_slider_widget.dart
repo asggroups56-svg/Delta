@@ -1,10 +1,10 @@
 import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:my_template/core/theme/app_colors.dart';
-import 'package:my_template/core/theme/app_text_style.dart';
 import 'package:my_template/features/home/data/models/banks_data_model.dart';
 
 class BanksSliderWidget extends StatefulWidget {
@@ -94,21 +94,17 @@ class _BanksSliderWidgetState extends State<BanksSliderWidget> {
     }
 
     final isArabic = context.locale.languageCode == 'ar';
+    final interactive = widget.onBankTap != null;
 
-    return Container(
-      height: 48.h,
-      decoration: BoxDecoration(
-        color: AppColor.cardSurfaceColor(context),
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColor.borderColor(context)),
-      ),
+    return SizedBox(
+      height: 72.h,
       child: ListView.builder(
         controller: _scrollController,
         scrollDirection: Axis.horizontal,
-        physics: widget.onBankTap == null
-            ? const NeverScrollableScrollPhysics()
-            : const BouncingScrollPhysics(),
-        itemCount: widget.onBankTap == null ? null : _bankList.length,
+        physics: interactive
+            ? const BouncingScrollPhysics()
+            : const NeverScrollableScrollPhysics(),
+        itemCount: interactive ? _bankList.length : null,
         itemBuilder: (context, index) {
           final bank = _bankList[index % _bankList.length];
           final brandColor = _getBankColor(bank.bankCode ?? index);
@@ -118,33 +114,49 @@ class _BanksSliderWidgetState extends State<BanksSliderWidget> {
           final logoText = _getBankLogoText(bank);
 
           return Padding(
-            padding: EdgeInsets.symmetric(horizontal: 10.w),
+            padding: EdgeInsetsDirectional.only(end: 8.w),
             child: Material(
               color: Colors.transparent,
               child: InkWell(
-                onTap: widget.onBankTap == null
-                    ? null
-                    : () => widget.onBankTap!(bank),
-                borderRadius: BorderRadius.circular(12.r),
-                child: Padding(
+                onTap: interactive ? () => widget.onBankTap!(bank) : null,
+                borderRadius: BorderRadius.circular(15.r),
+                splashColor: brandColor.withValues(alpha: 0.08),
+                highlightColor: brandColor.withValues(alpha: 0.04),
+                child: Container(
+                  constraints: BoxConstraints(minWidth: 154.w, maxWidth: 196.w),
                   padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 6.h,
+                    horizontal: 11.w,
+                    vertical: 9.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColor.cardSurfaceColor(context),
+                    borderRadius: BorderRadius.circular(15.r),
+                    border: Border.all(
+                      color: brandColor.withValues(alpha: 0.16),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 32.w,
-                        height: 32.h,
+                        width: 34.r,
+                        height: 34.r,
                         decoration: BoxDecoration(
-                          color: brandColor,
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              brandColor,
+                              Color.lerp(brandColor, Colors.black, 0.18) ??
+                                  brandColor,
+                            ],
+                          ),
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: brandColor.withValues(alpha: 0.35),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
+                              color: brandColor.withValues(alpha: 0.28),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
                             ),
                           ],
                         ),
@@ -152,38 +164,55 @@ class _BanksSliderWidgetState extends State<BanksSliderWidget> {
                         child: Text(
                           logoText,
                           style: TextStyle(
-                            color: AppColor.buttonTextColor(context),
+                            color: Colors.white,
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w900,
+                            fontFamily: 'Tajawal',
                           ),
                         ),
                       ),
-                      Gap(8.w),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            displayName,
-                            style: AppTextStyle.bodySmall(context).copyWith(
-                              color: AppColor.titleFormFiledColor(context),
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12.sp,
-                            ),
-                          ),
-                          if (bank.bankAccNo != null)
+                      Gap(9.w),
+                      Flexible(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
-                              '#${bank.bankAccNo!.toInt()}',
+                              displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 9.sp,
-                                color: AppColor.emeraldTeal.withValues(
-                                  alpha: 0.8,
-                                ),
-                                fontWeight: FontWeight.w600,
+                                color: AppColor.titleFormFiledColor(context),
+                                fontWeight: FontWeight.w800,
+                                fontSize: 11.sp,
+                                fontFamily: 'Tajawal',
                               ),
                             ),
-                        ],
+                            if (bank.bankAccNo != null) ...[
+                              Gap(2.h),
+                              Text(
+                                '#${bank.bankAccNo!.toInt()}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 9.sp,
+                                  color: AppColor.darkTextColor(context),
+                                  fontWeight: FontWeight.w600,
+                                  fontFamily: 'Tajawal',
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
+                      if (interactive) ...[
+                        Gap(6.w),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 11.r,
+                          color: brandColor.withValues(alpha: 0.7),
+                        ),
+                      ],
                     ],
                   ),
                 ),

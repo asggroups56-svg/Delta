@@ -4,154 +4,205 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:my_template/core/theme/app_colors.dart';
-import 'package:my_template/core/theme/app_text_style.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
+
+import 'accounting_ui.dart';
 import 'upload_invoice_bottom_sheet_widget.dart';
 import 'vendor_bill_bottom_sheet_widget.dart';
 
 class PurchasesCardWidget extends StatelessWidget {
   const PurchasesCardWidget({super.key});
 
+  static const _accent = Color(0xFF0284C7);
+
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
+
     return FadeInUp(
       delay: const Duration(milliseconds: 100),
       duration: const Duration(milliseconds: 350),
-      child: Container(
-        padding: EdgeInsets.all(16.r),
-        decoration: BoxDecoration(
-          color: AppColor.cardColor(context),
-          borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: AppColor.borderColor(context)),
-        ),
+      child: AccountingCardShell(
+        accent: _accent,
+        icon: Icons.shopping_bag_rounded,
+        title: AppLocaleKey.purchasesCard.tr(),
+        subtitle: AppLocaleKey.purchasesDesc.tr(),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  AppLocaleKey.purchasesCard.tr(),
-                  style: AppTextStyle.text16SDark(context).copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppColor.emeraldTeal,
-                  ),
-                ),
-                Icon(
-                  Icons.more_vert_rounded,
-                  color: AppColor.darkTextColor(context),
-                  size: 20.r,
-                ),
-              ],
-            ),
-            Gap(6.h),
-            Text(
-              AppLocaleKey.purchasesDesc.tr(),
-              style: AppTextStyle.text10SDark(
-                context,
-              ).copyWith(color: AppColor.darkTextColor(context), height: 1.4),
-            ),
-            Gap(20.h),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                // Manual Vendor Bill Option
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => VendorBillBottomSheetWidget.show(context),
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(12.r),
-                          decoration: BoxDecoration(
-                            color: AppColor.cardSurfaceColor(context),
-                            borderRadius: BorderRadius.circular(12.r),
-                            border: Border.all(
-                              color: AppColor.skyBlue.withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.receipt_long_rounded,
-                            color: AppColor.skyBlue,
-                            size: 36.r,
-                          ),
-                        ),
-                        Gap(8.h),
-                        Text(
-                          AppLocaleKey.createVendorBill.tr(),
-                          textAlign: TextAlign.center,
-                          style: AppTextStyle.text10SDark(context).copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppColor.emeraldTeal,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w),
-                  child: Text(
-                    AppLocaleKey.orLabel.tr(),
-                    style: AppTextStyle.text12SDark(
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _purchaseAction(
                       context,
-                    ).copyWith(color: AppColor.darkTextColor(context)),
-                  ),
-                ),
-                // Upload File Option
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => UploadInvoiceBottomSheetWidget.show(context),
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(12.r),
-                          decoration: BoxDecoration(
-                            color: AppColor.cardSurfaceColor(context),
-                            borderRadius: BorderRadius.circular(12.r),
-                            border: Border.all(
-                              color: const Color(
-                                0xFFFDCB6E,
-                              ).withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.folder_zip_rounded,
-                            color: const Color(0xFFFDCB6E),
-                            size: 36.r,
-                          ),
-                        ),
-                        Gap(8.h),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 20.w,
-                            vertical: 6.h,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                const Color(0xFF8E44AD),
-                                AppColor.purpleAccent,
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(10.r),
-                          ),
-                          child: Text(
-                            AppLocaleKey.uploadBtn.tr(),
-                            style: AppTextStyle.text10SDark(context).copyWith(
-                              fontSize: 11.sp,
-                              fontWeight: FontWeight.bold,
-                              color: AppColor.buttonTextColor(context),
-                            ),
-                          ),
-                        ),
-                      ],
+                      accent: _accent,
+                      icon: Icons.receipt_long_rounded,
+                      title: AppLocaleKey.createVendorBill.tr(),
+                      subtitle: isArabic
+                          ? 'أدخل فاتورة المورد يدوياً'
+                          : 'Enter a vendor bill manually',
+                      onTap: () => VendorBillBottomSheetWidget.show(context),
                     ),
                   ),
-                ),
-              ],
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8.w),
+                    child: Center(
+                      child: Container(
+                        width: 28.r,
+                        height: 28.r,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: AppColor.cardSurfaceColor(context),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColor.borderColor(context),
+                          ),
+                        ),
+                        child: Text(
+                          AppLocaleKey.orLabel.tr(),
+                          style: TextStyle(
+                            fontSize: 8.5.sp,
+                            fontWeight: FontWeight.w800,
+                            color: AppColor.darkTextColor(context),
+                            fontFamily: 'Tajawal',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: _purchaseAction(
+                      context,
+                      accent: const Color(0xFFD97706),
+                      icon: Icons.folder_zip_rounded,
+                      title: AppLocaleKey.uploadBtn.tr(),
+                      subtitle: isArabic
+                          ? 'ارفع فاتورة PDF أو صورة'
+                          : 'Upload a PDF or image',
+                      onTap: () => UploadInvoiceBottomSheetWidget.show(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Gap(14.h),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 8.h),
+              decoration: BoxDecoration(
+                color: _accent.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: _accent.withValues(alpha: 0.14)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.auto_awesome_rounded, size: 13.r, color: _accent),
+                  Gap(7.w),
+                  Expanded(
+                    child: Text(
+                      isArabic
+                          ? 'التقاط ذكي للفواتير مع مراجعة بشرية قبل الترحيل'
+                          : 'AI invoice capture with human review before posting',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 9.5.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColor.darkTextColor(context),
+                        fontFamily: 'Tajawal',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _purchaseAction(
+    BuildContext context, {
+    required Color accent,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    final foreground = AppColor.titleFormFiledColor(context);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16.r),
+        splashColor: accent.withValues(alpha: 0.08),
+        highlightColor: accent.withValues(alpha: 0.04),
+        child: Container(
+          padding: EdgeInsets.all(12.r),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.055),
+            borderRadius: BorderRadius.circular(16.r),
+            border: Border.all(color: accent.withValues(alpha: 0.16)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AccountingIconTile(accent: accent, icon: icon, size: 34),
+                  Gap(10.h),
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5.sp,
+                      fontWeight: FontWeight.w800,
+                      color: foreground,
+                      fontFamily: 'Tajawal',
+                      height: 1.25,
+                    ),
+                  ),
+                  Gap(3.h),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 9.5.sp,
+                      fontWeight: FontWeight.w500,
+                      color: AppColor.darkTextColor(context),
+                      fontFamily: 'Tajawal',
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+              Gap(10.h),
+              Row(
+                children: [
+                  Text(
+                    AppLocaleKey.newBtn.tr(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w800,
+                      color: accent,
+                      fontFamily: 'Tajawal',
+                    ),
+                  ),
+                  Gap(4.w),
+                  Icon(Icons.arrow_forward_rounded, size: 12.r, color: accent),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

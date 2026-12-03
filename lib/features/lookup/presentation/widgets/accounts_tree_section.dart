@@ -390,14 +390,13 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
                         children: [
                           Text(
                             _t('شجرة الحسابات', 'Chart of Accounts'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
                             style: TextStyle(
-                              fontSize: 14.5.sp,
+                              fontSize: 13.5.sp,
                               fontWeight: FontWeight.w800,
                               color: foreground,
                               fontFamily: 'Tajawal',
-                              letterSpacing: -0.2,
+                              height: 1.2,
                             ),
                           ),
                           Gap(2.h),
