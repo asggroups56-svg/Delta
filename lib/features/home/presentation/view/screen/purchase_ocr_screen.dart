@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,7 +11,6 @@ import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/utils/common_methods.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfx/pdfx.dart';
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Data model for a single extracted OCR field
 // ─────────────────────────────────────────────────────────────────────────────
