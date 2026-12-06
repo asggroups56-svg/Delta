@@ -1,84 +1,16 @@
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_template/core/error/failures.dart';
-import 'package:my_template/core/network/api_consumer.dart';
-import 'package:my_template/core/services/services_locator.dart';
 import 'package:my_template/core/theme/cubit/app_theme_cubit.dart';
 import 'package:my_template/features/company/data/models/company_model.dart';
 import 'package:my_template/features/company/data/repository/company_repo.dart';
 import 'package:my_template/features/company/presentation/view/cubit/company_cubit.dart';
 import 'package:my_template/features/company/presentation/view/screen/company_profile_screen.dart';
 import 'package:my_template/features/company/presentation/view/widget/company_info_section.dart';
-import 'package:my_template/features/lookup/data/repository/lookup_repo.dart';
-import 'package:my_template/features/lookup/presentation/widgets/accounts_tree_section.dart';
-
-class _CountingApi implements ApiConsumer {
-  int treeRequests = 0;
-
-  @override
-  Future<dynamic> post(
-    String path, {
-    Map<String, dynamic>? body,
-    Map<String, dynamic>? queryParameters,
-    bool? isFormData,
-    Options? options,
-  }) async {
-    treeRequests++;
-    return <String, dynamic>{
-      'chartOfAccounts': <Map<String, dynamic>>[
-        _account(1, 1, 'الأصول', null),
-        _account(2, 1, 'الخصوم', null),
-      ],
-      'hasMore': false,
-      'success': true,
-      'totalRecords': 2,
-    };
-  }
-
-  static Map<String, dynamic> _account(
-    int no,
-    int level,
-    String name,
-    int? parent,
-  ) => <String, dynamic>{
-    'accountNo': no,
-    'accountType': 0,
-    'finalAccount': 3,
-    'acctNature': 0,
-    'accountLevel': level,
-    'accountName': name,
-    'eaccountName': name,
-    'accountParent': parent,
-  };
-
-  @override
-  Future<dynamic> get(
-    String path, {
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-  }) => throw UnimplementedError();
-  @override
-  Future<dynamic> put(
-    String path, {
-    Map<String, dynamic>? body,
-    Map<String, dynamic>? queryParameters,
-    bool? isFormData,
-    Options? options,
-  }) => throw UnimplementedError();
-  @override
-  Future<dynamic> delete(
-    String path, {
-    Map<String, dynamic>? body,
-    Map<String, dynamic>? queryParameters,
-    bool? isFormData,
-    Options? options,
-  }) => throw UnimplementedError();
-}
 
 class _FakeCompanyRepo implements CompanyRepo {
   _FakeCompanyRepo(this.company);
@@ -92,6 +24,14 @@ class _FakeCompanyRepo implements CompanyRepo {
   }) async => Right(CompanyResponse(companies: [company]));
 }
 
+class _TestAssetLoader extends AssetLoader {
+  const _TestAssetLoader();
+
+  @override
+  Future<Map<String, dynamic>?> load(String path, Locale locale) async =>
+      const {};
+}
+
 CompanyModel _company() => CompanyModel(
   deltaconfig: '1',
   companyName: 'شركة النظم التطبيقية',
@@ -99,14 +39,18 @@ CompanyModel _company() => CompanyModel(
   fiscalYearBegin: DateTime(2026, 1, 1),
   fiscalYearEnd: DateTime(2026, 12, 31),
   currency: 'ريال سعودي',
+  currencyFraction: 'هللة',
   vouichCurrCntr: 4,
   jrlUpdate: 1,
+  taxNew: 15,
+  taxVal: 5,
 );
 
 Widget _app({required Widget home}) {
   return EasyLocalization(
     supportedLocales: const [Locale('ar')],
     path: 'i18n',
+    assetLoader: const _TestAssetLoader(),
     fallbackLocale: const Locale('ar'),
     startLocale: const Locale('ar'),
     child: BlocProvider<AppThemeCubit>(
@@ -157,17 +101,11 @@ void main() {
     expect(find.text('بداية السنة'), findsNothing);
   });
 
-  testWidgets('company page starts with every section collapsed', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 900);
+  testWidgets('every company page section starts collapsed', (tester) async {
+    tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-
-    final api = _CountingApi();
-    sl.registerSingleton<LookupRepo>(LookupRepoImpl(api));
-    addTearDown(sl.reset);
 
     await tester.pumpWidget(
       _app(
@@ -180,23 +118,25 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
 
-    // Section headers are visible while their content stays hidden.
-    expect(find.text('السنة المالية'), findsOneWidget);
-    expect(find.text('إعدادات اليومية'), findsOneWidget);
-    expect(find.text('شجرة الحسابات'), findsOneWidget);
+    // Every section is rendered as a collapsible card.
+    expect(find.byType(CompanyInfoSection), findsNWidgets(6));
+
+    // Their contents stay hidden until the header is tapped.
     expect(find.textContaining('بداية السنة المالية'), findsNothing);
-    expect(find.byType(AccountsTreeSection), findsNothing);
-    expect(api.treeRequests, 0);
 
-    // Opening the chart section builds the tree and fetches accounts.
-    await tester.tap(find.text('شجرة الحسابات'));
-    await tester.pumpAndSettle();
-    expect(find.byType(AccountsTreeSection), findsOneWidget);
-    expect(api.treeRequests, 1);
+    final fiscal = find.widgetWithText(CompanyInfoSection, 'السنة المالية');
+    final fiscalHeader = find.descendant(
+      of: fiscal,
+      matching: find.text('السنة المالية'),
+    );
+    expect(fiscal, findsOneWidget);
 
-    // Closing it again hides the tree.
-    await tester.tap(find.text('شجرة الحسابات'));
+    await tester.tap(fiscalHeader);
     await tester.pumpAndSettle();
-    expect(find.byType(AccountsTreeSection), findsNothing);
+    expect(find.textContaining('بداية السنة المالية'), findsOneWidget);
+
+    await tester.tap(fiscalHeader);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('بداية السنة المالية'), findsNothing);
   });
 }

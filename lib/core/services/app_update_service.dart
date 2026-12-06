@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:my_template/core/custom_widgets/app_update_dialog.dart';
+
 class AppUpdateInfo {
   final String currentVersion;
   final String storeVersion;

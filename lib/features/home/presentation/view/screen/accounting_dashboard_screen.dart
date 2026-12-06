@@ -6,6 +6,7 @@ import 'package:my_template/core/routes/routes_name.dart';
 import 'package:my_template/core/services/services_locator.dart';
 import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
+import 'package:my_template/core/utils/in_app_web_links.dart';
 import 'package:my_template/core/utils/navigator_methods.dart';
 import 'package:my_template/features/auth/presentation/view/cubit/auth_cubit.dart';
 import 'package:my_template/features/home/presentation/view/widget/accounting_ui.dart';
@@ -13,6 +14,8 @@ import 'package:my_template/features/home/presentation/view/widget/ai_fab_widget
 import 'package:my_template/features/home/presentation/view/widget/bank_card_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/cash_card_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/dashboard_top_header_widget.dart';
+import 'package:my_template/features/home/presentation/view/widget/general_journal_card_widget.dart';
+import 'package:my_template/features/home/presentation/view/widget/in_app_page_card_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/new_entry_bottom_sheet_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/purchases_card_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/sales_card_widget.dart';
@@ -22,6 +25,9 @@ import 'package:my_template/features/lookup/presentation/widgets/accounts_tree_s
 import 'package:my_template/features/lookup/presentation/widgets/assistant_codes_tree_section.dart';
 import 'package:my_template/features/lookup/presentation/widgets/cost_centers_tree_section.dart';
 import 'package:my_template/features/reports/data/repository/reports_repo.dart';
+import 'package:my_template/features/reports/presentation/view/screen/cash_voucher_webview_screen.dart';
+import 'package:my_template/features/reports/presentation/view/screen/general_journal_webview_screen.dart';
+import 'package:my_template/features/reports/presentation/view/screen/in_app_web_page_screen.dart';
 import 'package:my_template/features/reports/presentation/view/screen/tax_invoice_webview_screen.dart';
 import 'package:my_template/features/reports/presentation/view/screen/vat_returns_screen.dart';
 
@@ -114,8 +120,30 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
 
   void _openTaxInvoice() {
     Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const TaxInvoiceWebViewScreen()),
+    );
+  }
+
+  void _openGeneralJournal() {
+    Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => const TaxInvoiceWebViewScreen(),
+        builder: (_) => const GeneralJournalWebViewScreen(),
+      ),
+    );
+  }
+
+  void _openCashVoucher(int voucherType) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => CashVoucherWebViewScreen(voucherType: voucherType),
+      ),
+    );
+  }
+
+  void _openWebPage(Uri uri, String title) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => InAppWebPageScreen(uri: uri, title: title),
       ),
     );
   }
@@ -178,15 +206,15 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
           color: AppColor.cardColor(context),
           borderRadius: BorderRadius.circular(15.r),
           border: Border.all(
-            color: AppColor.borderColor(context).withValues(
-              alpha: isDark ? 0.75 : 0.9,
-            ),
+            color: AppColor.borderColor(
+              context,
+            ).withValues(alpha: isDark ? 0.75 : 0.9),
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0F172A).withValues(
-                alpha: isDark ? 0.22 : 0.045,
-              ),
+              color: const Color(
+                0xFF0F172A,
+              ).withValues(alpha: isDark ? 0.22 : 0.045),
               blurRadius: 14,
               offset: const Offset(0, 5),
             ),
@@ -262,7 +290,9 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
             Icon(
               icon,
               size: 16.r,
-              color: isSelected ? Colors.white : AppColor.darkTextColor(context),
+              color: isSelected
+                  ? Colors.white
+                  : AppColor.darkTextColor(context),
             ),
             Gap(7.w),
             Flexible(
@@ -426,6 +456,34 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
           const SalesCardWidget(),
           Gap(14.h),
           const PurchasesCardWidget(),
+          Gap(12.h),
+          InAppPageCardWidget(
+            accent: const Color(0xFFDC2626),
+            icon: Icons.request_quote_rounded,
+            title: _t('المشتريات الضريبية', 'Tax Purchases'),
+            subtitle: _t(
+              'قائمة فواتير المشتريات الخاضعة للضريبة',
+              'Purchase invoices that carry VAT',
+            ),
+            onTap: () => _openWebPage(
+              InAppWebLinks.taxPurchases,
+              _t('المشتريات الضريبية', 'Tax Purchases'),
+            ),
+          ),
+          Gap(12.h),
+          InAppPageCardWidget(
+            accent: const Color(0xFF0891B2),
+            icon: Icons.pending_actions_rounded,
+            title: _t('الفواتير المبدئية', 'Preliminary Invoices'),
+            subtitle: _t(
+              'الفواتير المبدئية قبل الاعتماد',
+              'Draft invoices before approval',
+            ),
+            onTap: () => _openWebPage(
+              InAppWebLinks.preliminaryInvoices,
+              _t('الفواتير المبدئية', 'Preliminary Invoices'),
+            ),
+          ),
 
           Gap(24.h),
 
@@ -442,6 +500,88 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
           const BankCardWidget(),
           Gap(14.h),
           const CashCardWidget(),
+
+          Gap(24.h),
+
+          AccountingSectionHeader(
+            accent: const Color(0xFF0D9488),
+            title: _t('سندات القبض والصرف', 'Cash Vouchers'),
+            subtitle: _t(
+              'إدخال سندات القبض والصرف والمصروفات الخاضعة للضريبة',
+              'Receipt, payment & taxable-expense vouchers',
+            ),
+            badge: _t('3 خدمات', '3 Services'),
+          ),
+          Gap(12.h),
+          InAppPageCardWidget(
+            accent: const Color(0xFF059669),
+            icon: Icons.receipt_long_rounded,
+            title: _t('سندات القبض', 'Receipt Vouchers'),
+            subtitle: _t(
+              'إصدار سندات القبض داخل التطبيق',
+              'Issue receipt vouchers in the app',
+            ),
+            onTap: () => _openCashVoucher(1),
+          ),
+          Gap(12.h),
+          InAppPageCardWidget(
+            accent: const Color(0xFFD97706),
+            icon: Icons.payments_rounded,
+            title: _t('سندات الصرف', 'Payment Vouchers'),
+            subtitle: _t(
+              'إصدار سندات الصرف داخل التطبيق',
+              'Issue payment vouchers in the app',
+            ),
+            onTap: () => _openCashVoucher(2),
+          ),
+          Gap(12.h),
+          InAppPageCardWidget(
+            accent: const Color(0xFF7C3AED),
+            icon: Icons.request_quote_rounded,
+            title: _t('مصروفات خاضعة للضريبة', 'Taxable Expenses'),
+            subtitle: _t(
+              'تسجيل المصروفات الخاضعة لضريبة القيمة المضافة',
+              'Record expenses that carry VAT',
+            ),
+            onTap: () => _openCashVoucher(3),
+          ),
+
+          Gap(24.h),
+
+          AccountingSectionHeader(
+            accent: GeneralJournalCardWidget.accent,
+            title: _t(
+              'اليومية العامة (الأستاذ العام)',
+              'General Journal (General Ledger)',
+            ),
+            subtitle: _t(
+              'تحرير السندات والقيود اليومية داخل التطبيق',
+              'Edit vouchers and journal entries in-app',
+            ),
+            badge: _t('2 خدمات', '2 Services'),
+          ),
+          Gap(12.h),
+          GeneralJournalCardWidget(onTap: _openGeneralJournal),
+          Gap(12.h),
+          InAppPageCardWidget(
+            accent: const Color(0xFF0F766E),
+            icon: Icons.swap_horiz_rounded,
+            title: _t(
+              'المعاملات المالية للعملاء والموردين',
+              'Financial Transactions for Customers/Suppliers',
+            ),
+            subtitle: _t(
+              'حركة العملاء والموردين المالية',
+              'Customer & supplier money movements',
+            ),
+            onTap: () => _openWebPage(
+              InAppWebLinks.customersSuppliersTransactions,
+              _t(
+                'المعاملات المالية للعملاء والموردين',
+                'Financial Transactions for Customers/Suppliers',
+              ),
+            ),
+          ),
 
           Gap(24.h),
 
@@ -567,9 +707,9 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(
-              alpha: isDark ? 0.22 : 0.055,
-            ),
+            color: const Color(
+              0xFF0F172A,
+            ).withValues(alpha: isDark ? 0.22 : 0.055),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
