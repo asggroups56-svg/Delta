@@ -61,9 +61,10 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
 
   late final ScrollController _scrollController;
   late int _currentView;
-  bool _accountsOpen = true;
-  bool _assistantOpen = true;
-  bool _costCentersOpen = true;
+  int _dashboardFilter = 0;
+  bool _accountsOpen = false;
+  bool _assistantOpen = false;
+  bool _costCentersOpen = false;
 
   bool get _anyTreeOpen => _accountsOpen || _assistantOpen || _costCentersOpen;
 
@@ -319,111 +320,39 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
   // ── Tab 0: Clean Accounting Trees Stack ─────────────────────────────────────
 
   Widget _buildTreesTab(BuildContext context) {
-    final primary = AppColor.primaryColor(context);
-    final foreground = AppColor.titleFormFiledColor(context);
-
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 3.5.w,
-                height: 22.h,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [primary, primary.withValues(alpha: 0.25)],
-                  ),
-                  borderRadius: BorderRadius.circular(3.r),
-                ),
-              ),
-              Gap(8.w),
-              Expanded(
-                child: Text(
-                  _t('الشجرات المحاسبية', 'Accounting Trees'),
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w800,
-                    color: foreground,
-                    fontFamily: 'Tajawal',
-                  ),
-                ),
-              ),
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: _toggleAllTrees,
-                  borderRadius: BorderRadius.circular(10.r),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10.w,
-                      vertical: 6.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _anyTreeOpen
-                          ? primary.withValues(alpha: 0.10)
-                          : primary,
-                      borderRadius: BorderRadius.circular(10.r),
-                      border: Border.all(
-                        color: primary.withValues(alpha: 0.28),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          _anyTreeOpen
-                              ? Icons.unfold_less_rounded
-                              : Icons.unfold_more_rounded,
-                          size: 15.r,
-                          color: _anyTreeOpen ? primary : Colors.white,
-                        ),
-                        Gap(5.w),
-                        Text(
-                          _anyTreeOpen
-                              ? _t('لم الشجرات', 'Collapse all')
-                              : _t('فتح الشجرات', 'Expand all'),
-                          style: TextStyle(
-                            fontSize: 11.sp,
-                            fontWeight: FontWeight.w700,
-                            color: _anyTreeOpen ? primary : Colors.white,
-                            fontFamily: 'Tajawal',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          Gap(12.h),
+          _buildTreesHero(context),
+          Gap(14.h),
           AccountsTreeSection(
             key: _accountsTreeKey,
+            autoLoad: false,
+            initiallyOpen: false,
             onSectionOpenChanged: (open) {
               if (_accountsOpen != open) {
                 setState(() => _accountsOpen = open);
               }
             },
           ),
-          Gap(14.h),
+          Gap(12.h),
           AssistantCodesTreeSection(
             key: _assistantTreeKey,
+            autoLoad: false,
+            initiallyOpen: false,
             onSectionOpenChanged: (open) {
               if (_assistantOpen != open) {
                 setState(() => _assistantOpen = open);
               }
             },
           ),
-          Gap(14.h),
+          Gap(12.h),
           CostCentersTreeSection(
             key: _costCentersTreeKey,
+            autoLoad: false,
+            initiallyOpen: false,
             onSectionOpenChanged: (open) {
               if (_costCentersOpen != open) {
                 setState(() => _costCentersOpen = open);
@@ -435,168 +364,394 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
     );
   }
 
+  Widget _buildTreesHero(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF122B63), Color(0xFF1E40AF), Color(0xFF2563EB)],
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+        ),
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(
+              0xFF1E40AF,
+            ).withValues(alpha: isDark ? 0.35 : 0.22),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned(
+            top: -26.r,
+            right: -18.w,
+            child: Container(
+              width: 92.r,
+              height: 92.r,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.06),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -34.r,
+            right: 46.w,
+            child: Container(
+              width: 76.r,
+              height: 76.r,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.04),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(14.w, 14.h, 12.w, 14.h),
+            child: Row(
+              children: [
+                Container(
+                  width: 42.r,
+                  height: 42.r,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(13.r),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.20),
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.account_tree_rounded,
+                    size: 21.r,
+                    color: Colors.white,
+                  ),
+                ),
+                Gap(11.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              _t('الشجرات المحاسبية', 'Accounting Trees'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15.sp,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                                fontFamily: 'Tajawal',
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                          ),
+                          Gap(7.w),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 7.w,
+                              vertical: 2.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(20.r),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.18),
+                              ),
+                            ),
+                            child: Text(
+                              '3',
+                              style: TextStyle(
+                                fontSize: 9.5.sp,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                                fontFamily: 'Tajawal',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Gap(3.h),
+                      Text(
+                        _t(
+                          'الحسابات · الأكواد المساعدة · مراكز التكلفة',
+                          'Accounts · assistant codes · cost centers',
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.5.sp,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white.withValues(alpha: 0.72),
+                          fontFamily: 'Tajawal',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Gap(8.w),
+                _buildTreesToggleButton(context),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTreesToggleButton(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _toggleAllTrees,
+        borderRadius: BorderRadius.circular(12.r),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 8.h),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: _anyTreeOpen ? 0.24 : 0.16),
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                _anyTreeOpen
+                    ? Icons.unfold_less_rounded
+                    : Icons.unfold_more_rounded,
+                size: 15.r,
+                color: Colors.white,
+              ),
+              Gap(5.w),
+              Text(
+                _anyTreeOpen
+                    ? _t('لم الكل', 'Collapse all')
+                    : _t('فتح الكل', 'Expand all'),
+                style: TextStyle(
+                  fontSize: 10.5.sp,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  fontFamily: 'Tajawal',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   // ── Tab 1: Unified ERP Dashboard (uses accounting_ui.dart) ──────────────────
 
   Widget _buildDashboardTab(BuildContext context) {
+    final showAll = _dashboardFilter == 0;
+    final showSales = showAll || _dashboardFilter == 1;
+    final showBanking = showAll || _dashboardFilter == 2;
+    final showVouchers = showAll || _dashboardFilter == 3;
+    final showTax = showAll || _dashboardFilter == 4;
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AccountingSectionHeader(
-            accent: const Color(0xFF0284C7),
-            title: _t('المبيعات والمشتريات', 'Sales & Purchases'),
-            subtitle: _t(
-              'متابعة الفواتير وتحليل الإيرادات والمصروفات',
-              'Track invoices, revenue & vendor bills',
-            ),
-            badge: _t('2 وحدة', '2 Modules'),
-          ),
-          Gap(12.h),
-          const SalesCardWidget(),
-          Gap(14.h),
-          const PurchasesCardWidget(),
-          Gap(12.h),
-          InAppPageCardWidget(
-            accent: const Color(0xFFDC2626),
-            icon: Icons.request_quote_rounded,
-            title: _t('المشتريات الضريبية', 'Tax Purchases'),
-            subtitle: _t(
-              'قائمة فواتير المشتريات الخاضعة للضريبة',
-              'Purchase invoices that carry VAT',
-            ),
-            onTap: () => _openWebPage(
-              InAppWebLinks.taxPurchases,
-              _t('المشتريات الضريبية', 'Tax Purchases'),
-            ),
-          ),
-          Gap(12.h),
-          InAppPageCardWidget(
-            accent: const Color(0xFF0891B2),
-            icon: Icons.pending_actions_rounded,
-            title: _t('الفواتير المبدئية', 'Preliminary Invoices'),
-            subtitle: _t(
-              'الفواتير المبدئية قبل الاعتماد',
-              'Draft invoices before approval',
-            ),
-            onTap: () => _openWebPage(
-              InAppWebLinks.preliminaryInvoices,
-              _t('الفواتير المبدئية', 'Preliminary Invoices'),
-            ),
-          ),
+          _buildDashboardFilterBar(context),
+          Gap(16.h),
 
-          Gap(24.h),
+          if (showSales) ...[
+            AccountingSectionHeader(
+              accent: const Color(0xFF0284C7),
+              title: _t('المبيعات والمشتريات', 'Sales & Purchases'),
+              subtitle: _t(
+                'متابعة الفواتير وتحليل الإيرادات والمصروفات',
+                'Track invoices, revenue & vendor bills',
+              ),
+              badge: _t('4 وحدات', '4 Modules'),
+            ),
+            Gap(12.h),
+            const SalesCardWidget(),
+            Gap(14.h),
+            const PurchasesCardWidget(),
+            Gap(12.h),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _buildComplianceCard(
+                      context,
+                      accent: const Color(0xFFDC2626),
+                      icon: Icons.request_quote_rounded,
+                      title: _t('المشتريات الضريبية', 'Tax Purchases'),
+                      subtitle: _t(
+                        'فواتير المشتريات الخاضعة للضريبة',
+                        'VAT purchase invoices',
+                      ),
+                      actionLabel: _t('فتح', 'Open'),
+                      onTap: () => _openWebPage(
+                        InAppWebLinks.taxPurchases,
+                        _t('المشتريات الضريبية', 'Tax Purchases'),
+                      ),
+                    ),
+                  ),
+                  Gap(12.w),
+                  Expanded(
+                    child: _buildComplianceCard(
+                      context,
+                      accent: const Color(0xFF0891B2),
+                      icon: Icons.pending_actions_rounded,
+                      title: _t('الفواتير المبدئية', 'Preliminary Invoices'),
+                      subtitle: _t(
+                        'الفواتير المبدئية قبل الاعتماد',
+                        'Draft invoices before approval',
+                      ),
+                      actionLabel: _t('فتح', 'Open'),
+                      onTap: () => _openWebPage(
+                        InAppWebLinks.preliminaryInvoices,
+                        _t('الفواتير المبدئية', 'Preliminary Invoices'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (showBanking || showVouchers || showTax) Gap(24.h),
+          ],
 
-          AccountingSectionHeader(
-            accent: const Color(0xFF0D9488),
-            title: _t('البنوك والخزينة', 'Banking & Treasury'),
-            subtitle: _t(
-              'الحسابات البنكية وكشوف الحساب وأرصدة النقدية',
-              'Bank accounts, statements & cash on hand',
+          if (showBanking) ...[
+            AccountingSectionHeader(
+              accent: const Color(0xFF0D9488),
+              title: _t('البنوك والخزينة', 'Banking & Treasury'),
+              subtitle: _t(
+                'الحسابات البنكية وكشوف الحساب وأرصدة النقدية',
+                'Bank accounts, statements & cash on hand',
+              ),
+              badge: _t('2 وحدة', '2 Modules'),
             ),
-            badge: _t('2 وحدة', '2 Modules'),
-          ),
-          Gap(12.h),
-          const BankCardWidget(),
-          Gap(14.h),
-          const CashCardWidget(),
+            Gap(12.h),
+            const BankCardWidget(),
+            Gap(14.h),
+            const CashCardWidget(),
+            if (showVouchers || showTax) Gap(24.h),
+          ],
 
-          Gap(24.h),
-
-          AccountingSectionHeader(
-            accent: const Color(0xFF0D9488),
-            title: _t('سندات القبض والصرف', 'Cash Vouchers'),
-            subtitle: _t(
-              'إدخال سندات القبض والصرف والمصروفات الخاضعة للضريبة',
-              'Receipt, payment & taxable-expense vouchers',
+          if (showVouchers) ...[
+            AccountingSectionHeader(
+              accent: const Color(0xFF0D9488),
+              title: _t('سندات القبض والصرف', 'Cash Vouchers'),
+              subtitle: _t(
+                'إدخال سندات القبض والصرف والمصروفات الخاضعة للضريبة',
+                'Receipt, payment & taxable-expense vouchers',
+              ),
+              badge: _t('3 خدمات', '3 Services'),
             ),
-            badge: _t('3 خدمات', '3 Services'),
-          ),
-          Gap(12.h),
-          InAppPageCardWidget(
-            accent: const Color(0xFF059669),
-            icon: Icons.receipt_long_rounded,
-            title: _t('سندات القبض', 'Receipt Vouchers'),
-            subtitle: _t(
-              'إصدار سندات القبض داخل التطبيق',
-              'Issue receipt vouchers in the app',
+            Gap(12.h),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _buildComplianceCard(
+                      context,
+                      accent: const Color(0xFF059669),
+                      icon: Icons.receipt_long_rounded,
+                      title: _t('سندات القبض', 'Receipt Vouchers'),
+                      subtitle: _t(
+                        'إصدار سندات القبض',
+                        'Issue receipt vouchers',
+                      ),
+                      actionLabel: _t('فتح', 'Open'),
+                      onTap: () => _openCashVoucher(1),
+                    ),
+                  ),
+                  Gap(12.w),
+                  Expanded(
+                    child: _buildComplianceCard(
+                      context,
+                      accent: const Color(0xFFD97706),
+                      icon: Icons.payments_rounded,
+                      title: _t('سندات الصرف', 'Payment Vouchers'),
+                      subtitle: _t(
+                        'إصدار سندات الصرف',
+                        'Issue payment vouchers',
+                      ),
+                      actionLabel: _t('فتح', 'Open'),
+                      onTap: () => _openCashVoucher(2),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            onTap: () => _openCashVoucher(1),
-          ),
-          Gap(12.h),
-          InAppPageCardWidget(
-            accent: const Color(0xFFD97706),
-            icon: Icons.payments_rounded,
-            title: _t('سندات الصرف', 'Payment Vouchers'),
-            subtitle: _t(
-              'إصدار سندات الصرف داخل التطبيق',
-              'Issue payment vouchers in the app',
+            Gap(12.h),
+            InAppPageCardWidget(
+              accent: const Color(0xFF7C3AED),
+              icon: Icons.request_quote_rounded,
+              title: _t('مصروفات خاضعة للضريبة', 'Taxable Expenses'),
+              subtitle: _t(
+                'تسجيل المصروفات الخاضعة لضريبة القيمة المضافة',
+                'Record expenses that carry VAT',
+              ),
+              onTap: () => _openCashVoucher(3),
             ),
-            onTap: () => _openCashVoucher(2),
-          ),
-          Gap(12.h),
-          InAppPageCardWidget(
-            accent: const Color(0xFF7C3AED),
-            icon: Icons.request_quote_rounded,
-            title: _t('مصروفات خاضعة للضريبة', 'Taxable Expenses'),
-            subtitle: _t(
-              'تسجيل المصروفات الخاضعة لضريبة القيمة المضافة',
-              'Record expenses that carry VAT',
+            Gap(24.h),
+            AccountingSectionHeader(
+              accent: GeneralJournalCardWidget.accent,
+              title: _t(
+                'اليومية العامة (الأستاذ العام)',
+                'General Journal (General Ledger)',
+              ),
+              subtitle: _t(
+                'تحرير السندات والقيود اليومية داخل التطبيق',
+                'Edit vouchers and journal entries in-app',
+              ),
+              badge: _t('2 خدمات', '2 Services'),
             ),
-            onTap: () => _openCashVoucher(3),
-          ),
-
-          Gap(24.h),
-
-          AccountingSectionHeader(
-            accent: GeneralJournalCardWidget.accent,
-            title: _t(
-              'اليومية العامة (الأستاذ العام)',
-              'General Journal (General Ledger)',
-            ),
-            subtitle: _t(
-              'تحرير السندات والقيود اليومية داخل التطبيق',
-              'Edit vouchers and journal entries in-app',
-            ),
-            badge: _t('2 خدمات', '2 Services'),
-          ),
-          Gap(12.h),
-          GeneralJournalCardWidget(onTap: _openGeneralJournal),
-          Gap(12.h),
-          InAppPageCardWidget(
-            accent: const Color(0xFF0F766E),
-            icon: Icons.swap_horiz_rounded,
-            title: _t(
-              'المعاملات المالية للعملاء والموردين',
-              'Financial Transactions for Customers/Suppliers',
-            ),
-            subtitle: _t(
-              'حركة العملاء والموردين المالية',
-              'Customer & supplier money movements',
-            ),
-            onTap: () => _openWebPage(
-              InAppWebLinks.customersSuppliersTransactions,
-              _t(
+            Gap(12.h),
+            GeneralJournalCardWidget(onTap: _openGeneralJournal),
+            Gap(12.h),
+            InAppPageCardWidget(
+              accent: const Color(0xFF0F766E),
+              icon: Icons.swap_horiz_rounded,
+              title: _t(
                 'المعاملات المالية للعملاء والموردين',
                 'Financial Transactions for Customers/Suppliers',
               ),
+              subtitle: _t(
+                'حركة العملاء والموردين المالية',
+                'Customer & supplier money movements',
+              ),
+              onTap: () => _openWebPage(
+                InAppWebLinks.customersSuppliersTransactions,
+                _t(
+                  'المعاملات المالية للعملاء والموردين',
+                  'Financial Transactions for Customers/Suppliers',
+                ),
+              ),
             ),
-          ),
+            if (showTax) Gap(24.h),
+          ],
 
-          Gap(24.h),
-
-          AccountingSectionHeader(
-            accent: const Color(0xFF7C3AED),
-            title: _t('الضرائب والزكاة والمعايير', 'Tax, Zakat & Compliance'),
-            subtitle: _t(
-              'الإقرارات، الفاتورة الضريبية، التسويات و IFRS 16',
-              'VAT returns, tax invoice, adjustments & IFRS 16',
+          if (showTax) ...[
+            AccountingSectionHeader(
+              accent: const Color(0xFF7C3AED),
+              title: _t('الضرائب والزكاة والمعايير', 'Tax, Zakat & Compliance'),
+              subtitle: _t(
+                'الإقرارات، الفاتورة الضريبية، التسويات و IFRS 16',
+                'VAT returns, tax invoice, adjustments & IFRS 16',
+              ),
+              badge: _t('5 خدمات', '5 Services'),
             ),
-            badge: _t('5 خدمات', '5 Services'),
-          ),
-          Gap(12.h),
-          TaxReturnsCardWidget(onTap: _openVatReturns),
-          Gap(14.h),
+            Gap(12.h),
+            TaxReturnsCardWidget(onTap: _openVatReturns),
+            Gap(14.h),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -679,6 +834,121 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
               ],
             ),
           ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDashboardFilterBar(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final items = <({int id, String label, IconData icon, Color color})>[
+      (
+        id: 0,
+        label: _t('الكل', 'All'),
+        icon: Icons.apps_rounded,
+        color: const Color(0xFF2563EB),
+      ),
+      (
+        id: 1,
+        label: _t('المبيعات والمشتريات', 'Sales & Purchases'),
+        icon: Icons.trending_up_rounded,
+        color: const Color(0xFF0284C7),
+      ),
+      (
+        id: 2,
+        label: _t('البنوك والخزينة', 'Banking & Cash'),
+        icon: Icons.account_balance_wallet_rounded,
+        color: const Color(0xFF0D9488),
+      ),
+      (
+        id: 3,
+        label: _t('السندات والقيود', 'Vouchers & Journal'),
+        icon: Icons.receipt_long_rounded,
+        color: const Color(0xFFD97706),
+      ),
+      (
+        id: 4,
+        label: _t('الضرائب والزكاة', 'Tax & Zakat'),
+        icon: Icons.verified_user_rounded,
+        color: const Color(0xFF7C3AED),
+      ),
+    ];
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: Row(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) Gap(8.w),
+            Builder(
+              builder: (_) {
+                final item = items[i];
+                final selected = _dashboardFilter == item.id;
+                return Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => setState(() => _dashboardFilter = item.id),
+                    borderRadius: BorderRadius.circular(12.r),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 8.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? item.color
+                            : AppColor.cardColor(context),
+                        borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(
+                          color: selected
+                              ? item.color
+                              : AppColor.borderColor(context).withValues(
+                                  alpha: isDark ? 0.75 : 0.9,
+                                ),
+                        ),
+                        boxShadow: selected
+                            ? [
+                                BoxShadow(
+                                  color: item.color.withValues(alpha: 0.25),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            item.icon,
+                            size: 14.r,
+                            color: selected ? Colors.white : item.color,
+                          ),
+                          Gap(6.w),
+                          Text(
+                            item.label,
+                            style: TextStyle(
+                              fontSize: 11.sp,
+                              fontWeight: selected
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                              color: selected
+                                  ? Colors.white
+                                  : AppColor.titleFormFiledColor(context),
+                              fontFamily: 'Tajawal',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
         ],
       ),
     );

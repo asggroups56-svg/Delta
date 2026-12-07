@@ -12,12 +12,17 @@ import '../../../../core/theme/app_colors.dart';
 import '../../data/models/assistant_code_tree_model.dart';
 import '../../data/repository/lookup_repo.dart';
 import 'tree_scroll_pagination.dart';
+import 'tree_section_ui.dart';
 
 /// Assistant Codes Tree (ERP style chart-of-accounts tree).
 class AssistantCodesTreeSection extends StatefulWidget {
   final int pageSize;
   final bool embedded;
   final bool autoLoad;
+
+  /// Whether the tree is expanded the first time it is shown.
+  final bool initiallyOpen;
+
   final ValueChanged<bool>? onSectionOpenChanged;
 
   const AssistantCodesTreeSection({
@@ -25,6 +30,7 @@ class AssistantCodesTreeSection extends StatefulWidget {
     this.pageSize = 20,
     this.embedded = false,
     this.autoLoad = true,
+    this.initiallyOpen = true,
     this.onSectionOpenChanged,
   });
 
@@ -55,8 +61,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
   bool get wantKeepAlive => true;
 
   static const _accent = Color(0xFFD97706);
-  static const _gradientStart = Color(0xFFB45309);
-  static const _gradientEnd = Color(0xFFF59E0B);
   static const _levelColors = <Color>[
     Color(0xFFD97706), // level 1 - amber
     Color(0xFFEA580C), // level 2 - orange
@@ -67,7 +71,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
 
   final TextEditingController _searchController = TextEditingController();
   final Set<int> _expanded = <int>{};
-  final Set<int> _defaultApplied = <int>{};
   final TreeScrollPagination _scrollPagination = TreeScrollPagination();
 
   Timer? _debounce;
@@ -92,6 +95,7 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
   @override
   void initState() {
     super.initState();
+    _sectionOpen = widget.initiallyOpen;
     if (widget.autoLoad) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _fetch(page: 1, reset: true);
@@ -142,7 +146,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
         _hasMore = false;
         _paginationLayoutPending = false;
         _expanded.clear();
-        _defaultApplied.clear();
         _selected = null;
         _autoExpandAll = query.isNotEmpty;
       } else {
@@ -152,8 +155,9 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
     });
 
     final int? assCode = _isNumeric(query) ? int.tryParse(query) : null;
-    final String? assName =
-        _isNumeric(query) ? null : (query.isEmpty ? null : query);
+    final String? assName = _isNumeric(query)
+        ? null
+        : (query.isEmpty ? null : query);
 
     final result = await sl<LookupRepo>().getAssistantCodesTree(
       languageCode: languageCode,
@@ -195,13 +199,13 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
           _codes = codes;
           _forest = forest;
           _page = page;
-          _totalRecords =
-              response.totalRecords > 0 ? response.totalRecords : codes.length;
+          _totalRecords = response.totalRecords > 0
+              ? response.totalRecords
+              : codes.length;
           _hasMore = response.hasMore;
           _isLoading = false;
           _isLoadingMore = false;
           _error = null;
-          _applyDefaultExpansion();
         });
       },
     );
@@ -226,17 +230,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
     }
 
     _fetch(page: _page + 1);
-  }
-
-  /// ERP default: roots are opened to show their first level,
-  /// deeper levels stay collapsed until the user opens them.
-  void _applyDefaultExpansion() {
-    for (final root in _forest) {
-      final id = root.code.assCode;
-      if (_defaultApplied.add(id) && root.children.isNotEmpty) {
-        _expanded.add(id);
-      }
-    }
   }
 
   // ───────────────────────────── Actions ─────────────────────────────
@@ -315,6 +308,7 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
       }
     });
     widget.onSectionOpenChanged?.call(open);
+    if (open) fetchIfNeeded();
   }
 
   void _toggleSection() => setSectionOpen(!_sectionOpen);
@@ -343,14 +337,17 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
         final node = nodes[i];
         final isLast = i == nodes.length - 1;
         final name = node.code.nameFor(isArabic: _isAr);
-        out.add(_TreeRow(
-          node: node,
-          depth: depth,
-          isLast: isLast,
-          ancestorsLast: ancestorsLast,
-          path: path,
-        ));
-        final open = node.children.isNotEmpty &&
+        out.add(
+          _TreeRow(
+            node: node,
+            depth: depth,
+            isLast: isLast,
+            ancestorsLast: ancestorsLast,
+            path: path,
+          ),
+        );
+        final open =
+            node.children.isNotEmpty &&
             (_autoExpandAll || _expanded.contains(node.code.assCode));
         if (open) {
           walk(
@@ -379,299 +376,97 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
     );
     final rows = _sectionOpen ? _visibleRows() : const <_TreeRow>[];
     final hasFilter = _query.isNotEmpty;
+    final total = _totalRecords > 0 ? _totalRecords : _codes.length;
+    final allCollapsed = !_autoExpandAll && _expanded.isEmpty;
+    final subtitle = _codes.isEmpty
+        ? (_isLoading
+              ? _t('جارٍ تحميل الشجرة...', 'Loading tree...')
+              : _t('اضغط لعرض الشجرة', 'Tap to open the tree'))
+        : '$total ${_t('حساب', 'accounts')}'
+              '${maxLevel > 0 ? ' · $maxLevel ${_t('مستويات', 'levels')}' : ''}';
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: _accent.withValues(alpha: 0.30),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: _accent.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 5),
-          ),
-        ],
+    return TreeSectionCard(
+      accent: _accent,
+      isOpen: _sectionOpen,
+      onLayoutEnd: _onPaginationLayoutEnd,
+      header: TreeSectionHeader(
+        accent: _accent,
+        icon: Icons.account_tree_rounded,
+        title: _t('شجرة الحسابات المساعدة', 'Assistant Codes Tree'),
+        subtitle: subtitle,
+        isOpen: _sectionOpen,
+        onToggle: _toggleSection,
+        onToggleBranches: _codes.isEmpty
+            ? null
+            : (allCollapsed ? _expandAll : _collapseAll),
+        branchesExpanded: !allCollapsed,
+        onRefresh: () => _fetch(page: 1, reset: true),
+        busy: _isLoading,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
+      body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            height: 3.5.h,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [_gradientStart, _gradientEnd],
-                begin: AlignmentDirectional.centerStart,
-                end: AlignmentDirectional.centerEnd,
+          Padding(
+            padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 10.h),
+            child: _buildSearchField(foreground),
+          ),
+          _buildColumnHeader(),
+          if (_isLoading && _codes.isEmpty)
+            _buildSkeleton()
+          else if (_error != null && _codes.isEmpty)
+            _buildErrorState(foreground)
+          else if (rows.isEmpty)
+            _buildEmptyState(foreground, hasFilter)
+          else ...[
+            if (_isLoading)
+              LinearProgressIndicator(
+                minHeight: 2.5.h,
+                color: _accent,
+                backgroundColor: _accent.withValues(alpha: 0.15),
+              ),
+            ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              itemCount: rows.length,
+              itemBuilder: (_, i) => _buildRow(rows[i], foreground),
+            ),
+          ],
+          if (_error != null && _codes.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.only(top: 6.h),
+              child: TextButton.icon(
+                onPressed: () => _fetch(page: 1, reset: true),
+                icon: const Icon(Icons.refresh_rounded, size: 16),
+                label: Text(
+                  _t('تعذر التحديث، أعد المحاولة', 'Refresh failed. Try again'),
+                ),
               ),
             ),
-          ),
-          Material(
-            color: _accent.withValues(alpha: 0.06),
-            child: InkWell(
-              onTap: _toggleSection,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-                child: _buildHeader(foreground, maxLevel),
-              ),
-            ),
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            onEnd: _onPaginationLayoutEnd,
-            child: !_sectionOpen
-                ? const SizedBox(width: double.infinity)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Divider(
-                        height: 1,
-                        color: _accent.withValues(alpha: 0.18),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 10.h),
-                        child: _buildSearchField(foreground),
-                      ),
-                      _buildColumnHeader(),
-                      if (_isLoading && _codes.isEmpty)
-                        _buildSkeleton()
-                      else if (_error != null && _codes.isEmpty)
-                        _buildErrorState(foreground)
-                      else if (rows.isEmpty)
-                        _buildEmptyState(foreground, hasFilter)
-                      else ...[
-                        if (_isLoading)
-                          LinearProgressIndicator(
-                            minHeight: 2.5.h,
-                            color: _accent,
-                            backgroundColor: _accent.withValues(alpha: 0.15),
-                          ),
-                        ListView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: EdgeInsets.zero,
-                          itemCount: rows.length,
-                          itemBuilder: (_, i) => _buildRow(rows[i], foreground),
-                        ),
-                      ],
-                      if (_error != null && _codes.isNotEmpty)
-                        Padding(
-                          padding: EdgeInsets.only(top: 6.h),
-                          child: TextButton.icon(
-                            onPressed: () => _fetch(page: 1, reset: true),
-                            icon: const Icon(Icons.refresh_rounded, size: 16),
-                            label: Text(
-                              _t('تعذر التحديث، أعد المحاولة',
-                                  'Refresh failed. Try again'),
-                            ),
-                          ),
-                        ),
-                      if (_codes.isNotEmpty) _buildFooter(),
-                    ],
-                  ),
-          ),
-          SizedBox(key: _scrollPagination.anchorKey, height: 1),
+          if (_codes.isNotEmpty) _buildFooter(),
         ],
       ),
+      footer: SizedBox(key: _scrollPagination.anchorKey, height: 1),
     );
   }
 
   // ───────────────────────────── Header / Toolbar ─────────────────────────────
 
-  Widget _buildHeader(Color foreground, int maxLevel) {
-    final total = _totalRecords > 0 ? _totalRecords : _codes.length;
-    final allCollapsed = !_autoExpandAll && _expanded.isEmpty;
-    return Row(
-      children: [
-        Container(
-          padding: EdgeInsets.all(7.5.r),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [_gradientStart, _gradientEnd],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(11.r),
-            boxShadow: [
-              BoxShadow(
-                color: _accent.withValues(alpha: 0.25),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Icon(Icons.account_tree_rounded, size: 18.r, color: Colors.white),
-        ),
-        Gap(9.w),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _t('شجرة الحسابات المساعدة', 'Assistant Codes Tree'),
-                maxLines: 2,
-                style: TextStyle(
-                  fontSize: 13.5.sp,
-                  fontWeight: FontWeight.w800,
-                  color: foreground,
-                  fontFamily: 'Tajawal',
-                  height: 1.2,
-                ),
-              ),
-              Gap(2.h),
-              Text(
-                '$total ${_t('حساب', 'accounts')}'
-                '${maxLevel > 0 ? ' · $maxLevel ${_t('مستويات', 'levels')}' : ''}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 10.5.sp,
-                  color: _accent.withValues(alpha: 0.9),
-                  fontFamily: 'Tajawal',
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Gap(6.w),
-        _iconBtn(
-          icon: allCollapsed
-              ? Icons.unfold_more_rounded
-              : Icons.unfold_less_rounded,
-          tooltip: allCollapsed
-              ? _t('توسيع الفروع', 'Expand branches')
-              : _t('طي الفروع', 'Collapse branches'),
-          onTap: _codes.isEmpty
-              ? null
-              : (allCollapsed ? _expandAll : _collapseAll),
-        ),
-        Gap(5.w),
-        _iconBtn(
-          icon: Icons.refresh_rounded,
-          tooltip: _t('تحديث', 'Refresh'),
-          onTap: _isLoading ? null : () => _fetch(page: 1, reset: true),
-        ),
-        Gap(5.w),
-        Tooltip(
-          message: _sectionOpen
-              ? _t('لم الشجرة', 'Collapse tree')
-              : _t('فتح الشجرة', 'Expand tree'),
-          child: InkWell(
-            onTap: _toggleSection,
-            borderRadius: BorderRadius.circular(10.r),
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.r),
-              decoration: BoxDecoration(
-                color: _accent.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(10.r),
-                border: Border.all(
-                  color: _accent.withValues(alpha: 0.35),
-                ),
-              ),
-              child: AnimatedRotation(
-                turns: _sectionOpen ? 0 : 0.5,
-                duration: const Duration(milliseconds: 200),
-                child: Icon(
-                  Icons.keyboard_arrow_up_rounded,
-                  size: 19.r,
-                  color: _accent,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _iconBtn({
-    required IconData icon,
-    required String tooltip,
-    required VoidCallback? onTap,
-  }) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10.r),
-        child: Container(
-          padding: EdgeInsets.all(6.5.r),
-          decoration: BoxDecoration(
-            color: _accent.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(10.r),
-            border: Border.all(
-              color: _accent.withValues(alpha: 0.22),
-            ),
-          ),
-          child: Icon(
-            icon,
-            size: 17.r,
-            color: onTap == null
-                ? AppColor.darkTextColor(context).withValues(alpha: 0.4)
-                : _accent,
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildSearchField(Color foreground) {
-    final active = _query.isNotEmpty;
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColor.textFormFillColor(context),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: _accent.withValues(alpha: 0.22)),
-      ),
-      child: TextField(
-        controller: _searchController,
-        onChanged: _onSearchChanged,
-        textInputAction: TextInputAction.search,
-        onSubmitted: (_) {
-          _debounce?.cancel();
-          _fetch(page: 1, reset: true);
-        },
-        style: TextStyle(
-          fontSize: 12.5.sp,
-          color: foreground,
-          fontFamily: 'Tajawal',
-        ),
-        decoration: InputDecoration(
-          hintText: _t(
-            'بحث بالكود أو الاسم...',
-            'Search by code or name...',
-          ),
-          hintStyle: TextStyle(
-            fontSize: 11.5.sp,
-            color: AppColor.darkTextColor(context).withValues(alpha: 0.55),
-            fontFamily: 'Tajawal',
-          ),
-          border: InputBorder.none,
-          isDense: true,
-          contentPadding: EdgeInsets.symmetric(vertical: 11.h),
-          prefixIcon: Icon(Icons.search_rounded, size: 19.r, color: _accent),
-          suffixIcon: active
-              ? IconButton(
-                  icon: Icon(Icons.close_rounded, size: 18.r),
-                  color: AppColor.darkTextColor(context),
-                  splashRadius: 18.r,
-                  tooltip: _t('مسح البحث', 'Clear search'),
-                  onPressed: _clearSearch,
-                )
-              : null,
-        ),
-      ),
+    return TreeSearchField(
+      controller: _searchController,
+      accent: _accent,
+      hintText: _t('بحث بالكود أو الاسم...', 'Search by code or name...'),
+      onChanged: _onSearchChanged,
+      onSubmitted: (_) {
+        _debounce?.cancel();
+        _fetch(page: 1, reset: true);
+      },
+      onClear: _clearSearch,
+      showClear: _query.isNotEmpty,
     );
   }
 
-  /// Table-like column header (like SAP / Odoo).
   Widget _buildColumnHeader() {
     final style = TextStyle(
       fontSize: 10.sp,
@@ -684,16 +479,16 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
       decoration: BoxDecoration(
         color: _accent.withValues(alpha: 0.06),
         border: Border.symmetric(
-          horizontal: BorderSide(
-            color: _accent.withValues(alpha: 0.18),
-          ),
+          horizontal: BorderSide(color: _accent.withValues(alpha: 0.18)),
         ),
       ),
       child: Row(
         children: [
           Expanded(
-            child: Text(_t('الحساب (الكود / الاسم)', 'Account (code / name)'),
-                style: style),
+            child: Text(
+              _t('الحساب (الكود / الاسم)', 'Account (code / name)'),
+              style: style,
+            ),
           ),
           Text(_t('المستوى', 'Level'), style: style),
         ],
@@ -726,8 +521,8 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
           color: selected
               ? _accent.withValues(alpha: 0.09)
               : (isRoot
-                  ? AppColor.borderColor(context).withValues(alpha: 0.10)
-                  : null),
+                    ? AppColor.borderColor(context).withValues(alpha: 0.10)
+                    : null),
           border: Border(
             bottom: BorderSide(
               color: AppColor.borderColor(context).withValues(alpha: 0.35),
@@ -751,8 +546,9 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
                       isRtl: isRtl,
                       elbow: j == r.depth - 1,
                       isLast: r.isLast,
-                      vertical:
-                          j == r.depth - 1 ? true : !r.ancestorsLast[j + 1],
+                      vertical: j == r.depth - 1
+                          ? true
+                          : !r.ancestorsLast[j + 1],
                     ),
                   ),
                 ),
@@ -780,8 +576,8 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
                 child: Icon(
                   hasChildren
                       ? (isOpen
-                          ? Icons.folder_open_rounded
-                          : Icons.folder_rounded)
+                            ? Icons.folder_open_rounded
+                            : Icons.folder_rounded)
                       : Icons.insert_drive_file_outlined,
                   size: isRoot ? 20.r : 18.r,
                   color: color,
@@ -817,7 +613,9 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
                             Gap(6.w),
                             Container(
                               padding: EdgeInsets.symmetric(
-                                  horizontal: 6.w, vertical: 1.h),
+                                horizontal: 6.w,
+                                vertical: 1.h,
+                              ),
                               decoration: BoxDecoration(
                                 color: color.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(8.r),
@@ -881,13 +679,15 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
         break;
       }
       if (idx > start) spans.add(TextSpan(text: text.substring(start, idx)));
-      spans.add(TextSpan(
-        text: text.substring(idx, idx + q.length),
-        style: TextStyle(
-          backgroundColor: const Color(0xFFFDE047).withValues(alpha: 0.55),
-          color: Colors.black,
+      spans.add(
+        TextSpan(
+          text: text.substring(idx, idx + q.length),
+          style: TextStyle(
+            backgroundColor: const Color(0xFFFDE047).withValues(alpha: 0.55),
+            color: Colors.black,
+          ),
         ),
-      ));
+      );
       start = idx + q.length;
     }
     return TextSpan(style: base, children: spans);
@@ -923,35 +723,35 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
     final fg = AppColor.titleFormFiledColor(context);
 
     Widget item(String label, String value) => Padding(
-          padding: EdgeInsets.symmetric(vertical: 7.h),
-          child: Row(
-            children: [
-              Expanded(
-                flex: 2,
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    color: AppColor.darkTextColor(context),
-                    fontFamily: 'Tajawal',
-                  ),
-                ),
+      padding: EdgeInsets.symmetric(vertical: 7.h),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.sp,
+                color: AppColor.darkTextColor(context),
+                fontFamily: 'Tajawal',
               ),
-              Expanded(
-                flex: 3,
-                child: SelectableText(
-                  value,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w700,
-                    color: fg,
-                    fontFamily: 'Tajawal',
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-        );
+          Expanded(
+            flex: 3,
+            child: SelectableText(
+              value,
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w700,
+                color: fg,
+                fontFamily: 'Tajawal',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
 
     showModalBottomSheet(
       context: context,
@@ -1025,7 +825,10 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
               ),
               item(_t('عدد الفروع', 'Children'), '${r.node.children.length}'),
               if (c.mainAccountNo != null && c.mainAccountNo! > 0)
-                item(_t('الحساب الرئيسي', 'Main account'), '${c.mainAccountNo}'),
+                item(
+                  _t('الحساب الرئيسي', 'Main account'),
+                  '${c.mainAccountNo}',
+                ),
             ],
           ),
         ),
@@ -1042,9 +845,7 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
       decoration: BoxDecoration(
         color: _accent.withValues(alpha: 0.05),
-        border: Border(
-          top: BorderSide(color: _accent.withValues(alpha: 0.16)),
-        ),
+        border: Border(top: BorderSide(color: _accent.withValues(alpha: 0.16))),
       ),
       child: Row(
         children: [
@@ -1081,7 +882,9 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
               shape: BoxShape.circle,
             ),
             child: Icon(
-              hasFilter ? Icons.search_off_rounded : Icons.account_tree_outlined,
+              hasFilter
+                  ? Icons.search_off_rounded
+                  : Icons.account_tree_outlined,
               size: 26.r,
               color: _accent,
             ),
@@ -1164,7 +967,10 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
           Icon(Icons.cloud_off_rounded, size: 32.r, color: AppColor.roseDanger),
           Gap(10.h),
           Text(
-            _t('تعذر تحميل الحسابات المساعدة', 'Could not load assistant codes'),
+            _t(
+              'تعذر تحميل الحسابات المساعدة',
+              'Could not load assistant codes',
+            ),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13.sp,
@@ -1229,7 +1035,11 @@ class _GuidePainter extends CustomPainter {
     final midY = size.height / 2;
 
     if (elbow) {
-      canvas.drawLine(Offset(x, 0), Offset(x, isLast ? midY : size.height), paint);
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x, isLast ? midY : size.height),
+        paint,
+      );
       canvas.drawLine(
         Offset(x, midY),
         Offset(isRtl ? 0 : size.width, midY),

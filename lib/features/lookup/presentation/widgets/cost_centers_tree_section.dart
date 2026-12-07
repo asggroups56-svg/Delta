@@ -12,6 +12,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../data/models/cost_center_light_model.dart';
 import '../../data/repository/lookup_repo.dart';
 import 'tree_scroll_pagination.dart';
+import 'tree_section_ui.dart';
 
 /// Cost-center tree shown on the Accounts page, under the chart of accounts.
 ///
@@ -29,6 +30,9 @@ class CostCentersTreeSection extends StatefulWidget {
   /// Whether the widget loads data automatically on first build.
   final bool autoLoad;
 
+  /// Whether the tree is expanded the first time it is shown.
+  final bool initiallyOpen;
+
   /// Notifies the parent when the whole tree section card is folded/unfolded.
   final ValueChanged<bool>? onSectionOpenChanged;
 
@@ -37,6 +41,7 @@ class CostCentersTreeSection extends StatefulWidget {
     this.pageSize = 10,
     this.embedded = false,
     this.autoLoad = true,
+    this.initiallyOpen = true,
     this.onSectionOpenChanged,
   });
 
@@ -53,8 +58,6 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
   bool get wantKeepAlive => true;
 
   static const _accent = Color(0xFF059669);
-  static const _gradientStart = Color(0xFF047857);
-  static const _gradientEnd = Color(0xFF10B981);
   static const _levelColors = <Color>[
     Color(0xFF059669), // level 1 - emerald
     Color(0xFF0D9488), // level 2 - teal
@@ -67,6 +70,7 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
   final Set<int> _collapsed = <int>{};
   final TreeScrollPagination _scrollPagination = TreeScrollPagination();
   bool _sectionOpen = true;
+  bool _defaultCollapseApplied = false;
 
   Timer? _debounce;
   List<CostCenterLightModel> _centers = <CostCenterLightModel>[];
@@ -86,6 +90,7 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
   @override
   void initState() {
     super.initState();
+    _sectionOpen = widget.initiallyOpen;
     if (widget.autoLoad) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _fetch(page: 1, reset: true);
@@ -173,14 +178,27 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
 
         _paginationLayoutPending =
             response.hasMore && merged.length > previousCount;
+        final centers = merged.values.toList();
         setState(() {
-          _centers = merged.values.toList();
+          _centers = centers;
           _page = page;
           _totalRecords = response.totalRecords;
           _hasMore = response.hasMore;
           _isLoading = false;
           _isLoadingMore = false;
           _error = null;
+          if (reset && !_defaultCollapseApplied && !widget.initiallyOpen) {
+            // First load of a section that starts folded: keep only the top
+            // level visible so a freshly-opened tree never dumps every branch
+            // on the user at once. Sections that open expanded (e.g. embedded
+            // in a page with room) keep their old fully-expanded default.
+            _collapsed
+              ..clear()
+              ..addAll(
+                centers.map((center) => center.centerParent).whereType<int>(),
+              );
+            _defaultCollapseApplied = true;
+          }
         });
       },
     );
@@ -232,6 +250,7 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
       }
     });
     widget.onSectionOpenChanged?.call(open);
+    if (open) fetchIfNeeded();
   }
 
   void _toggleSection() => setSectionOpen(!_sectionOpen);
@@ -279,368 +298,149 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
     Color foreground,
     int maxLevel,
   ) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: _accent.withValues(alpha: 0.30),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: _accent.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 5),
-          ),
-        ],
+    final total = _totalRecords > 0 ? _totalRecords : _centers.length;
+    final subtitle = _centers.isEmpty
+        ? (_isLoading
+              ? _t('جارٍ تحميل الشجرة...', 'Loading tree...')
+              : _t('اضغط لعرض الشجرة', 'Tap to open the tree'))
+        : '$total ${_t('مركز', 'centers')}'
+              '${maxLevel > 0 ? ' · $maxLevel ${_t('مستويات', 'levels')}' : ''}';
+
+    return TreeSectionCard(
+      accent: _accent,
+      isOpen: _sectionOpen,
+      onLayoutEnd: _onPaginationLayoutEnd,
+      header: TreeSectionHeader(
+        accent: _accent,
+        icon: Icons.business_rounded,
+        title: _t('شجرة مراكز التكلفة', 'Cost Center Tree'),
+        subtitle: subtitle,
+        isOpen: _sectionOpen,
+        onToggle: _toggleSection,
+        onToggleBranches: _centers.isEmpty ? null : _toggleAll,
+        branchesExpanded: _collapsed.isEmpty,
+        onRefresh: () => _fetch(page: 1, reset: true),
+        busy: _isLoading,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
+      body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // ── Top Color Accent Stripe ──
-          Container(
-            height: 3.5.h,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [_gradientStart, _gradientEnd],
-                begin: AlignmentDirectional.centerStart,
-                end: AlignmentDirectional.centerEnd,
-              ),
-            ),
-          ),
-
-          // ── Header Row ──
-          Material(
-            color: _accent.withValues(alpha: 0.06),
-            child: InkWell(
-              onTap: _toggleSection,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(7.5.r),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [_gradientStart, _gradientEnd],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+          if (_isLoading && _centers.isEmpty)
+            _buildSkeleton(context)
+          else if (_error != null && _centers.isEmpty)
+            _buildErrorState(context, foreground)
+          else if (_centers.isEmpty)
+            _buildEmptyState(context, foreground)
+          else
+            Padding(
+              padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 12.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildSearchField(context, foreground),
+                  Gap(12.h),
+                  if (forest.isEmpty)
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24.h),
+                      child: Center(
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.search_off_rounded,
+                              size: 32.r,
+                              color: foreground.withValues(alpha: 0.4),
+                            ),
+                            Gap(8.h),
+                            Text(
+                              _t(
+                                'لا توجد مراكز تكلفة لعرضها',
+                                'No cost centers to display',
+                              ),
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: foreground.withValues(alpha: 0.6),
+                                fontFamily: 'Tajawal',
+                              ),
+                            ),
+                            if (_query.isNotEmpty) ...[
+                              Gap(8.h),
+                              TextButton(
+                                onPressed: _clearSearch,
+                                child: Text(_t('مسح البحث', 'Clear search')),
+                              ),
+                            ],
+                          ],
                         ),
-                        borderRadius: BorderRadius.circular(11.r),
-                        boxShadow: [
-                          BoxShadow(
-                            color: _accent.withValues(alpha: 0.25),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
                       ),
-                      child: Icon(
-                        Icons.business_rounded,
-                        size: 18.r,
-                        color: Colors.white,
+                    )
+                  else
+                    for (var i = 0; i < forest.length; i++) ...[
+                      _buildTreeNode(
+                        context,
+                        forest[i],
+                        foreground,
+                        depth: 0,
+                        isLast: i == forest.length - 1,
                       ),
-                    ),
-                    Gap(9.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _t('شجرة مراكز التكلفة', 'Cost Center Tree'),
-                            maxLines: 2,
-                            style: TextStyle(
-                              fontSize: 13.5.sp,
-                              fontWeight: FontWeight.w800,
-                              color: foreground,
-                              fontFamily: 'Tajawal',
-                              height: 1.2,
-                            ),
-                          ),
-                          Gap(2.h),
-                          Text(
-                            '${_totalRecords > 0 ? _totalRecords : _centers.length} '
-                            '${_t('مركز', 'centers')}'
-                            '${maxLevel > 0 ? ' · $maxLevel ${_t('المستوي', 'levels')}' : ''}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10.5.sp,
-                              color: _accent.withValues(alpha: 0.9),
-                              fontFamily: 'Tajawal',
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    _actionIconButton(
-                      context,
-                      icon: _collapsed.isEmpty
-                          ? Icons.unfold_less_rounded
-                          : Icons.unfold_more_rounded,
-                      tooltip: _collapsed.isEmpty
-                          ? _t('طي الفروع', 'Collapse branches')
-                          : _t('توسيع الفروع', 'Expand branches'),
-                      onTap: _centers.isEmpty ? null : _toggleAll,
-                    ),
-                    Gap(5.w),
-                    _actionIconButton(
-                      context,
-                      icon: Icons.refresh_rounded,
-                      tooltip: _t('تحديث', 'Refresh'),
-                      onTap: _isLoading
-                          ? null
-                          : () => _fetch(page: 1, reset: true),
-                    ),
-                    Gap(5.w),
-                    Tooltip(
-                      message: _sectionOpen
-                          ? _t('لم الشجرة', 'Collapse tree')
-                          : _t('فتح الشجرة', 'Expand tree'),
-                      child: InkWell(
-                        onTap: _toggleSection,
-                        borderRadius: BorderRadius.circular(10.r),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8.w,
-                            vertical: 6.r,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _accent.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(10.r),
-                            border: Border.all(
-                              color: _accent.withValues(alpha: 0.35),
-                            ),
-                          ),
-                          child: AnimatedRotation(
-                            turns: _sectionOpen ? 0 : 0.5,
-                            duration: const Duration(milliseconds: 200),
-                            child: Icon(
-                              Icons.keyboard_arrow_up_rounded,
-                              size: 19.r,
-                              color: _accent,
-                            ),
+                      if (i < forest.length - 1)
+                        Divider(
+                          height: 14.h,
+                          thickness: 0.8,
+                          color: _accent.withValues(alpha: 0.14),
+                        ),
+                    ],
+                  if (_error != null) ...[
+                    Gap(10.h),
+                    Center(
+                      child: TextButton.icon(
+                        onPressed: () => _fetch(page: 1, reset: true),
+                        icon: const Icon(Icons.refresh_rounded, size: 16),
+                        label: Text(
+                          _t(
+                            'تعذر التحديث، أعد المحاولة',
+                            'Refresh failed. Try again',
                           ),
                         ),
                       ),
                     ),
                   ],
+                ],
+              ),
+            ),
+          if (_isLoadingMore)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 12.h),
+              child: Center(
+                child: SizedBox.square(
+                  dimension: 18.r,
+                  child: const CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: _accent,
+                  ),
                 ),
               ),
             ),
-          ),
-
-          // ── Collapsible Body ──
-          AnimatedSize(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            onEnd: _onPaginationLayoutEnd,
-            child: !_sectionOpen
-                ? const SizedBox(width: double.infinity)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Divider(
-                        height: 1,
-                        color: _accent.withValues(alpha: 0.18),
-                      ),
-                      if (_isLoading && _centers.isEmpty)
-                        _buildSkeleton(context)
-                      else if (_error != null && _centers.isEmpty)
-                        _buildErrorState(context, foreground)
-                      else if (_centers.isEmpty)
-                        _buildEmptyState(context, foreground)
-                      else
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12.w,
-                            vertical: 12.h,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _buildSearchField(context, foreground),
-                              Gap(10.h),
-                              Divider(
-                                height: 1,
-                                color: _accent.withValues(alpha: 0.16),
-                              ),
-                              Gap(10.h),
-                              if (forest.isEmpty)
-                                Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 24.h),
-                                  child: Center(
-                                    child: Column(
-                                      children: [
-                                        Icon(
-                                          Icons.search_off_rounded,
-                                          size: 32.r,
-                                          color: foreground.withValues(alpha: 0.4),
-                                        ),
-                                        Gap(8.h),
-                                        Text(
-                                          _t(
-                                            'لا توجد مراكز تكلفة لعرضها',
-                                            'No cost centers to display',
-                                          ),
-                                          style: TextStyle(
-                                            fontSize: 12.sp,
-                                            color: foreground.withValues(alpha: 0.6),
-                                            fontFamily: 'Tajawal',
-                                          ),
-                                        ),
-                                        if (_query.isNotEmpty) ...[
-                                          Gap(8.h),
-                                          TextButton(
-                                            onPressed: _clearSearch,
-                                            child: Text(
-                                              _t('مسح البحث', 'Clear search'),
-                                            ),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
-                                )
-                              else
-                                for (var i = 0; i < forest.length; i++) ...[
-                                  _buildTreeNode(
-                                    context,
-                                    forest[i],
-                                    foreground,
-                                    depth: 0,
-                                    isLast: i == forest.length - 1,
-                                  ),
-                                  if (i < forest.length - 1)
-                                    Divider(
-                                      height: 14.h,
-                                      thickness: 0.8,
-                                      color: _accent.withValues(alpha: 0.14),
-                                    ),
-                                ],
-                              if (_error != null) ...[
-                                Gap(10.h),
-                                Center(
-                                  child: TextButton.icon(
-                                    onPressed: () => _fetch(page: 1, reset: true),
-                                    icon: const Icon(Icons.refresh_rounded, size: 16),
-                                    label: Text(
-                                      _t(
-                                        'تعذر التحديث، أعد المحاولة',
-                                        'Refresh failed. Try again',
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      if (_isLoadingMore)
-                        Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12.h),
-                          child: Center(
-                            child: SizedBox.square(
-                              dimension: 18.r,
-                              child: const CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: _accent,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-          ),
-          SizedBox(key: _scrollPagination.anchorKey, height: 1),
         ],
       ),
+      footer: SizedBox(key: _scrollPagination.anchorKey, height: 1),
     );
   }
 
   Widget _buildSearchField(BuildContext context, Color foreground) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColor.textFormFillColor(context),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: _accent.withValues(alpha: 0.22)),
+    return TreeSearchField(
+      controller: _searchController,
+      accent: _accent,
+      hintText: _t(
+        'ابحث برقم أو اسم مركز التكلفة...',
+        'Search by cost center no or name...',
       ),
-      child: TextField(
-        controller: _searchController,
-        onChanged: _onSearchChanged,
-        textInputAction: TextInputAction.search,
-        style: TextStyle(
-          fontSize: 12.5.sp,
-          fontFamily: 'Tajawal',
-          color: foreground,
-        ),
-        decoration: InputDecoration(
-          hintText: _t(
-            'ابحث برقم أو اسم مركز التكلفة...',
-            'Search by cost center no or name...',
-          ),
-          hintStyle: TextStyle(
-            fontSize: 11.5.sp,
-            fontFamily: 'Tajawal',
-            color: foreground.withValues(alpha: 0.45),
-          ),
-          prefixIcon: Icon(Icons.search_rounded, size: 19.r, color: _accent),
-          suffixIcon: _query.isNotEmpty
-              ? IconButton(
-                  onPressed: _clearSearch,
-                  icon: Icon(
-                    Icons.clear_rounded,
-                    size: 17.r,
-                    color: foreground.withValues(alpha: 0.5),
-                  ),
-                )
-              : null,
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: 12.w,
-            vertical: 11.h,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _actionIconButton(
-    BuildContext context, {
-    required IconData icon,
-    required String tooltip,
-    required VoidCallback? onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: Tooltip(
-        message: tooltip,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(10.r),
-          child: Container(
-            padding: EdgeInsets.all(6.5.r),
-            decoration: BoxDecoration(
-              color: _accent.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(
-                color: _accent.withValues(alpha: 0.22),
-              ),
-            ),
-            child: Icon(
-              icon,
-              size: 17.r,
-              color: onTap == null
-                  ? AppColor.darkTextColor(context).withValues(alpha: 0.4)
-                  : _accent,
-            ),
-          ),
-        ),
-      ),
+      onChanged: _onSearchChanged,
+      onSubmitted: (_) {
+        _debounce?.cancel();
+        _fetch(page: 1, reset: true);
+      },
+      onClear: _clearSearch,
+      showClear: _query.isNotEmpty,
     );
   }
 
@@ -1020,7 +820,7 @@ class CostCentersTreeSectionState extends State<CostCentersTreeSection>
         borderRadius: BorderRadius.circular(10.r),
       ),
       child: Text(
-        ' ${_t('المستوي', 'sub')}$count',
+        '$count ${_t('فرع', 'sub')}',
         style: TextStyle(
           fontSize: 8.5.sp,
           fontWeight: FontWeight.w700,
