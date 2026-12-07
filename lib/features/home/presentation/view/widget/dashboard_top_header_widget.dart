@@ -29,20 +29,32 @@ class DashboardTopHeaderWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final displayTitle = title ?? AppLocaleKey.dashboardLabel.tr();
     final displaySubtitle = subtitle ?? 'Delta ERP Enterprise';
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 11.h),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(20.r)),
+        gradient: LinearGradient(
+          colors: isDark
+              ? [const Color(0xFF0F172A), const Color(0xFF1E293B)]
+              : [Colors.white, const Color(0xFFF8FAFC)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(22.r)),
         border: Border(
-          bottom: BorderSide(color: AppColor.borderColor(context), width: 1.2),
+          bottom: BorderSide(
+            color: const Color(0xFF2563EB).withValues(alpha: isDark ? 0.25 : 0.14),
+            width: 1.2,
+          ),
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF1E3A8A).withValues(
+              alpha: isDark ? 0.25 : 0.06,
+            ),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -91,24 +103,35 @@ class DashboardTopHeaderWidget extends StatelessWidget {
                           children: [
                             Container(
                               padding: EdgeInsets.all(2.r),
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                gradient: LinearGradient(
+                                gradient: const LinearGradient(
                                   colors: [
-                                    Color(0xFF1E40AF),
+                                    Color(0xFF1E3A8A),
                                     Color(0xFF2563EB),
+                                    Color(0xFF38BDF8),
                                   ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
                                 ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFF2563EB)
+                                        .withValues(alpha: 0.28),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
                               ),
                               child: CircleAvatar(
                                 radius: 17.r,
-                                backgroundColor: const Color(0xFF1E40AF),
+                                backgroundColor: const Color(0xFF1E3A8A),
                                 child: Text(
                                   'A',
                                   style: TextStyle(
                                     fontSize: 14.sp,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColor.buttonTextColor(context),
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
                                   ),
                                 ),
                               ),

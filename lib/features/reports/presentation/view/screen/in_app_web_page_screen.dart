@@ -57,6 +57,14 @@ class _InAppWebPageScreenState extends State<InAppWebPageScreen> {
     final isArabic = context.locale.languageCode == 'ar';
     final token = _getCleanToken();
     final title = widget.title;
+    final targetUri = token.isEmpty
+        ? widget.uri
+        : widget.uri.replace(
+            queryParameters: {
+              ...widget.uri.queryParameters,
+              'token': token,
+            },
+          );
     return Scaffold(
       backgroundColor: AppColor.scaffoldColor(context),
       appBar: AppBar(
@@ -75,7 +83,7 @@ class _InAppWebPageScreenState extends State<InAppWebPageScreen> {
       body: SafeArea(
         top: false,
         child: InAppWebView(
-          uri: widget.uri,
+          uri: targetUri,
           handle: _webViewHandle,
           headers: {if (token.isNotEmpty) 'Authorization': 'Bearer $token'},
           onDownload: (context, file, suggestedName) async {

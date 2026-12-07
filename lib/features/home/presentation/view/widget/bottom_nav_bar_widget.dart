@@ -35,8 +35,8 @@ class BottomNavBarWidget extends StatelessWidget {
     NavItemData(
       icon: Icons.auto_stories_rounded,
       inactiveIcon: Icons.auto_stories_outlined,
-      labelAr: 'المعرفة',
-      labelEn: 'Knowledge',
+      labelAr: 'الشجرات',
+      labelEn: 'Trees',
     ),
     NavItemData(
       icon: Icons.person_rounded,
