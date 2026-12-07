@@ -23,8 +23,8 @@ class BottomNavBarWidget extends StatelessWidget {
     NavItemData(
       icon: Icons.account_balance_wallet_rounded,
       inactiveIcon: Icons.account_balance_wallet_outlined,
-      labelAr: 'الحسابات',
-      labelEn: 'Accounts',
+      labelAr: 'المالية',
+      labelEn: 'Finance',
     ),
     NavItemData(
       icon: Icons.analytics_rounded,
@@ -33,8 +33,8 @@ class BottomNavBarWidget extends StatelessWidget {
       labelEn: 'Reports',
     ),
     NavItemData(
-      icon: Icons.auto_stories_rounded,
-      inactiveIcon: Icons.auto_stories_outlined,
+      icon: Icons.account_tree_rounded,
+      inactiveIcon: Icons.account_tree_outlined,
       labelAr: 'الشجرات',
       labelEn: 'Trees',
     ),
@@ -57,17 +57,22 @@ class BottomNavBarWidget extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColor.cardColor(context),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
         border: Border(
-          top: BorderSide(color: AppColor.borderColor(context), width: 1.2),
+          top: BorderSide(
+            color: AppColor.borderColor(context).withValues(alpha: 0.7),
+            width: 1,
+          ),
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
+            color: const Color(0xFF0F172A).withValues(alpha: 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, -6),
           ),
         ],
       ),
+      clipBehavior: Clip.antiAlias,
       child: Container(
         color: AppColor.cardColor(context),
         padding: EdgeInsets.only(

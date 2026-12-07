@@ -72,13 +72,6 @@ class _InAppWebPageScreenState extends State<InAppWebPageScreen> {
         centerTitle: true,
         backgroundColor: AppColor.scaffoldColor(context),
         surfaceTintColor: Colors.transparent,
-        actions: [
-          IconButton(
-            tooltip: isArabic ? 'طباعة / حفظ PDF' : 'Print / Save PDF',
-            onPressed: _printCurrentPage,
-            icon: const Icon(Icons.print_rounded),
-          ),
-        ],
       ),
       body: SafeArea(
         top: false,

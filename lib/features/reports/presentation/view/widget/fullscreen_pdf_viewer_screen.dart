@@ -392,6 +392,15 @@ class _FullscreenPdfViewerScreenState extends State<FullscreenPdfViewerScreen> {
           ),
           Gap(6.w),
 
+          // زر الطباعة
+          _actionHeaderButton(
+            icon: Icons.print_rounded,
+            color: AppColor.purpleAccent,
+            tooltip: 'طباعة PDF',
+            onTap: _openExternal,
+          ),
+          Gap(6.w),
+
           // زر التنزيل السريع
           _actionHeaderButton(
             icon: Icons.download_rounded,

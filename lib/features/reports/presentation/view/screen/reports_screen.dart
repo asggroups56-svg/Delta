@@ -6,7 +6,6 @@ import 'package:gap/gap.dart';
 import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
 import 'package:my_template/features/reports/presentation/view/widget/reports_catalog_data.dart';
-import 'package:my_template/features/reports/presentation/view/widget/reports_explore_header_widget.dart';
 import 'package:my_template/features/reports/presentation/view/widget/reports_export_bottom_sheet.dart';
 import 'package:my_template/features/reports/presentation/view/widget/reports_export_handler_mixin.dart';
 import 'package:my_template/features/reports/presentation/view/widget/reports_preview_area_widget.dart';
@@ -186,29 +185,7 @@ class _ReportsScreenState extends State<ReportsScreen>
                 resultCount: filteredStatements.length,
               ),
             ),
-            SliverToBoxAdapter(
-              child: ReportsCategoryFilterWidget(
-                categories: categoryTabs,
-                selectedCategory: _selectedReportCategory,
-                reportCounts: [
-                  statements.length,
-                  statements.where((item) => item['category'] == 1).length,
-                  statements.where((item) => item['category'] == 2).length,
-                  statements.where((item) => item['category'] == 3).length,
-                  statements.where((item) => item['category'] == 4).length,
-                ],
-                onSelected: (category) => setState(
-                  () => _selectedReportCategory = category,
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(child: Gap(8.h)),
-            if (visibleSections.isNotEmpty)
-              SliverToBoxAdapter(
-                child: ReportsExploreHeaderWidget(
-                  count: filteredStatements.length,
-                ),
-              ),
+            SliverToBoxAdapter(child: Gap(10.h)),
             if (visibleSections.isEmpty)
               SliverToBoxAdapter(
                 child: ReportsEmptyStateWidget(

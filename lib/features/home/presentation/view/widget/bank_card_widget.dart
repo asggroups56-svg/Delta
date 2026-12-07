@@ -34,6 +34,7 @@ class _BankCardWidgetState extends State<BankCardWidget> {
   bool _isGeneratingReport = false;
   File? _reportFile;
   String? _reportTitle;
+  int? _selectedBankAccNo;
   String? _errorMessage;
   String? _languageCode;
 
@@ -75,16 +76,28 @@ class _BankCardWidgetState extends State<BankCardWidget> {
         _isLoading = false;
         _errorMessage = failure.errMessage;
       }),
-      (banks) => setState(() {
-        _isLoading = false;
-        _banks = banks;
-      }),
+      (banks) {
+        final seen = <String>{};
+        final uniqueBanks = banks.where((b) {
+          final accNo = b.bankAccNo?.toInt();
+          final name = (b.bankName ?? b.bankNameEng ?? '').trim();
+          final key = accNo != null ? 'acc_$accNo' : 'name_$name';
+          return seen.add(key);
+        }).toList();
+        setState(() {
+          _isLoading = false;
+          _banks = uniqueBanks;
+        });
+      },
     );
   }
 
   Future<void> _showBankLedgerReport(BANKSDATAModel bank) async {
     if (_isGeneratingReport) return;
     final accountNo = bank.bankAccNo?.toInt();
+    if (_selectedBankAccNo == accountNo && _reportFile != null) {
+      return;
+    }
     if (accountNo == null) {
       CommonMethods.showToast(
         message: _isArabic
@@ -97,6 +110,7 @@ class _BankCardWidgetState extends State<BankCardWidget> {
 
     setState(() {
       _isGeneratingReport = true;
+      _selectedBankAccNo = accountNo;
       _reportFile = null;
       _reportTitle = null;
     });

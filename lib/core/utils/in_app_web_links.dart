@@ -16,4 +16,12 @@ class InAppWebLinks {
   static final Uri customersSuppliersTransactions = Uri.parse(
     'https://delta-icloud.com:5002/FinanshalTran?CustSuppType=1',
   );
+
+  static final Uri suppliersTransactions = Uri.parse(
+    'https://delta-icloud.com:5002/FinanshalTran?CustSuppType=2',
+  );
+
+  static final Uri vatReturnEdit = Uri.parse(
+    'https://delta-icloud.com:5002/VatReturn/Edit',
+  );
 }

@@ -32,31 +32,17 @@ class DashboardTopHeaderWidget extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 11.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isDark
-              ? [const Color(0xFF0F172A), const Color(0xFF1E293B)]
-              : [Colors.white, const Color(0xFFF8FAFC)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(22.r)),
+        color: AppColor.cardColor(context),
         border: Border(
           bottom: BorderSide(
-            color: const Color(0xFF2563EB).withValues(alpha: isDark ? 0.25 : 0.14),
-            width: 1.2,
+            color: AppColor.borderColor(context).withValues(
+              alpha: isDark ? 0.5 : 0.7,
+            ),
+            width: 1,
           ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1E3A8A).withValues(
-              alpha: isDark ? 0.25 : 0.06,
-            ),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
       ),
       child: Row(
         children: [

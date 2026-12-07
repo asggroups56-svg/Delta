@@ -6,16 +6,13 @@ import 'package:gap/gap.dart';
 import 'package:my_template/core/routes/routes_name.dart';
 import 'package:my_template/core/services/services_locator.dart';
 import 'package:my_template/core/theme/app_colors.dart';
-import 'package:my_template/core/utils/app_locale_key.dart';
 import 'package:my_template/core/utils/in_app_web_links.dart';
 import 'package:my_template/core/utils/navigator_methods.dart';
 import 'package:my_template/features/auth/presentation/view/cubit/auth_cubit.dart';
 import 'package:my_template/features/home/data/repository/home_repo.dart';
 import 'package:my_template/features/home/presentation/view/cubit/home_dashboard_cubit.dart';
-import 'package:my_template/features/home/presentation/view/widget/accounting_indicators_card.dart';
 import 'package:my_template/features/home/presentation/view/widget/ai_fab_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/bank_card_widget.dart';
-import 'package:my_template/features/home/presentation/view/widget/dashboard_top_header_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/purchases_card_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/side_drawer_accounting_widget.dart';
 import 'package:my_template/features/reports/data/repository/reports_repo.dart';
@@ -251,8 +248,8 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
                 icon: Icons.swap_horiz_rounded,
                 accent: const Color(0xFF0F766E),
                 title: _t(
-                  'معاملات العملاء والموردين',
-                  'Customer & Supplier Transactions',
+                  'العملاء',
+                  'Customers',
                 ),
                 subtitle: _t(
                   'كشوف وحركات الأرصدة المالية',
@@ -261,8 +258,27 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
                 onTap: () => _openWebPage(
                   InAppWebLinks.customersSuppliersTransactions,
                   _t(
-                    'المعاملات المالية للعملاء والموردين',
-                    'Financial Transactions for Customers/Suppliers',
+                    'العملاء',
+                    'Customers',
+                  ),
+                ),
+              ),
+              _ErpMenuItem(
+                icon: Icons.local_shipping_rounded,
+                accent: const Color(0xFFD97706),
+                title: _t(
+                  'حركة مالية للموردين',
+                  'Supplier Financial Transactions',
+                ),
+                subtitle: _t(
+                  'حركات وأرصدة الموردين المالية',
+                  'Supplier balances & money movements',
+                ),
+                onTap: () => _openWebPage(
+                  InAppWebLinks.suppliersTransactions,
+                  _t(
+                    'حركة مالية للموردين',
+                    'Supplier Financial Transactions',
                   ),
                 ),
               ),
@@ -298,6 +314,19 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
                 ),
                 onTap: _openVatReturns,
               ),
+              _ErpMenuItem(
+                icon: Icons.edit_document,
+                accent: const Color(0xFF0D9488),
+                title: _t('الإقرار الضريبي', 'VAT Return'),
+                subtitle: _t(
+                  'فتح وتعديل الإقرار الضريبي',
+                  'Open & edit VAT return',
+                ),
+                onTap: () => _openWebPage(
+                  InAppWebLinks.vatReturnEdit,
+                  _t('الإقرار الضريبي', 'VAT Return'),
+                ),
+              ),
             ],
           ),
         ],
@@ -318,7 +347,7 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
       (
         icon: Icons.north_east_rounded,
         color: const Color(0xFFD97706),
-        label: _t('سند صرف', 'Payment'),
+        label: _t('سند دفع', 'Payment'),
         onTap: () => _openCashVoucher(2),
       ),
       (
