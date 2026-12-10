@@ -24,4 +24,12 @@ class InAppWebLinks {
   static final Uri vatReturnEdit = Uri.parse(
     'https://delta-icloud.com:5002/VatReturn/Edit',
   );
+
+  static final Uri withdrawDepositing = Uri.parse(
+    'https://delta-icloud.com:5002/WithdrawDepositing',
+  );
+
+  static final Uri checkSigning = Uri.parse(
+    'https://delta-icloud.com:5002/CheckSigning',
+  );
 }

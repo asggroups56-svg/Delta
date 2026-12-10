@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:animate_do/animate_do.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +14,6 @@ import 'package:my_template/features/home/data/models/banks_data_model.dart';
 import 'package:my_template/features/lookup/data/repository/lookup_repo.dart';
 import 'package:my_template/features/reports/data/repository/reports_repo.dart';
 import 'package:my_template/features/reports/presentation/view/widget/pdf_preview_panel.dart';
-
 import 'accounting_ui.dart';
 import 'banks_slider_widget.dart';
 

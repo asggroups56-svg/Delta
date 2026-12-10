@@ -17,7 +17,6 @@ import 'package:my_template/features/home/presentation/view/widget/aipulsing_fab
 import 'package:my_template/features/home/presentation/view/widget/bottom_nav_bar_widget.dart';
 import 'package:my_template/features/knowledge/presentation/view/screen/knowledge_screen.dart';
 import 'package:my_template/features/reports/presentation/view/screen/reports_screen.dart';
-
 class MainShellScreen extends StatefulWidget {
   const MainShellScreen({super.key});
 

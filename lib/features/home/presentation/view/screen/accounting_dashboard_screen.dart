@@ -327,6 +327,38 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
                   _t('الإقرار الضريبي', 'VAT Return'),
                 ),
               ),
+              _ErpMenuItem(
+                icon: Icons.account_balance_wallet_rounded,
+                accent: const Color(0xFF059669),
+                title: _t('حركات السحب والإيداع', 'Withdrawals & Deposits'),
+                subtitle: _t(
+                  'إدارة حركات السحب والإيداع النقدي والبنكي',
+                  'Manage cash & bank withdrawals and deposits',
+                ),
+                onTap: () => _openWebPage(
+                  InAppWebLinks.withdrawDepositing,
+                  _t('حركات السحب والإيداع', 'Withdrawals & Deposits'),
+                ),
+              ),
+              _ErpMenuItem(
+                icon: Icons.draw_rounded,
+                accent: const Color(0xFFD97706),
+                title: _t(
+                  'إدارة الشيكات المنصرفة للتوقيع',
+                  'Issued Checks for Signing',
+                ),
+                subtitle: _t(
+                  'مراجعة وتوقيع الشيكات المنصرفة',
+                  'Review & sign issued checks',
+                ),
+                onTap: () => _openWebPage(
+                  InAppWebLinks.checkSigning,
+                  _t(
+                    'إدارة الشيكات المنصرفة للتوقيع',
+                    'Issued Checks for Signing',
+                  ),
+                ),
+              ),
             ],
           ),
         ],

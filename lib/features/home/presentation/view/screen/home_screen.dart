@@ -14,26 +14,21 @@ import 'package:my_template/features/home/presentation/view/widget/annual_financ
 import 'package:my_template/features/home/presentation/view/widget/dashboard_top_header_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/delta_welcome_banner_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/side_drawer_widget.dart';
-
 class HomeScreen extends StatefulWidget {
   final bool embeddedInShell;
   final VoidCallback? onAiTap;
   final VoidCallback? onToggleLanguage;
-
   const HomeScreen({
     super.key,
     this.embeddedInShell = false,
     this.onAiTap,
     this.onToggleLanguage,
   });
-
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
-
 class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
   Future<void> _toggleLanguage() async {
     if (widget.onToggleLanguage != null) {
       widget.onToggleLanguage!();
@@ -48,7 +43,6 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {});
     }
   }
-
   Future<void> _logout() async {
     await sl<AuthCubit>().logout();
     if (!mounted) return;
@@ -89,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Top Header
+              // 1. الهيدر
               DashboardTopHeaderWidget(
                 title: AppLocaleKey.dashboardLabel.tr(),
                 subtitle: 'Delta ERP Enterprise',
@@ -97,19 +91,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 onOpenDrawer: () => _scaffoldKey.currentState?.openDrawer(),
               ),
 
-             
+              Gap(10.h),
 
-              Gap(16.h),
-
-              // 2. Delta ASG Welcome Banner
+              // 2. بطاقة الترحيب
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: const DeltaWelcomeBannerWidget(),
               ),
 
-              Gap(22.h),
+              Gap(26.h),
 
-              // 3. Annual Financial Overview (Net Sales & Cash Flow Charts)
+              // 3. الوصول السريع
+              // Padding(
+              //   padding: EdgeInsets.symmetric(horizontal: 16.w),
+              //   child: QuickModulesWidget(onAiTap: _openAiChat),
+              // ),
+
+              Gap(30.h),
+
+              // 4. النظرة المالية السنوية
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: const AnnualFinancialOverviewWidget(),
