@@ -9,14 +9,17 @@ import 'package:my_template/core/routes/routes_name.dart';
 import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/theme/app_text_style.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
+import 'package:my_template/core/utils/jwt_token_utils.dart';
 import 'package:my_template/core/utils/navigator_methods.dart';
 import 'package:my_template/features/splash/presentation/view/widget/bottom_progress_indicator_footer_widget.dart';
 import 'package:my_template/features/splash/presentation/view/widget/chip_badge_widget.dart';
+
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
+
 class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
@@ -25,18 +28,26 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void _navigateToNext() {
-    Future.delayed(const Duration(milliseconds: 3200)).then((value) {
-      if (mounted) {
-        NavigatorMethods.pushReplacementNamed(
-          context,
-          CacheHelper.sharedPreferences
-                      .getString(CacheHelper.authTokenKey)
-                      ?.isNotEmpty ==
-                  true
-              ? RoutesName.mainShellScreen
-              : RoutesName.onboardingScreen,
-        );
+    Future.delayed(const Duration(milliseconds: 3200)).then((_) async {
+      if (!mounted) return;
+
+      final token = CacheHelper.sharedPreferences.getString(
+        CacheHelper.authTokenKey,
+      );
+      final hasStoredToken = token?.trim().isNotEmpty == true;
+      final tokenExpired = hasStoredToken && isJwtExpired(token);
+
+      if (tokenExpired) {
+        await CacheHelper().clearAuthData();
       }
+      if (!mounted) return;
+
+      final nextRoute = !hasStoredToken
+          ? RoutesName.onboardingScreen
+          : tokenExpired
+          ? RoutesName.loginScreen
+          : RoutesName.mainShellScreen;
+      NavigatorMethods.pushReplacementNamed(context, nextRoute);
     });
   }
 
