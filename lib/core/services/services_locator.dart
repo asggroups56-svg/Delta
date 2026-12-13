@@ -11,6 +11,7 @@ import 'package:my_template/features/reports/data/repository/reports_repo.dart';
 import 'package:my_template/features/reports/presentation/view/cubit/reports_cubit.dart';
 
 import '../cache/shared_pref/shared_pref.dart';
+import '../auth/session_manager.dart';
 import '../network/api_consumer.dart';
 import '../network/app_interceptors.dart';
 import '../network/dio_consumer.dart';

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
+import 'package:my_template/core/cache/shared_pref/shared_pref.dart';
 import 'package:my_template/core/routes/routes_name.dart';
 import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/theme/app_text_style.dart';
@@ -55,7 +56,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  void _navigateToLogin() {
+  Future<void> _navigateToLogin() async {
+    await CacheHelper().saveData(
+      key: CacheHelper.onboardingSeenKey,
+      value: true,
+    );
+    if (!mounted) return;
     NavigatorMethods.pushReplacementNamed(
       context,
       RoutesName.accountAccessScreen,

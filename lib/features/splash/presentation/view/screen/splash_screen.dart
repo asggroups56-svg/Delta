@@ -4,12 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:my_template/core/images/app_images.dart';
+import 'package:my_template/core/auth/session_manager.dart';
 import 'package:my_template/core/cache/shared_pref/shared_pref.dart';
 import 'package:my_template/core/routes/routes_name.dart';
+import 'package:my_template/core/services/services_locator.dart';
 import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/theme/app_text_style.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
-import 'package:my_template/core/utils/jwt_token_utils.dart';
 import 'package:my_template/core/utils/navigator_methods.dart';
 import 'package:my_template/features/splash/presentation/view/widget/bottom_progress_indicator_footer_widget.dart';
 import 'package:my_template/features/splash/presentation/view/widget/chip_badge_widget.dart';
@@ -28,27 +29,52 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void _navigateToNext() {
+    final restoreFuture = _resolveNextRoute();
+
     Future.delayed(const Duration(milliseconds: 3200)).then((_) async {
+      final nextRoute = await restoreFuture;
       if (!mounted) return;
-
-      final token = CacheHelper.sharedPreferences.getString(
-        CacheHelper.authTokenKey,
-      );
-      final hasStoredToken = token?.trim().isNotEmpty == true;
-      final tokenExpired = hasStoredToken && isJwtExpired(token);
-
-      if (tokenExpired) {
-        await CacheHelper().clearAuthData();
-      }
-      if (!mounted) return;
-
-      final nextRoute = !hasStoredToken
-          ? RoutesName.onboardingScreen
-          : tokenExpired
-          ? RoutesName.loginScreen
-          : RoutesName.mainShellScreen;
       NavigatorMethods.pushReplacementNamed(context, nextRoute);
     });
+  }
+
+  /// Restores the stored session while the splash animation plays.
+  ///
+  /// The login screen is only shown when the user has no valid session and
+  /// has already seen the onboarding; a first-ever launch starts onboarding.
+  Future<String> _resolveNextRoute() async {
+    try {
+      final sessionManager = sl<SessionManager>();
+      final onboardingSeen =
+          CacheHelper.sharedPreferences.getBool(
+            CacheHelper.onboardingSeenKey,
+          ) ??
+          false;
+
+      if (!sessionManager.hasStoredSession) {
+        return onboardingSeen
+            ? RoutesName.loginScreen
+            : RoutesName.onboardingScreen;
+      }
+
+      final status = await sessionManager.restoreSession();
+      switch (status) {
+        case SessionRestoreStatus.restored:
+          return RoutesName.mainShellScreen;
+        case SessionRestoreStatus.noSession:
+          return onboardingSeen
+              ? RoutesName.loginScreen
+              : RoutesName.onboardingScreen;
+        case SessionRestoreStatus.expired:
+          return RoutesName.loginScreen;
+        case SessionRestoreStatus.offline:
+          // The session is still stored; let the user in and refresh once the
+          // connection is back instead of showing the login screen again.
+          return RoutesName.mainShellScreen;
+      }
+    } catch (_) {
+      return RoutesName.loginScreen;
+    }
   }
 
   @override

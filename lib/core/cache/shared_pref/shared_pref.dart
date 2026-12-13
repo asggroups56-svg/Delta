@@ -5,6 +5,8 @@ class CacheHelper {
   static const String authTokenKey = 'auth_token';
   static const String refreshTokenKey = 'refresh_token';
   static const String connectionNameKey = 'connection_name';
+  static const String sessionDataKey = 'auth_session';
+  static const String onboardingSeenKey = 'onboarding_seen';
   static const String accountAddressKey = 'account_address';
   static const String selectedModuleKey = 'selected_module';
 
@@ -52,6 +54,7 @@ class CacheHelper {
     await sharedPreferences.remove(authTokenKey);
     await sharedPreferences.remove(refreshTokenKey);
     await sharedPreferences.remove(connectionNameKey);
+    await sharedPreferences.remove(sessionDataKey);
   }
 
   //! this method to check if local database contains {key}

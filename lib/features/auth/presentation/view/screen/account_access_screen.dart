@@ -68,6 +68,10 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
 
     setState(() => _isSubmitting = true);
     await CacheHelper().saveData(
+      key: CacheHelper.onboardingSeenKey,
+      value: true,
+    );
+    await CacheHelper().saveData(
       key: CacheHelper.selectedModuleKey,
       value: _selectedModuleId!,
     );
@@ -78,6 +82,10 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
   Future<void> _continueAsTrial() async {
     if (_isSubmitting) return;
     setState(() => _isSubmitting = true);
+    await CacheHelper().saveData(
+      key: CacheHelper.onboardingSeenKey,
+      value: true,
+    );
     await CacheHelper().saveData(key: CacheHelper.selectedModuleKey, value: '');
     if (!mounted) return;
     NavigatorMethods.pushReplacementNamed(context, RoutesName.loginScreen);

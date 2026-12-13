@@ -1,13 +1,20 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+
+import '../auth/session_manager.dart';
 import '../cache/shared_pref/shared_pref.dart';
 import '../utils/common_methods.dart';
 import 'end_points.dart';
+import 'status_code.dart';
 
 class AppInterceptors extends Interceptor {
-  static const String _authorizationScheme = 'Bearer';
+  AppInterceptors({required this.dio, required this.sessionManager});
 
-  AppInterceptors();
+  static const String _authorizationScheme = 'Bearer';
+  static const String _retryExtraKey = 'auth_retry_attempted';
+
+  final Dio dio;
+  final SessionManager sessionManager;
   static bool isInternet = true;
 
   @override
@@ -20,7 +27,7 @@ class AppInterceptors extends Interceptor {
 
     options.headers['Content-Type'] ??= 'application/json';
     options.headers['Accept'] ??= 'application/json';
-    if (!options.path.endsWith(EndPoints.login)) {
+    if (!_isAuthEndpoint(options.path)) {
       final token = CacheHelper.sharedPreferences
           .getString(CacheHelper.authTokenKey)
           ?.trim();
@@ -60,11 +67,61 @@ class AppInterceptors extends Interceptor {
   }
 
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) {
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     debugPrint(
       'ERROR[${err.response?.statusCode}] => PATH: ${err.requestOptions.path}',
     );
 
-    super.onError(err, handler);
+    final shouldRefresh =
+        err.response?.statusCode == StatusCode.unauthorized &&
+        !_isAuthEndpoint(err.requestOptions.path) &&
+        err.requestOptions.extra[_retryExtraKey] != true;
+
+    if (!shouldRefresh) {
+      handler.next(err);
+      return;
+    }
+
+    final refreshResult = await sessionManager.refreshAccessToken(
+      forceRefresh: true,
+    );
+    final newToken = refreshResult.token;
+    if (!refreshResult.isSuccess || newToken == null) {
+      handler.next(err);
+      return;
+    }
+
+    final retryOptions = err.requestOptions.copyWith(
+      headers: {
+        ...err.requestOptions.headers,
+        'Authorization': '$_authorizationScheme $newToken',
+      },
+      extra: {...err.requestOptions.extra, _retryExtraKey: true},
+    );
+
+    try {
+      final retriedResponse = await dio.fetch<dynamic>(retryOptions);
+      handler.resolve(retriedResponse);
+    } on DioException catch (retryError) {
+      handler.next(retryError);
+    } catch (error) {
+      handler.next(
+        DioException(
+          requestOptions: retryOptions,
+          error: error,
+          type: DioExceptionType.unknown,
+        ),
+      );
+    }
+  }
+
+  bool _isAuthEndpoint(String path) {
+    final normalized = path.toLowerCase().split('?').first;
+    return normalized.endsWith(EndPoints.login.toLowerCase()) ||
+        normalized.endsWith(EndPoints.refreshToken.toLowerCase()) ||
+        normalized.endsWith(EndPoints.logout.toLowerCase());
   }
 }

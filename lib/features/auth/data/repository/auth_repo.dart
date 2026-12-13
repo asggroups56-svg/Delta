@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:my_template/core/auth/session_manager.dart';
 import 'package:my_template/core/cache/shared_pref/shared_pref.dart';
 import 'package:my_template/core/network/api_consumer.dart';
 import 'package:my_template/core/network/end_points.dart';
@@ -22,7 +23,8 @@ abstract interface class AuthRepo {
 class AuthRepoImpl implements AuthRepo {
   final ApiConsumer apiConsumer;
   final CacheHelper cacheHelper;
-  AuthRepoImpl(this.apiConsumer, this.cacheHelper);
+  final SessionManager sessionManager;
+  AuthRepoImpl(this.apiConsumer, this.cacheHelper, this.sessionManager);
 
   @override
   Future<Either<Failure, AuthResponseModel>> login({
@@ -50,17 +52,9 @@ class AuthRepoImpl implements AuthRepo {
                 : authResponse.message,
           );
         }
-        await cacheHelper.saveData(
-          key: CacheHelper.authTokenKey,
-          value: authResponse.token,
-        );
-        await cacheHelper.saveData(
-          key: CacheHelper.refreshTokenKey,
-          value: authResponse.refreshToken,
-        );
-        await cacheHelper.saveData(
-          key: CacheHelper.connectionNameKey,
-          value: connectionName,
+        await sessionManager.saveSession(
+          authResponse.toJson(),
+          connectionName: connectionName,
         );
         return authResponse;
       },
