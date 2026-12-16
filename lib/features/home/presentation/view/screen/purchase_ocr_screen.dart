@@ -85,6 +85,9 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
   int? _pickedFileSizeBytes;
   bool _isProcessing = false;
   bool _showResults = false;
+  bool _invoiceDetailsExpanded = true;
+  bool _invoiceItemsExpanded = true;
+  final Set<int> _expandedInvoiceItems = {};
   String _rawOcrText = '';
   List<OcrField> _fields = [];
   // كل أصناف الفاتورة، وليس أول صنف فقط
@@ -328,6 +331,9 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
       setState(() {
         _fields = extracted;
         _items = extractedItems;
+        _invoiceDetailsExpanded = true;
+        _invoiceItemsExpanded = true;
+        _expandedInvoiceItems.clear();
         _rawOcrText = rawText.trim().isEmpty
             ? '⚠️ لم يتم العثور على نص قابل للقراءة داخل الملف.\n\nاسم الملف: $fileName'
             : rawText;
@@ -394,6 +400,9 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
         setState(() {
           _fields = extracted;
           _items = extractedItems;
+          _invoiceDetailsExpanded = true;
+          _invoiceItemsExpanded = true;
+          _expandedInvoiceItems.clear();
           _isProcessing = false;
           _showResults = true;
         });
@@ -1870,18 +1879,30 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
   }
 
   Widget _buildInvoiceItemCard(OcrItem item, int index) {
+    final isExpanded = _expandedInvoiceItems.contains(index);
+
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.cardSurfaceColor(context),
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
-          color: const Color(0xFF06B6D4).withValues(alpha: 0.16),
+          color: isExpanded
+              ? AppColor.emeraldTeal.withValues(alpha: 0.42)
+              : AppColor.borderColor(context),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColor.emeraldTeal.withValues(
+              alpha: isExpanded ? 0.07 : 0.025,
+            ),
+            blurRadius: isExpanded ? 14 : 7,
+            offset: Offset(0, 3.h),
+          ),
+        ],
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1952,19 +1973,9 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                 value: item.price,
               ),
               _itemValueChip(
-                icon: Icons.payments_rounded,
-                label: 'الرسوم',
-                value: item.charges,
-              ),
-              _itemValueChip(
                 icon: Icons.calculate_rounded,
                 label: 'الإجمالي',
                 value: item.total,
-              ),
-              _itemValueChip(
-                icon: Icons.discount_rounded,
-                label: 'الخصم',
-                value: item.discount,
               ),
               _itemValueChip(
                 icon: Icons.percent_rounded,
@@ -1976,6 +1987,12 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                 label: 'الصافي',
                 value: item.net,
               ),
+              if (item.discount != '—')
+                _itemValueChip(
+                  icon: Icons.discount_rounded,
+                  label: 'الخصم',
+                  value: item.discount,
+                ),
             ],
           ),
         ],
@@ -2022,39 +2039,29 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
     );
   }
 
-  // ── OCR Results Table ──────────────────────────────────────────────────────
-  Widget _buildOcrTable() {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: AppColor.cardColor(context),
-          borderRadius: BorderRadius.circular(20.r),
-          border: Border.all(
-            color: AppColor.emeraldTeal.withValues(alpha: 0.35),
-            width: 1.2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColor.emeraldTeal.withValues(alpha: 0.08),
-              blurRadius: 20,
-              spreadRadius: 2,
-            ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColor.emeraldTeal.withValues(alpha: 0.20),
-                    const Color(0xFF4F46E5).withValues(alpha: 0.10),
-                  ],
+  Widget _buildCollapsibleSectionHeader({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String count,
+    required bool expanded,
+    required Color accentColor,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: accentColor.withValues(alpha: 0.075),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 13.h),
+          child: Row(
+            children: [
+              Container(
+                width: 38.r,
+                height: 38.r,
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.13),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
               ),
               child: Row(
@@ -2067,17 +2074,44 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                   Gap(8.w),
                   Expanded(
                     child: Text(
-                      'تفاصيل الفاتورة',
+                      'البيانات المستخرجة من الفاتورة',
                       style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w800,
                         color: AppColor.titleFormFiledColor(context),
+                        fontFamily: 'Tajawal',
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                      vertical: 3.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColor.emeraldTeal.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: Text(
+                      'النص الأصلي أولاً',
+                      style: TextStyle(
+                        fontSize: 9.5.sp,
+                        fontWeight: FontWeight.bold,
+                        color: AppColor.emeraldTeal,
                         fontFamily: 'Tajawal',
                       ),
                     ),
                   ),
                 ],
               ),
+            ),
+
+            // The complete OCR transcript is the source of truth. It is
+            // deliberately visible instead of being hidden behind a toggle so
+            // the user can compare every displayed value with the invoice.
+            Padding(
+              padding: EdgeInsets.all(12.r),
+              child: _buildScannedDocumentCard(),
             ),
 
             if (_fields.isNotEmpty) ...[
@@ -2092,11 +2126,10 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                     ),
                     Gap(7.w),
                     Text(
-                      'حقول تم التعرّف عليها من النص',
+                      subtitle,
                       style: TextStyle(
-                        fontSize: 11.5.sp,
-                        fontWeight: FontWeight.w700,
-                        color: AppColor.titleFormFiledColor(context),
+                        fontSize: 9.sp,
+                        color: AppColor.darkTextColor(context),
                         fontFamily: 'Tajawal',
                       ),
                     ),
@@ -2106,59 +2139,26 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
               ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
+                padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 12.h),
                 itemCount: _fields.length,
-                separatorBuilder: (_, __) =>
-                    Divider(height: 1.h, color: AppColor.borderColor(context)),
+                separatorBuilder: (_, __) => Gap(8.h),
                 itemBuilder: (context, i) => _buildOcrFieldCard(_fields[i], i),
               ),
             ],
 
-            if (_items.isNotEmpty) _buildItemsInsideMainTable(),
-
-            if (_items.isEmpty && _fields.isNotEmpty)
+            if (_items.isNotEmpty) ...[
               Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.inventory_2_outlined,
-                      color: AppColor.roseDanger,
-                      size: 18.r,
-                    ),
-                    Gap(8.w),
-                    Expanded(
-                      child: Text(
-                        'لم يتم التعرّف على أصناف الفاتورة.',
-                        style: TextStyle(
-                          fontSize: 11.sp,
-                          color: AppColor.roseDanger,
-                          fontFamily: 'Tajawal',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                padding: EdgeInsets.fromLTRB(12.w, 4.h, 12.w, 4.h),
+                child: _buildItemsInsideMainTable(),
               ),
-
-            if (_fields.isEmpty && _items.isEmpty && _rawOcrText.isNotEmpty)
-              Padding(
-                padding: EdgeInsets.all(16.r),
-                child: SelectableText(
-                  _rawOcrText,
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    height: 1.6,
-                    color: AppColor.titleFormFiledColor(context),
-                    fontFamily: 'Tajawal',
-                  ),
-                ),
-              ),
+            ],
 
             Container(
               width: double.infinity,
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+              decoration: BoxDecoration(
+                color: AppColor.cardSurfaceColor(context),
+              ),
               child: Row(
                 children: [
                   Icon(
@@ -2170,7 +2170,7 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                   Expanded(
                     child: Text(
                       _hasExtractedData
-                          ? 'البيانات مستخرجة من الفاتورة • اضغط أي حقل لتعديله'
+                          ? 'هذه القيم مستخرجة من النص المعروض أعلاه • اضغط أي حقل لتعديله'
                           : 'لم يتعرّف الماسح على حقول كافية؛ راجع النص الممسوح',
                       style: TextStyle(
                         fontSize: 9.5.sp,
@@ -2190,66 +2190,226 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
     );
   }
 
-  // ── All invoice items inside the main OCR table ───────────────────────────
-  Widget _buildItemsInsideMainTable() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-          decoration: BoxDecoration(
-            color: AppColor.emeraldTeal.withValues(alpha: 0.08),
-            border: Border(
-              top: BorderSide(color: AppColor.borderColor(context)),
-              bottom: BorderSide(color: AppColor.borderColor(context)),
-            ),
-          ),
-          child: Row(
+  /// A receipt-style presentation of every line returned by the OCR engine.
+  /// No parsing or calculation happens here, so it always mirrors the scan.
+  Widget _buildScannedDocumentCard() {
+    final lines = _rawOcrText
+        .split(RegExp(r'\r?\n'))
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(14.r),
+      decoration: BoxDecoration(
+        color: AppColor.scaffoldColor(context),
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: AppColor.emeraldTeal.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Icon(
-                Icons.receipt_long_rounded,
-                color: AppColor.emeraldTeal,
-                size: 17.r,
+              Container(
+                padding: EdgeInsets.all(7.r),
+                decoration: BoxDecoration(
+                  color: AppColor.emeraldTeal.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: Icon(
+                  Icons.document_scanner_outlined,
+                  size: 16.r,
+                  color: AppColor.emeraldTeal,
+                ),
               ),
-              Gap(7.w),
+              Gap(8.w),
               Expanded(
                 child: Text(
-                  'الأصناف',
+                  'النص المقروء من الفاتورة',
                   style: TextStyle(
                     fontSize: 12.sp,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w800,
                     color: AppColor.titleFormFiledColor(context),
                     fontFamily: 'Tajawal',
                   ),
                 ),
               ),
               Text(
-                '${_items.length}',
+                '${lines.length} سطر',
                 style: TextStyle(
-                  fontSize: 10.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColor.emeraldTeal,
+                  fontSize: 9.5.sp,
+                  color: AppColor.darkTextColor(context),
                   fontFamily: 'Tajawal',
                 ),
               ),
             ],
           ),
-        ),
-        ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.all(12.r),
-          itemCount: _items.length,
-          separatorBuilder: (_, _) => Gap(10.h),
-          itemBuilder: (_, index) =>
-              _buildInvoiceItemCard(_items[index], index),
-        ),
-      ],
+          Gap(12.h),
+          ...List.generate(lines.length, (index) {
+            final isLast = index == lines.length - 1;
+            return Container(
+              width: double.infinity,
+              margin: EdgeInsets.only(bottom: isLast ? 0 : 6.h),
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+              decoration: BoxDecoration(
+                color: AppColor.cardColor(context),
+                borderRadius: BorderRadius.circular(8.r),
+              ),
+              child: SelectableText(
+                lines[index],
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  height: 1.45,
+                  color: AppColor.titleFormFiledColor(context),
+                  fontFamily: 'Tajawal',
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
     );
   }
 
-  // Compact invoice-style key/value row; tapping a value keeps it editable.
+  // ── All invoice items inside the main OCR table ───────────────────────────
+  Widget _buildItemsInsideMainTable() {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppColor.scaffoldColor(context),
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: AppColor.emeraldTeal.withValues(alpha: 0.25)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+            decoration: BoxDecoration(
+              color: AppColor.emeraldTeal.withValues(alpha: 0.10),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.receipt_long_rounded,
+                  color: AppColor.emeraldTeal,
+                  size: 17.r,
+                ),
+                Gap(7.w),
+                Expanded(
+                  child: Text(
+                    'أصناف الفاتورة والنتائج',
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.bold,
+                      color: AppColor.titleFormFiledColor(context),
+                      fontFamily: 'Tajawal',
+                    ),
+                  ),
+                ),
+                Text(
+                  '${_items.length} صنف',
+                  style: TextStyle(
+                    fontSize: 9.5.sp,
+                    fontWeight: FontWeight.bold,
+                    color: AppColor.emeraldTeal,
+                    fontFamily: 'Tajawal',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.all(8.r),
+            child: DataTable(
+              headingRowHeight: 42.h,
+              dataRowMinHeight: 54.h,
+              dataRowMaxHeight: 90.h,
+              columnSpacing: 18.w,
+              horizontalMargin: 8.w,
+              headingRowColor: WidgetStateProperty.all(
+                AppColor.emeraldTeal.withValues(alpha: 0.12),
+              ),
+              columns: [
+                _itemColumn('م', 42.w),
+                _itemColumn('كود الصنف', 82.w),
+                _itemColumn('الصنف / الوصف', 230.w),
+                _itemColumn('الكمية', 65.w),
+                _itemColumn('السعر', 85.w),
+                _itemColumn('الإجمالي', 90.w),
+                _itemColumn('الخصم', 75.w),
+                _itemColumn('VAT', 75.w),
+                _itemColumn('الصافي', 90.w),
+              ],
+              rows: List.generate(_items.length, (index) {
+                final item = _items[index];
+                return DataRow(
+                  cells: [
+                    _itemCell('${index + 1}'),
+                    _itemCell(item.itemCode),
+                    _itemCell(item.description, alignStart: true),
+                    _itemCell(item.quantity),
+                    _itemCell(item.price),
+                    _itemCell(item.total),
+                    _itemCell(item.discount),
+                    _itemCell(item.vat),
+                    _itemCell(item.net),
+                  ],
+                );
+              }),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  DataColumn _itemColumn(String title, double width) {
+    return DataColumn(
+      label: SizedBox(
+        width: width,
+        child: Text(
+          title,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 10.sp,
+            fontWeight: FontWeight.bold,
+            color: AppColor.emeraldTeal,
+            fontFamily: 'Tajawal',
+          ),
+        ),
+      ),
+    );
+  }
+
+  DataCell _itemCell(String value, {bool alignStart = false}) {
+    return DataCell(
+      SizedBox(
+        width: alignStart ? 230.w : null,
+        child: Text(
+          value,
+          textAlign: alignStart ? TextAlign.start : TextAlign.center,
+          softWrap: true,
+          maxLines: alignStart ? 4 : 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 10.5.sp,
+            fontWeight: FontWeight.w600,
+            color: AppColor.darkTextColor(context),
+            fontFamily: 'Tajawal',
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── Single field card: label row on top, full-width value below ────────────
   Widget _buildOcrFieldCard(OcrField field, int index) {
     return InkWell(
       onTap: () => _editField(index),
