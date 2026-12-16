@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,10 +8,13 @@ import 'package:gap/gap.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_template/core/custom_widgets/custom_toast/custom_toast.dart';
+import 'package:my_template/core/config/app_secrets.dart';
+import 'package:my_template/core/services/gemini_invoice_ocr_service.dart';
 import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/utils/common_methods.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfx/pdfx.dart';
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Data model for a single extracted OCR field
 // ─────────────────────────────────────────────────────────────────────────────
@@ -43,9 +47,10 @@ class OcrItem {
   String description;
   final String quantity;
   final String price;
+  final String charges;
   final String total;
   final String discount;
-  final String vat;
+  String vat;
   final String net;
 
   OcrItem({
@@ -53,6 +58,7 @@ class OcrItem {
     required this.description,
     required this.quantity,
     required this.price,
+    required this.charges,
     required this.total,
     required this.discount,
     required this.vat,
@@ -88,7 +94,7 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
       .where((field) => field.value.trim().isNotEmpty && field.value != '—')
       .length;
 
-  bool get _hasExtractedData => _items.isNotEmpty || _filledFieldsCount > 1;
+  bool get _hasExtractedData => _items.isNotEmpty || _filledFieldsCount > 0;
 
   // ── Animations ─────────────────────────────────────────────────────────────
   late AnimationController _laserCtrl;
@@ -238,44 +244,86 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
 
     try {
       final doc = await PdfDocument.openFile(_pickedFile!.path);
-      final combinedText = StringBuffer();
       File? firstPageImageFile;
 
-      // امسح كل الصفحات (أو تقدر تحدد عدد صفحات أقل لو الفاتورة طويلة)
-      for (int i = 1; i <= doc.pagesCount; i++) {
-        final page = await doc.getPage(i);
+      if (doc.pagesCount > 0) {
+        final page = await doc.getPage(1);
         final pageImage = await page.render(
-          width: page.width * 2, // دقة أعلى = OCR أدق
-          height: page.height * 2,
+          width: page.width * 1.5,
+          height: page.height * 1.5,
           format: PdfPageImageFormat.png,
         );
         await page.close();
 
-        if (pageImage == null) continue;
-
-        // احفظ الصورة مؤقتاً على الجهاز عشان ML Kit يقدر يقراها من مسار
-        final tempDir = await getTemporaryDirectory();
-        final imgFile = File(
-          '${tempDir.path}/pdf_page_${i}_${DateTime.now().millisecondsSinceEpoch}.png',
-        );
-        await imgFile.writeAsBytes(pageImage.bytes);
-
-        firstPageImageFile ??= imgFile;
-
-        final inputImage = InputImage.fromFile(imgFile);
-        final RecognizedText recognized = await _textRecognizer.processImage(
-          inputImage,
-        );
-        combinedText.writeln(_buildLayoutAwareOcrText(recognized));
+        if (pageImage != null) {
+          final tempDir = await getTemporaryDirectory();
+          final imgFile = File(
+            '${tempDir.path}/pdf_preview_${DateTime.now().millisecondsSinceEpoch}.png',
+          );
+          await imgFile.writeAsBytes(pageImage.bytes);
+          firstPageImageFile = imgFile;
+        }
       }
 
       await doc.close();
 
       if (!mounted) return;
 
-      final rawText = combinedText.toString();
-      final extractedItems = _parseInvoiceItems(rawText);
-      final extracted = _parseInvoiceFields(rawText, items: extractedItems);
+      List<OcrField> extracted;
+      List<OcrItem> extractedItems;
+      String rawText;
+      var usedLocalFallback = false;
+
+      Future<String> recognizeFirstPageLocally() async {
+        final imageFile = firstPageImageFile;
+        if (imageFile == null) {
+          throw StateError('Unable to render the first PDF page for OCR.');
+        }
+        final recognized = await _textRecognizer.processImage(
+          InputImage.fromFile(imageFile),
+        );
+        return _buildLayoutAwareOcrText(recognized);
+      }
+
+      try {
+        final geminiResult = await GeminiInvoiceOcrService().extractInvoice(
+          file: _pickedFile!,
+          apiKey: AppSecrets.geminiApiKey,
+        );
+        if (!mounted) return;
+
+        extracted = geminiResult.fields.entries
+            .map(
+              (e) => OcrField(
+                label: e.key,
+                icon: '📄',
+                value: e.value?.toString() ?? '',
+                accentColor: AppColor.emeraldTeal,
+              ),
+            )
+            .toList();
+        extractedItems = _parseGeminiInvoiceItems(geminiResult.items);
+        rawText = geminiResult.rawJson;
+
+        if (extractedItems.isEmpty && firstPageImageFile != null) {
+          final localText = await recognizeFirstPageLocally();
+          extractedItems = _parseInvoiceItems(localText);
+          if (extracted.isEmpty) {
+            extracted = _parseInvoiceFields(localText);
+          }
+          if (extractedItems.isNotEmpty) rawText = localText;
+        }
+      } on DioException catch (error) {
+        if (firstPageImageFile == null) rethrow;
+        debugPrint(
+          'PDF cloud OCR failed (${error.type}, status ${error.response?.statusCode}); using local OCR.',
+        );
+        rawText = await recognizeFirstPageLocally();
+        extracted = _parseInvoiceFields(rawText);
+        extractedItems = _parseInvoiceItems(rawText);
+        usedLocalFallback = true;
+      }
+      if (!mounted) return;
 
       setState(() {
         _fields = extracted;
@@ -293,11 +341,19 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
       _resultFadeCtrl.forward();
 
       final filledCount = _fields.where((f) => f.value != '—').length;
-      if (filledCount > 0) {
+      if (usedLocalFallback) {
         CommonMethods.showToast(
-          message:
-              'تم استخراج ${_items.length} صنف و$filledCount حقل من ملف PDF بنجاح!',
-          type: ToastType.success,
+          message: _items.isEmpty
+              ? 'تعذّر الاتصال بخدمة OCR؛ عُرضت القراءة المحلية ولم يتم العثور على أصناف.'
+              : 'تعذّر الاتصال بخدمة OCR؛ تم عرض ${_items.length} صنف من القراءة المحلية.',
+          type: ToastType.warning,
+        );
+      } else if (filledCount > 0) {
+        CommonMethods.showToast(
+          message: _items.isEmpty
+              ? 'تم استخراج بيانات الفاتورة، لكن لم يتم العثور على أصناف.'
+              : 'تم استخراج ${_items.length} صنف و$filledCount حقل من ملف PDF بنجاح!',
+          type: _items.isEmpty ? ToastType.warning : ToastType.success,
         );
       } else {
         CommonMethods.showToast(
@@ -330,7 +386,7 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
       setState(() => _rawOcrText = raw);
 
       final extractedItems = _parseInvoiceItems(raw);
-      final extracted = _parseInvoiceFields(raw, items: extractedItems);
+      final extracted = _parseInvoiceFields(raw);
 
       await Future.delayed(const Duration(milliseconds: 400));
 
@@ -363,6 +419,21 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
   // ── Build OCR text using the REAL visual layout ───────────────────────────
   // ML Kit's recognized.text may reorder table cells. For invoices we must
   // preserve the row/column geometry first, then parse the rows.
+  String _cleanOcrWatermarks(String raw) {
+    final seen = <String>{};
+    final result = <String>[];
+    for (final line in raw.split('\n')) {
+      final trimmed = line.trim();
+      if (trimmed.isEmpty) continue;
+      final words = trimmed.split(RegExp(r'\s+'));
+      // Skip repeated-word watermark lines like "COPY COPY COPY COPY"
+      if (words.length >= 3 && words.toSet().length == 1) continue;
+      if (!seen.add(trimmed)) continue;
+      result.add(trimmed);
+    }
+    return result.join('\n');
+  }
+
   String _buildLayoutAwareOcrText(RecognizedText recognized) {
     final lines = <_OcrVisualLine>[];
 
@@ -450,6 +521,131 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
     return RegExp(r'^-?\d[\d,]*(?:\.\d+)?$').hasMatch(token);
   }
 
+  List<OcrItem> _parseGeminiInvoiceItems(List<Map<String, dynamic>> rows) {
+    String normalizeLabel(String value) {
+      return value
+          .toLowerCase()
+          .replaceAll('ـ', '')
+          .replaceAll(RegExp(r'[\s:：.,/\\_()%٪-]+'), '');
+    }
+
+    String readValue(
+      Map<String, dynamic> row, {
+      required List<String> exactLabels,
+      List<String> partialLabels = const [],
+      List<String> excludedPartialLabels = const [],
+    }) {
+      final normalizedEntries = row.entries
+          .map((entry) => (normalizeLabel(entry.key), entry.value))
+          .toList();
+
+      for (final label in exactLabels) {
+        final normalizedLabel = normalizeLabel(label);
+        for (final entry in normalizedEntries) {
+          if (entry.$1 == normalizedLabel) {
+            final value = _normalizeInvoiceDigits(
+              entry.$2?.toString() ?? '',
+            ).trim();
+            if (value.isNotEmpty && value.toLowerCase() != 'null') {
+              return value;
+            }
+          }
+        }
+      }
+
+      for (final entry in normalizedEntries) {
+        final excluded = excludedPartialLabels.any(
+          (label) => entry.$1.contains(normalizeLabel(label)),
+        );
+        if (excluded) continue;
+        if (partialLabels.any(
+          (label) => entry.$1.contains(normalizeLabel(label)),
+        )) {
+          final value = _normalizeInvoiceDigits(
+            entry.$2?.toString() ?? '',
+          ).trim();
+          if (value.isNotEmpty && value.toLowerCase() != 'null') {
+            return value;
+          }
+        }
+      }
+      return '—';
+    }
+
+    return rows
+        .map((row) {
+          final itemCode = readValue(
+            row,
+            exactLabels: ['item code', 'code', 'رمز الصنف', 'كود الصنف'],
+            partialLabels: ['itemcode', 'رمزالصنف', 'كودالصنف'],
+          );
+          final description = readValue(
+            row,
+            exactLabels: [
+              'item',
+              'item name',
+              'description',
+              'الصنف',
+              'الوصف',
+              'اسم الصنف',
+            ],
+            partialLabels: ['itemdescription', 'productname', 'الصنف', 'الوصف'],
+            excludedPartialLabels: ['code', 'رمز', 'كود'],
+          );
+          final resolvedDescription = description == '—' && itemCode != '—'
+              ? 'صنف رقم $itemCode'
+              : description;
+
+          return OcrItem(
+            itemCode: itemCode,
+            description: resolvedDescription,
+            quantity: readValue(
+              row,
+              exactLabels: ['qty', 'quantity', 'الكمية', 'العدد'],
+              partialLabels: ['qty', 'quantity', 'الكمية'],
+            ),
+            price: readValue(
+              row,
+              exactLabels: ['price', 'unit price', 'السعر', 'سعر الوحدة'],
+              partialLabels: ['price', 'السعر', 'unitprice'],
+            ),
+            charges: readValue(
+              row,
+              exactLabels: ['charges', 'fees', 'الرسوم'],
+              partialLabels: ['charges', 'fees', 'الرسوم'],
+            ),
+            total: readValue(
+              row,
+              exactLabels: ['total', 'الإجمالي', 'الاجمالي', 'المجموع'],
+              partialLabels: ['total', 'الإجمالي', 'الاجمالي', 'المجموع'],
+            ),
+            discount: readValue(
+              row,
+              exactLabels: ['discount', 'dis', 'الخصم'],
+              partialLabels: ['discount', 'الخصم'],
+            ),
+            vat: readValue(
+              row,
+              exactLabels: ['vat', 'tax', 'الضريبة', 'ضريبة القيمة المضافة'],
+              partialLabels: ['vat', 'tax', 'الضريبة'],
+            ),
+            net: readValue(
+              row,
+              exactLabels: ['net', 'الصافي'],
+              partialLabels: ['net', 'الصافي'],
+            ),
+          );
+        })
+        .where(
+          (item) =>
+              item.description != '—' ||
+              item.itemCode != '—' ||
+              item.total != '—' ||
+              item.net != '—',
+        )
+        .toList();
+  }
+
   // ── Extract ALL invoice line items from layout-preserved rows ─────────────
   List<OcrItem> _parseInvoiceItems(String text) {
     final normalizedText = _normalizeInvoiceDigits(text);
@@ -458,6 +654,53 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
         .map((line) => line.replaceAll(RegExp(r'\s+'), ' ').trim())
         .where((line) => line.isNotEmpty)
         .toList();
+
+    final stockItems = <OcrItem>[];
+    OcrItem? currentStockItem;
+    final stockRowPattern = RegExp(r'^\d{1,3}\s+(\d{4,8}/\d{1,2})\s+(.+)$');
+    final amountPattern = RegExp(r'-?\d[\d,]*\.\d{2}');
+
+    for (final line in lines) {
+      final stockRow = stockRowPattern.firstMatch(line);
+      if (stockRow != null) {
+        currentStockItem = null;
+        final details = stockRow.group(2)!;
+        final amounts = amountPattern
+            .allMatches(details)
+            .map((match) => match.group(0)!.replaceAll(',', ''))
+            .toList();
+        final firstAmount = amountPattern.firstMatch(details);
+        if (amounts.length < 4 || firstAmount == null) continue;
+
+        final description = details.substring(0, firstAmount.start).trim();
+        currentStockItem = OcrItem(
+          itemCode: stockRow.group(1)!,
+          description: description.isEmpty ? stockRow.group(1)! : description,
+          quantity: '1',
+          price: amounts.first,
+          charges: amounts[1],
+          total: amounts.last,
+          discount: amounts[amounts.length - 2],
+          vat: '—',
+          net: amounts.last,
+        );
+        stockItems.add(currentStockItem);
+        continue;
+      }
+
+      if (currentStockItem != null &&
+          RegExp(r'\bV\s*\d+(?:\.\d+)?\s*%').hasMatch(line)) {
+        final taxAmounts = amountPattern
+            .allMatches(line)
+            .map((match) => match.group(0)!.replaceAll(',', ''))
+            .toList();
+        if (taxAmounts.isNotEmpty) {
+          currentStockItem.vat = taxAmounts.first;
+        }
+      }
+    }
+
+    if (stockItems.isNotEmpty) return stockItems;
 
     bool isNumber(String value) {
       final v = value
@@ -620,6 +863,7 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
           description: description,
           quantity: quantity,
           price: price,
+          charges: '—',
           total: total,
           discount: discount,
           vat: vat,
@@ -638,220 +882,86 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
     return unique.values.toList();
   }
 
-  // ── Smart invoice field parser ─────────────────────────────────────────────
-  List<OcrField> _parseInvoiceFields(String text, {List<OcrItem>? items}) {
-    final normalizedText = _normalizeInvoiceDigits(
-      text,
-    ).replaceAll('٫', '.').replaceAll('٬', ',');
-    final lines = normalizedText
-        .split('\n')
-        .map((l) => l.trim())
-        .where((l) => l.isNotEmpty)
+  // Extract invoice labels from the recognized text instead of assuming
+  // that every invoice has the same set of fields.
+  List<OcrField> _parseInvoiceFields(String text) {
+    final lines = _normalizeInvoiceDigits(text)
+        .split(RegExp(r'\r?\n'))
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
         .toList();
-
-    String _find(List<RegExp> patterns, {String fallback = '—'}) {
-      for (final pattern in patterns) {
-        for (final line in lines) {
-          final m = pattern.firstMatch(line);
-          if (m != null)
-            return (m.groupCount > 0 ? m.group(1) : m.group(0))?.trim() ??
-                fallback;
-        }
-      }
-      // Fallback: scan full text
-      for (final pattern in patterns) {
-        final m = pattern.firstMatch(normalizedText);
-        if (m != null)
-          return (m.groupCount > 0 ? m.group(1) : m.group(0))?.trim() ??
-              fallback;
-      }
-      return fallback;
-    }
-
-    // ── Supplier / company name ────────────────────────────────────────────
-    String supplierName = '—';
-    for (final line in lines.take(6)) {
-      if (line.length > 4 &&
-          !RegExp(r'^\d').hasMatch(line) &&
-          !line.contains(':') &&
-          !line.toLowerCase().contains('invoice') &&
-          !line.toLowerCase().contains('فاتورة') &&
-          !line.toLowerCase().contains('receipt')) {
-        supplierName = line;
-        break;
-      }
-    }
-
-    // ── Invoice number ─────────────────────────────────────────────────────
-    final invoiceNo = _find([
-      RegExp(
-        r'(?:Invoice(?:\s*(?:No|Number))?|Inv|فاتورة(?:\s*رقم)?|رقم\s*الفاتورة)\s*[#:№\-]?\s*([A-Z0-9\-/]+)',
-        caseSensitive: false,
-      ),
-      RegExp(r'\b([A-Z]{2,4}[-/]?\d{4,10})\b'),
-    ]);
-
-    // ── Date ───────────────────────────────────────────────────────────────
-    final date = _find([
-      RegExp(r'(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4})'),
-      RegExp(r'(\d{4}[\/\-]\d{2}[\/\-]\d{2})'),
-    ]);
-
-    // ── VAT / Tax number ───────────────────────────────────────────────────
-    final vatNo = _find([
-      RegExp(
-        r'(?:VAT(?:\s*(?:No|Number))?|Tax(?:\s*(?:No|Number))?|ضريبي|الضريبي|رقم ضريبي)[:\s#-]*(\d{10,15})',
-        caseSensitive: false,
-      ),
-      RegExp(r'\b(3\d{14})\b'), // Saudi VAT 15-digit starting with 3
-    ]);
-
-    // ── Total amount ───────────────────────────────────────────────────────
-    final totalAmount = _find([
-      RegExp(
-        r'(?:Grand\s*Total|Total\s*Due|الإجمالي\s*(?:النهائي|الكلي)?|المجموع\s*الكلي)[:\s]*([0-9,.]+)',
-        caseSensitive: false,
-      ),
-      RegExp(r'(?:SAR|ر\.?س\.?)\s*([0-9,.]+)', caseSensitive: false),
-      RegExp(r'([0-9,.]+)\s*(?:SAR|ر\.?س\.?)', caseSensitive: false),
-    ]);
-
-    // ── VAT amount ─────────────────────────────────────────────────────────
-    final vatAmount = _find([
-      RegExp(
-        r'(?:VAT\s*(?:Amount)?|Tax\s*Amount|الضريبة|ضريبة\s*القيمة)[:\s]*([0-9,.]+)',
-        caseSensitive: false,
-      ),
-    ]);
-
-    // ── Subtotal ───────────────────────────────────────────────────────────
-    final subtotal = _find([
-      RegExp(
-        r'(?:Subtotal|Sub-?total|Net\s*Amount|المجموع\s*الفرعي|قبل\s*الضريبة)[:\s]*([0-9,.]+)',
-        caseSensitive: false,
-      ),
-    ]);
-
-    double? sumItemValues(String Function(OcrItem item) selector) {
-      final detectedItems = items ?? _items;
-      if (detectedItems.isEmpty) return null;
-      var sum = 0.0;
-      var found = false;
-      for (final item in detectedItems) {
-        final value = double.tryParse(selector(item).replaceAll(',', ''));
-        if (value != null) {
-          sum += value;
-          found = true;
-        }
-      }
-      return found ? sum : null;
-    }
-
-    String formattedItemSum(
-      String current,
-      String Function(OcrItem item) selector,
-    ) {
-      if (current != '—') return current;
-      final sum = sumItemValues(selector);
-      return sum == null ? current : sum.toStringAsFixed(2);
-    }
-
-    final resolvedSubtotal = formattedItemSum(subtotal, (item) => item.net);
-    final resolvedVat = formattedItemSum(vatAmount, (item) => item.vat);
-    final resolvedTotal = formattedItemSum(totalAmount, (item) => item.total);
-
-    final quantity = _find([
-      RegExp(
-        r'(?:Qty|Quantity|الكمية|العدد)[:\s]*([0-9]+(?:\.[0-9]+)?)',
-        caseSensitive: false,
-      ),
-      RegExp(r'\b([0-9]{1,4})\s*(?:pcs|قطعة|قطع|وحدة)\b', caseSensitive: false),
-    ]);
-
-    // ── Currency ───────────────────────────────────────────────────────────
-    final currency = _find([
-      RegExp(r'\b(SAR|USD|EUR|AED|EGP|KWD)\b'),
-      RegExp(r'(ر\.?س\.?|دولار|يورو|درهم)'),
-    ]);
-
-    // ── Payment terms ──────────────────────────────────────────────────────
-    final paymentTerms = _find([
-      RegExp(
-        r'(?:Net\s?\d+|Payment Terms?|شروط الدفع)[:\s]*(.+)',
-        caseSensitive: false,
-      ),
-    ]);
-
-    // Build fields list
-    final accent1 = const Color(0xFF06B6D4);
-    final accent2 = const Color(0xFF4F46E5);
-    final accent3 = const Color(0xFF10B981);
-    final accent4 = const Color(0xFFF59E0B);
-    final accent5 = const Color(0xFF8B5CF6);
-    final accent6 = const Color(0xFFEF4444);
-
-    return [
-      OcrField(
-        label: 'المورد / الشركة',
-        icon: '🏢',
-        value: supplierName,
-        accentColor: accent1,
-      ),
-      OcrField(
-        label: 'رقم الفاتورة',
-        icon: '🔢',
-        value: invoiceNo,
-        accentColor: accent2,
-      ),
-      OcrField(
-        label: 'تاريخ الفاتورة',
-        icon: '📅',
-        value: date,
-        accentColor: accent3,
-      ),
-      OcrField(
-        label: 'الرقم الضريبي',
-        icon: '🧾',
-        value: vatNo,
-        accentColor: accent4,
-      ),
-      OcrField(
-        label: 'الكمية',
-        icon: '📦',
-        value: quantity,
-        accentColor: accent2,
-      ),
-      OcrField(
-        label: 'الإجمالي قبل الضريبة',
-        icon: '💰',
-        value: resolvedSubtotal,
-        accentColor: accent5,
-      ),
-      OcrField(
-        label: 'مبلغ الضريبة (15%)',
-        icon: '📊',
-        value: resolvedVat,
-        accentColor: accent6,
-      ),
-      OcrField(
-        label: 'الإجمالي بعد الضريبة',
-        icon: '✅',
-        value: resolvedTotal,
-        accentColor: accent3,
-      ),
-      OcrField(
-        label: 'شروط الدفع',
-        icon: '🗓️',
-        value: paymentTerms,
-        accentColor: accent5,
-      ),
-      OcrField(
-        label: 'العملة',
-        icon: '💱',
-        value: currency,
-        accentColor: accent1,
-      ),
+    const accents = [
+      Color(0xFF06B6D4),
+      Color(0xFF4F46E5),
+      Color(0xFF10B981),
+      Color(0xFFF59E0B),
+      Color(0xFF8B5CF6),
+      Color(0xFFEF4444),
     ];
+    final fields = <OcrField>[];
+    final seen = <String>{};
+
+    bool hasLetters(String value) =>
+        RegExp(r'[A-Za-z\u0600-\u06FF]').hasMatch(value);
+
+    String clean(String value) =>
+        value.replaceAll(RegExp(r'^[\s#№:：=\-–—]+|[\s#№:：=\-–—]+$'), '').trim();
+
+    for (final line in lines) {
+      final parts = line
+          .split(RegExp(r'[:=：]'))
+          .map(clean)
+          .where((part) => part.isNotEmpty)
+          .toList();
+
+      String? label;
+      String? value;
+      for (var i = 0; i < parts.length - 1; i++) {
+        final left = parts[i];
+        final right = parts[i + 1];
+        if (hasLetters(left) && !RegExp(r'^\d[\d\s,./-]*$').hasMatch(left)) {
+          label = left;
+          value = right;
+          break;
+        }
+        if (hasLetters(right) && RegExp(r'^\d[\d\s,./-]*$').hasMatch(left)) {
+          label = right;
+          value = left;
+          break;
+        }
+      }
+
+      if (label == null) {
+        final numberMatches = RegExp(r'\d[\d,./-]*').allMatches(line).toList();
+        if (numberMatches.length == 1) {
+          final match = numberMatches.single;
+          final before = clean(line.substring(0, match.start));
+          final after = clean(line.substring(match.end));
+          if (hasLetters(before)) {
+            label = before;
+            value = match.group(0);
+          } else if (hasLetters(after)) {
+            label = after;
+            value = match.group(0);
+          }
+        }
+      }
+
+      if (label == null || value == null || !hasLetters(label)) continue;
+      final identity = '${label.toLowerCase()}|${value.toLowerCase()}';
+      if (!seen.add(identity)) continue;
+
+      fields.add(
+        OcrField(
+          label: label,
+          icon: '•',
+          value: value,
+          accentColor: accents[fields.length % accents.length],
+        ),
+      );
+    }
+
+    return fields;
   }
 
   // ── Confirm & post ─────────────────────────────────────────────────────────
@@ -884,7 +994,10 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
             _buildPickerButtons(),
             Gap(20.h),
             if (_isProcessing) _buildProcessingCard(),
-            if (_showResults && _fields.isNotEmpty) ...[
+            if (_showResults &&
+                (_rawOcrText.trim().isNotEmpty ||
+                    _fields.isNotEmpty ||
+                    _items.isNotEmpty)) ...[
               FadeTransition(
                 opacity: _resultFade,
                 child: Column(
@@ -896,8 +1009,7 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                       _buildAccountingSection(),
                       Gap(20.h),
                       _buildConfirmButton(),
-                    ] else
-                      _buildNoDataNotice(),
+                    ],
                   ],
                 ),
               ),
@@ -1747,7 +1859,7 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
               physics: const NeverScrollableScrollPhysics(),
               padding: EdgeInsets.all(12.r),
               itemCount: _items.length,
-              separatorBuilder: (_, __) => Gap(10.h),
+              separatorBuilder: (_, _) => Gap(10.h),
               itemBuilder: (_, index) =>
                   _buildInvoiceItemCard(_items[index], index),
             ),
@@ -1840,9 +1952,19 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                 value: item.price,
               ),
               _itemValueChip(
+                icon: Icons.payments_rounded,
+                label: 'الرسوم',
+                value: item.charges,
+              ),
+              _itemValueChip(
                 icon: Icons.calculate_rounded,
                 label: 'الإجمالي',
                 value: item.total,
+              ),
+              _itemValueChip(
+                icon: Icons.discount_rounded,
+                label: 'الخصم',
+                value: item.discount,
               ),
               _itemValueChip(
                 icon: Icons.percent_rounded,
@@ -1854,12 +1976,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                 label: 'الصافي',
                 value: item.net,
               ),
-              if (item.discount != '—')
-                _itemValueChip(
-                  icon: Icons.discount_rounded,
-                  label: 'الخصم',
-                  value: item.discount,
-                ),
             ],
           ),
         ],
@@ -1951,7 +2067,7 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                   Gap(8.w),
                   Expanded(
                     child: Text(
-                      'البيانات المستخرجة من الفاتورة',
+                      'تفاصيل الفاتورة',
                       style: TextStyle(
                         fontSize: 13.sp,
                         fontWeight: FontWeight.bold,
@@ -1960,35 +2076,8 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                       ),
                     ),
                   ),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 8.w,
-                      vertical: 3.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColor.emeraldTeal.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(8.r),
-                    ),
-                    child: Text(
-                      'النص الأصلي أولاً',
-                      style: TextStyle(
-                        fontSize: 9.5.sp,
-                        fontWeight: FontWeight.bold,
-                        color: AppColor.emeraldTeal,
-                        fontFamily: 'Tajawal',
-                      ),
-                    ),
-                  ),
                 ],
               ),
-            ),
-
-            // The complete OCR transcript is the source of truth. It is
-            // deliberately visible instead of being hidden behind a toggle so
-            // the user can compare every displayed value with the invoice.
-            Padding(
-              padding: EdgeInsets.all(12.r),
-              child: _buildScannedDocumentCard(),
             ),
 
             if (_fields.isNotEmpty) ...[
@@ -2017,26 +2106,59 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
               ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 12.h),
+                padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
                 itemCount: _fields.length,
-                separatorBuilder: (_, __) => Gap(8.h),
+                separatorBuilder: (_, __) =>
+                    Divider(height: 1.h, color: AppColor.borderColor(context)),
                 itemBuilder: (context, i) => _buildOcrFieldCard(_fields[i], i),
               ),
             ],
 
-            if (_items.isNotEmpty) ...[
+            if (_items.isNotEmpty) _buildItemsInsideMainTable(),
+
+            if (_items.isEmpty && _fields.isNotEmpty)
               Padding(
-                padding: EdgeInsets.fromLTRB(12.w, 4.h, 12.w, 4.h),
-                child: _buildItemsInsideMainTable(),
+                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.inventory_2_outlined,
+                      color: AppColor.roseDanger,
+                      size: 18.r,
+                    ),
+                    Gap(8.w),
+                    Expanded(
+                      child: Text(
+                        'لم يتم التعرّف على أصناف الفاتورة.',
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          color: AppColor.roseDanger,
+                          fontFamily: 'Tajawal',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ],
+
+            if (_fields.isEmpty && _items.isEmpty && _rawOcrText.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.all(16.r),
+                child: SelectableText(
+                  _rawOcrText,
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    height: 1.6,
+                    color: AppColor.titleFormFiledColor(context),
+                    fontFamily: 'Tajawal',
+                  ),
+                ),
+              ),
 
             Container(
               width: double.infinity,
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-              decoration: BoxDecoration(
-                color: AppColor.cardSurfaceColor(context),
-              ),
               child: Row(
                 children: [
                   Icon(
@@ -2048,7 +2170,7 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                   Expanded(
                     child: Text(
                       _hasExtractedData
-                          ? 'هذه القيم مستخرجة من النص المعروض أعلاه • اضغط أي حقل لتعديله'
+                          ? 'البيانات مستخرجة من الفاتورة • اضغط أي حقل لتعديله'
                           : 'لم يتعرّف الماسح على حقول كافية؛ راجع النص الممسوح',
                       style: TextStyle(
                         fontSize: 9.5.sp,
@@ -2068,307 +2190,112 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
     );
   }
 
-  /// A receipt-style presentation of every line returned by the OCR engine.
-  /// No parsing or calculation happens here, so it always mirrors the scan.
-  Widget _buildScannedDocumentCard() {
-    final lines = _rawOcrText
-        .split(RegExp(r'\r?\n'))
-        .map((line) => line.trim())
-        .where((line) => line.isNotEmpty)
-        .toList();
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(14.r),
-      decoration: BoxDecoration(
-        color: AppColor.scaffoldColor(context),
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColor.emeraldTeal.withValues(alpha: 0.25)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+  // ── All invoice items inside the main OCR table ───────────────────────────
+  Widget _buildItemsInsideMainTable() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+          decoration: BoxDecoration(
+            color: AppColor.emeraldTeal.withValues(alpha: 0.08),
+            border: Border(
+              top: BorderSide(color: AppColor.borderColor(context)),
+              bottom: BorderSide(color: AppColor.borderColor(context)),
+            ),
+          ),
+          child: Row(
             children: [
-              Container(
-                padding: EdgeInsets.all(7.r),
-                decoration: BoxDecoration(
-                  color: AppColor.emeraldTeal.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Icon(
-                  Icons.document_scanner_outlined,
-                  size: 16.r,
-                  color: AppColor.emeraldTeal,
-                ),
+              Icon(
+                Icons.receipt_long_rounded,
+                color: AppColor.emeraldTeal,
+                size: 17.r,
               ),
-              Gap(8.w),
+              Gap(7.w),
               Expanded(
                 child: Text(
-                  'النص المقروء من الفاتورة',
+                  'الأصناف',
                   style: TextStyle(
                     fontSize: 12.sp,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.bold,
                     color: AppColor.titleFormFiledColor(context),
                     fontFamily: 'Tajawal',
                   ),
                 ),
               ),
               Text(
-                '${lines.length} سطر',
+                '${_items.length}',
                 style: TextStyle(
-                  fontSize: 9.5.sp,
-                  color: AppColor.darkTextColor(context),
+                  fontSize: 10.sp,
+                  fontWeight: FontWeight.bold,
+                  color: AppColor.emeraldTeal,
                   fontFamily: 'Tajawal',
                 ),
               ),
             ],
           ),
-          Gap(12.h),
-          ...List.generate(lines.length, (index) {
-            final isLast = index == lines.length - 1;
-            return Container(
-              width: double.infinity,
-              margin: EdgeInsets.only(bottom: isLast ? 0 : 6.h),
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-              decoration: BoxDecoration(
-                color: AppColor.cardColor(context),
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-              child: SelectableText(
-                lines[index],
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  height: 1.45,
-                  color: AppColor.titleFormFiledColor(context),
-                  fontFamily: 'Tajawal',
-                ),
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  // ── All invoice items inside the main OCR table ───────────────────────────
-  Widget _buildItemsInsideMainTable() {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColor.scaffoldColor(context),
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColor.emeraldTeal.withValues(alpha: 0.25)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-            decoration: BoxDecoration(
-              color: AppColor.emeraldTeal.withValues(alpha: 0.10),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.receipt_long_rounded,
-                  color: AppColor.emeraldTeal,
-                  size: 17.r,
-                ),
-                Gap(7.w),
-                Expanded(
-                  child: Text(
-                    'أصناف الفاتورة والنتائج',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColor.titleFormFiledColor(context),
-                      fontFamily: 'Tajawal',
-                    ),
-                  ),
-                ),
-                Text(
-                  '${_items.length} صنف',
-                  style: TextStyle(
-                    fontSize: 9.5.sp,
-                    fontWeight: FontWeight.bold,
-                    color: AppColor.emeraldTeal,
-                    fontFamily: 'Tajawal',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.all(8.r),
-            child: DataTable(
-              headingRowHeight: 42.h,
-              dataRowMinHeight: 54.h,
-              dataRowMaxHeight: 90.h,
-              columnSpacing: 18.w,
-              horizontalMargin: 8.w,
-              headingRowColor: WidgetStateProperty.all(
-                AppColor.emeraldTeal.withValues(alpha: 0.12),
-              ),
-              columns: [
-                _itemColumn('م', 42.w),
-                _itemColumn('كود الصنف', 82.w),
-                _itemColumn('الصنف / الوصف', 230.w),
-                _itemColumn('الكمية', 65.w),
-                _itemColumn('السعر', 85.w),
-                _itemColumn('الإجمالي', 90.w),
-                _itemColumn('الخصم', 75.w),
-                _itemColumn('VAT', 75.w),
-                _itemColumn('الصافي', 90.w),
-              ],
-              rows: List.generate(_items.length, (index) {
-                final item = _items[index];
-                return DataRow(
-                  cells: [
-                    _itemCell('${index + 1}'),
-                    _itemCell(item.itemCode),
-                    _itemCell(item.description, alignStart: true),
-                    _itemCell(item.quantity),
-                    _itemCell(item.price),
-                    _itemCell(item.total),
-                    _itemCell(item.discount),
-                    _itemCell(item.vat),
-                    _itemCell(item.net),
-                  ],
-                );
-              }),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  DataColumn _itemColumn(String title, double width) {
-    return DataColumn(
-      label: SizedBox(
-        width: width,
-        child: Text(
-          title,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 10.sp,
-            fontWeight: FontWeight.bold,
-            color: AppColor.emeraldTeal,
-            fontFamily: 'Tajawal',
-          ),
         ),
-      ),
-    );
-  }
-
-  DataCell _itemCell(String value, {bool alignStart = false}) {
-    return DataCell(
-      SizedBox(
-        width: alignStart ? 230.w : null,
-        child: Text(
-          value,
-          textAlign: alignStart ? TextAlign.start : TextAlign.center,
-          softWrap: true,
-          maxLines: alignStart ? 4 : 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 10.5.sp,
-            fontWeight: FontWeight.w600,
-            color: AppColor.darkTextColor(context),
-            fontFamily: 'Tajawal',
-          ),
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.all(12.r),
+          itemCount: _items.length,
+          separatorBuilder: (_, _) => Gap(10.h),
+          itemBuilder: (_, index) =>
+              _buildInvoiceItemCard(_items[index], index),
         ),
-      ),
+      ],
     );
   }
 
-  // ── Single field card: label row on top, full-width value below ────────────
+  // Compact invoice-style key/value row; tapping a value keeps it editable.
   Widget _buildOcrFieldCard(OcrField field, int index) {
-    final isEmpty = field.value == '—';
-    return GestureDetector(
+    return InkWell(
       onTap: () => _editField(index),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(12.r),
-        decoration: BoxDecoration(
-          color: field.accentColor.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(
-            color: isEmpty
-                ? Colors.red.withValues(alpha: 0.35)
-                : field.accentColor.withValues(alpha: 0.22),
-          ),
-        ),
-        child: Column(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 11.h),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Label row ─────────────────────────────────────────────────
-            Row(
-              children: [
-                Container(
-                  width: 24.r,
-                  height: 24.r,
-                  decoration: BoxDecoration(
-                    color: field.accentColor.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(7.r),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    '${index + 1}',
-                    style: TextStyle(
-                      fontSize: 9.sp,
-                      fontWeight: FontWeight.bold,
-                      color: field.accentColor,
-                      fontFamily: 'Tajawal',
-                    ),
-                  ),
-                ),
-                Gap(8.w),
-                Text(field.icon, style: TextStyle(fontSize: 13.sp)),
-                Gap(6.w),
-                Expanded(
-                  child: Text(
-                    field.label,
-                    style: TextStyle(
-                      fontSize: 11.5.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppColor.darkTextColor(context),
-                      fontFamily: 'Tajawal',
-                    ),
-                  ),
-                ),
-                Icon(
-                  Icons.edit_rounded,
-                  size: 14.r,
-                  color: field.accentColor.withValues(alpha: 0.7),
-                ),
-              ],
-            ),
-            Gap(8.h),
-            // ── Value (full width, never clipped) ────────────────────────
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-              decoration: BoxDecoration(
-                color: AppColor.scaffoldColor(context),
-                borderRadius: BorderRadius.circular(8.r),
-              ),
+            Expanded(
+              flex: 2,
               child: Text(
-                field.value,
-                softWrap: true,
+                field.label,
                 style: TextStyle(
-                  fontSize: 12.5.sp,
-                  fontWeight: FontWeight.w700,
-                  color: isEmpty
-                      ? Colors.red.withValues(alpha: 0.7)
-                      : Colors.white,
+                  fontSize: 11.5.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColor.darkTextColor(context),
                   fontFamily: 'Tajawal',
                 ),
+              ),
+            ),
+            Gap(12.w),
+            Expanded(
+              flex: 3,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      field.value,
+                      textAlign: TextAlign.end,
+                      softWrap: true,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w700,
+                        color: AppColor.titleFormFiledColor(context),
+                        fontFamily: 'Tajawal',
+                      ),
+                    ),
+                  ),
+                  Gap(5.w),
+                  Icon(
+                    Icons.edit_outlined,
+                    size: 13.r,
+                    color: field.accentColor,
+                  ),
+                ],
               ),
             ),
           ],
@@ -2547,40 +2474,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                 color: AppColor.titleFormFiledColor(context),
                 fontFamily: 'Tajawal',
                 fontSize: 12.sp,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNoDataNotice() {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(14.r),
-      decoration: BoxDecoration(
-        color: AppColor.roseDanger.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColor.roseDanger.withValues(alpha: 0.28)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.info_outline_rounded,
-            color: AppColor.roseDanger,
-            size: 20.r,
-          ),
-          Gap(10.w),
-          Expanded(
-            child: Text(
-              'لم يتم التعرف على بيانات قابلة للاعتماد، لذلك تم إيقاف الترحيل. التقط صورة أوضح أو اختر ملفاً آخر.',
-              style: TextStyle(
-                fontSize: 11.sp,
-                height: 1.55,
-                color: AppColor.titleFormFiledColor(context),
-                fontFamily: 'Tajawal',
               ),
             ),
           ),
