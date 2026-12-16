@@ -85,6 +85,9 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
   int? _pickedFileSizeBytes;
   bool _isProcessing = false;
   bool _showResults = false;
+  bool _invoiceDetailsExpanded = true;
+  bool _invoiceItemsExpanded = true;
+  final Set<int> _expandedInvoiceItems = {};
   String _rawOcrText = '';
   List<OcrField> _fields = [];
   // كل أصناف الفاتورة، وليس أول صنف فقط
@@ -328,6 +331,9 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
       setState(() {
         _fields = extracted;
         _items = extractedItems;
+        _invoiceDetailsExpanded = true;
+        _invoiceItemsExpanded = true;
+        _expandedInvoiceItems.clear();
         _rawOcrText = rawText.trim().isEmpty
             ? '⚠️ لم يتم العثور على نص قابل للقراءة داخل الملف.\n\nاسم الملف: $fileName'
             : rawText;
@@ -394,6 +400,9 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
         setState(() {
           _fields = extracted;
           _items = extractedItems;
+          _invoiceDetailsExpanded = true;
+          _invoiceItemsExpanded = true;
+          _expandedInvoiceItems.clear();
           _isProcessing = false;
           _showResults = true;
         });
@@ -1870,113 +1879,202 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
   }
 
   Widget _buildInvoiceItemCard(OcrItem item, int index) {
+    final isExpanded = _expandedInvoiceItems.contains(index);
+
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.cardSurfaceColor(context),
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
-          color: const Color(0xFF06B6D4).withValues(alpha: 0.16),
+          color: isExpanded
+              ? AppColor.emeraldTeal.withValues(alpha: 0.42)
+              : AppColor.borderColor(context),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColor.emeraldTeal.withValues(
+              alpha: isExpanded ? 0.07 : 0.025,
+            ),
+            blurRadius: isExpanded ? 14 : 7,
+            offset: Offset(0, 3.h),
+          ),
+        ],
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 34.r,
-                height: 34.r,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF06B6D4).withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(9.r),
-                ),
-                child: Text(
-                  '${index + 1}',
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF06B6D4),
-                    fontFamily: 'Tajawal',
-                  ),
-                ),
-              ),
-              Gap(10.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () {
+                setState(() {
+                  if (isExpanded) {
+                    _expandedInvoiceItems.remove(index);
+                  } else {
+                    _expandedInvoiceItems.add(index);
+                  }
+                });
+              },
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+                child: Row(
                   children: [
-                    Text(
-                      item.description,
-                      softWrap: true,
-                      style: TextStyle(
-                        fontSize: 11.5.sp,
-                        height: 1.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColor.titleFormFiledColor(context),
-                        fontFamily: 'Tajawal',
+                    Container(
+                      width: 38.r,
+                      height: 38.r,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColor.emeraldTeal.withValues(alpha: 0.18),
+                            const Color(0xFF06B6D4).withValues(alpha: 0.09),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Text(
+                        '${index + 1}'.padLeft(2, '0'),
+                        style: TextStyle(
+                          fontSize: 10.5.sp,
+                          fontWeight: FontWeight.w800,
+                          color: AppColor.emeraldTeal,
+                          fontFamily: 'Tajawal',
+                        ),
                       ),
                     ),
-                    Gap(4.h),
-                    Text(
-                      'رمز الصنف: ${item.itemCode}',
-                      style: TextStyle(
-                        fontSize: 9.5.sp,
+                    Gap(10.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.description,
+                            maxLines: isExpanded ? 3 : 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5.sp,
+                              height: 1.45,
+                              fontWeight: FontWeight.w700,
+                              color: AppColor.titleFormFiledColor(context),
+                              fontFamily: 'Tajawal',
+                            ),
+                          ),
+                          Gap(5.h),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 7.w,
+                              vertical: 3.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColor.cardColor(context),
+                              borderRadius: BorderRadius.circular(7.r),
+                            ),
+                            child: Text(
+                              'كود الصنف  ${item.itemCode}',
+                              style: TextStyle(
+                                fontSize: 9.sp,
+                                color: AppColor.darkTextColor(context),
+                                fontFamily: 'Tajawal',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Gap(8.w),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          'الصافي',
+                          style: TextStyle(
+                            fontSize: 8.5.sp,
+                            color: AppColor.darkTextColor(context),
+                            fontFamily: 'Tajawal',
+                          ),
+                        ),
+                        Gap(2.h),
+                        Text(
+                          item.net,
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.w800,
+                            color: AppColor.emeraldTeal,
+                            fontFamily: 'Tajawal',
+                          ),
+                        ),
+                      ],
+                    ),
+                    Gap(5.w),
+                    AnimatedRotation(
+                      turns: isExpanded ? 0.5 : 0,
+                      duration: const Duration(milliseconds: 220),
+                      child: Icon(
+                        Icons.expand_more_rounded,
                         color: AppColor.darkTextColor(context),
-                        fontFamily: 'Tajawal',
+                        size: 20.r,
                       ),
                     ),
                   ],
                 ),
               ),
-            ],
+            ),
           ),
-
-          Gap(10.h),
-
-          Wrap(
-            spacing: 7.w,
-            runSpacing: 7.h,
-            children: [
-              _itemValueChip(
-                icon: Icons.numbers_rounded,
-                label: 'الكمية',
-                value: item.quantity,
-              ),
-              _itemValueChip(
-                icon: Icons.sell_rounded,
-                label: 'السعر',
-                value: item.price,
-              ),
-              _itemValueChip(
-                icon: Icons.payments_rounded,
-                label: 'الرسوم',
-                value: item.charges,
-              ),
-              _itemValueChip(
-                icon: Icons.calculate_rounded,
-                label: 'الإجمالي',
-                value: item.total,
-              ),
-              _itemValueChip(
-                icon: Icons.discount_rounded,
-                label: 'الخصم',
-                value: item.discount,
-              ),
-              _itemValueChip(
-                icon: Icons.percent_rounded,
-                label: 'الضريبة',
-                value: item.vat,
-              ),
-              _itemValueChip(
-                icon: Icons.account_balance_wallet_rounded,
-                label: 'الصافي',
-                value: item.net,
-              ),
-            ],
+          AnimatedSize(
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeInOut,
+            child: isExpanded
+                ? Padding(
+                    padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 12.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Divider(
+                          height: 1.h,
+                          color: AppColor.borderColor(context),
+                        ),
+                        Gap(10.h),
+                        Wrap(
+                          spacing: 7.w,
+                          runSpacing: 7.h,
+                          children: [
+                            _itemValueChip(
+                              icon: Icons.numbers_rounded,
+                              label: 'الكمية',
+                              value: item.quantity,
+                            ),
+                            _itemValueChip(
+                              icon: Icons.sell_rounded,
+                              label: 'السعر',
+                              value: item.price,
+                            ),
+                            _itemValueChip(
+                              icon: Icons.payments_rounded,
+                              label: 'الرسوم',
+                              value: item.charges,
+                            ),
+                            _itemValueChip(
+                              icon: Icons.calculate_rounded,
+                              label: 'الإجمالي',
+                              value: item.total,
+                            ),
+                            _itemValueChip(
+                              icon: Icons.discount_rounded,
+                              label: 'الخصم',
+                              value: item.discount,
+                            ),
+                            _itemValueChip(
+                              icon: Icons.percent_rounded,
+                              label: 'الضريبة',
+                              value: item.vat,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
         ],
       ),
@@ -2022,6 +2120,94 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
     );
   }
 
+  Widget _buildCollapsibleSectionHeader({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String count,
+    required bool expanded,
+    required Color accentColor,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: accentColor.withValues(alpha: 0.075),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 13.h),
+          child: Row(
+            children: [
+              Container(
+                width: 38.r,
+                height: 38.r,
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.13),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: accentColor, size: 19.r),
+              ),
+              Gap(10.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w800,
+                        color: AppColor.titleFormFiledColor(context),
+                        fontFamily: 'Tajawal',
+                      ),
+                    ),
+                    Gap(2.h),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 9.sp,
+                        color: AppColor.darkTextColor(context),
+                        fontFamily: 'Tajawal',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                constraints: BoxConstraints(minWidth: 30.w),
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(9.r),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  count,
+                  style: TextStyle(
+                    fontSize: 9.5.sp,
+                    fontWeight: FontWeight.w800,
+                    color: accentColor,
+                    fontFamily: 'Tajawal',
+                  ),
+                ),
+              ),
+              Gap(6.w),
+              AnimatedRotation(
+                turns: expanded ? 0.5 : 0,
+                duration: const Duration(milliseconds: 220),
+                child: Icon(
+                  Icons.expand_more_rounded,
+                  color: AppColor.darkTextColor(context),
+                  size: 21.r,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   // ── OCR Results Table ──────────────────────────────────────────────────────
   Widget _buildOcrTable() {
     return Directionality(
@@ -2046,115 +2232,82 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColor.emeraldTeal.withValues(alpha: 0.20),
-                    const Color(0xFF4F46E5).withValues(alpha: 0.10),
-                  ],
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.receipt_long_rounded,
-                    color: AppColor.emeraldTeal,
-                    size: 18.r,
-                  ),
-                  Gap(8.w),
-                  Expanded(
-                    child: Text(
-                      'تفاصيل الفاتورة',
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.bold,
-                        color: AppColor.titleFormFiledColor(context),
-                        fontFamily: 'Tajawal',
-                      ),
-                    ),
-                  ),
-                ],
+            _buildCollapsibleSectionHeader(
+              icon: Icons.receipt_long_rounded,
+              title: 'بيانات الفاتورة',
+              subtitle: 'عرض وتعديل الحقول المستخرجة',
+              count: '${_fields.length}',
+              expanded: _invoiceDetailsExpanded,
+              accentColor: AppColor.emeraldTeal,
+              onTap: () => setState(
+                () => _invoiceDetailsExpanded = !_invoiceDetailsExpanded,
               ),
             ),
-
-            if (_fields.isNotEmpty) ...[
-              Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 2.h, 16.w, 8.h),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.fact_check_outlined,
-                      size: 17.r,
-                      color: AppColor.emeraldTeal,
-                    ),
-                    Gap(7.w),
-                    Text(
-                      'حقول تم التعرّف عليها من النص',
-                      style: TextStyle(
-                        fontSize: 11.5.sp,
-                        fontWeight: FontWeight.w700,
-                        color: AppColor.titleFormFiledColor(context),
-                        fontFamily: 'Tajawal',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
-                itemCount: _fields.length,
-                separatorBuilder: (_, __) =>
-                    Divider(height: 1.h, color: AppColor.borderColor(context)),
-                itemBuilder: (context, i) => _buildOcrFieldCard(_fields[i], i),
-              ),
-            ],
+            AnimatedSize(
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeInOut,
+              child: _invoiceDetailsExpanded
+                  ? Column(
+                      children: [
+                        if (_fields.isNotEmpty)
+                          ListView.separated(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
+                            itemCount: _fields.length,
+                            separatorBuilder: (_, _) => Divider(
+                              height: 1.h,
+                              color: AppColor.borderColor(context),
+                            ),
+                            itemBuilder: (context, i) =>
+                                _buildOcrFieldCard(_fields[i], i),
+                          ),
+                        if (_items.isEmpty && _fields.isNotEmpty)
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.inventory_2_outlined,
+                                  color: AppColor.roseDanger,
+                                  size: 18.r,
+                                ),
+                                Gap(8.w),
+                                Expanded(
+                                  child: Text(
+                                    'لم يتم التعرّف على أصناف الفاتورة.',
+                                    style: TextStyle(
+                                      fontSize: 10.5.sp,
+                                      color: AppColor.roseDanger,
+                                      fontFamily: 'Tajawal',
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        if (_fields.isEmpty &&
+                            _items.isEmpty &&
+                            _rawOcrText.isNotEmpty)
+                          Padding(
+                            padding: EdgeInsets.all(16.r),
+                            child: SelectableText(
+                              _rawOcrText,
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                height: 1.6,
+                                color: AppColor.titleFormFiledColor(context),
+                                fontFamily: 'Tajawal',
+                              ),
+                            ),
+                          ),
+                      ],
+                    )
+                  : const SizedBox.shrink(),
+            ),
 
             if (_items.isNotEmpty) _buildItemsInsideMainTable(),
-
-            if (_items.isEmpty && _fields.isNotEmpty)
-              Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.inventory_2_outlined,
-                      color: AppColor.roseDanger,
-                      size: 18.r,
-                    ),
-                    Gap(8.w),
-                    Expanded(
-                      child: Text(
-                        'لم يتم التعرّف على أصناف الفاتورة.',
-                        style: TextStyle(
-                          fontSize: 11.sp,
-                          color: AppColor.roseDanger,
-                          fontFamily: 'Tajawal',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-            if (_fields.isEmpty && _items.isEmpty && _rawOcrText.isNotEmpty)
-              Padding(
-                padding: EdgeInsets.all(16.r),
-                child: SelectableText(
-                  _rawOcrText,
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    height: 1.6,
-                    color: AppColor.titleFormFiledColor(context),
-                    fontFamily: 'Tajawal',
-                  ),
-                ),
-              ),
 
             Container(
               width: double.infinity,
@@ -2195,55 +2348,31 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-          decoration: BoxDecoration(
-            color: AppColor.emeraldTeal.withValues(alpha: 0.08),
-            border: Border(
-              top: BorderSide(color: AppColor.borderColor(context)),
-              bottom: BorderSide(color: AppColor.borderColor(context)),
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                Icons.receipt_long_rounded,
-                color: AppColor.emeraldTeal,
-                size: 17.r,
-              ),
-              Gap(7.w),
-              Expanded(
-                child: Text(
-                  'الأصناف',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.bold,
-                    color: AppColor.titleFormFiledColor(context),
-                    fontFamily: 'Tajawal',
-                  ),
-                ),
-              ),
-              Text(
-                '${_items.length}',
-                style: TextStyle(
-                  fontSize: 10.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColor.emeraldTeal,
-                  fontFamily: 'Tajawal',
-                ),
-              ),
-            ],
-          ),
+        Divider(height: 1.h, color: AppColor.borderColor(context)),
+        _buildCollapsibleSectionHeader(
+          icon: Icons.inventory_2_rounded,
+          title: 'أصناف الفاتورة',
+          subtitle: 'اضغط على الصنف لعرض تفاصيله',
+          count: '${_items.length}',
+          expanded: _invoiceItemsExpanded,
+          accentColor: const Color(0xFF4F46E5),
+          onTap: () =>
+              setState(() => _invoiceItemsExpanded = !_invoiceItemsExpanded),
         ),
-        ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.all(12.r),
-          itemCount: _items.length,
-          separatorBuilder: (_, _) => Gap(10.h),
-          itemBuilder: (_, index) =>
-              _buildInvoiceItemCard(_items[index], index),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeInOut,
+          child: _invoiceItemsExpanded
+              ? ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.all(12.r),
+                  itemCount: _items.length,
+                  separatorBuilder: (_, _) => Gap(10.h),
+                  itemBuilder: (_, index) =>
+                      _buildInvoiceItemCard(_items[index], index),
+                )
+              : const SizedBox.shrink(),
         ),
       ],
     );
