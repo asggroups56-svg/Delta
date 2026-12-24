@@ -6,30 +6,30 @@ class InAppWebLinks {
   const InAppWebLinks._();
 
   static final Uri taxPurchases = Uri.parse(
-    'https://delta-icloud.com:5002/SalPurcHead/PurchaseIndex',
+    'https://asg-delta.com:5001/SalPurcHead/PurchaseIndex',
   );
 
   static final Uri preliminaryInvoices = Uri.parse(
-    'https://delta-icloud.com:5002/SalPurcHead/PreliminaryInvoicesIndex',
+    'https://asg-delta.com:5001/SalPurcHead/PreliminaryInvoicesIndex',
   );
 
   static final Uri customersSuppliersTransactions = Uri.parse(
-    'https://delta-icloud.com:5002/FinanshalTran?CustSuppType=1',
+    'https://asg-delta.com:5001/FinanshalTran?CustSuppType=1',
   );
 
   static final Uri suppliersTransactions = Uri.parse(
-    'https://delta-icloud.com:5002/FinanshalTran?CustSuppType=2',
+    'https://asg-delta.com:5001/FinanshalTran?CustSuppType=2',
   );
 
   static final Uri vatReturnEdit = Uri.parse(
-    'https://delta-icloud.com:5002/VatReturn/Edit',
+    'https://asg-delta.com:5001/VatReturn/Edit',
   );
 
   static final Uri withdrawDepositing = Uri.parse(
-    'https://delta-icloud.com:5002/WithdrawDepositing',
+    'https://asg-delta.com:5001/WithdrawDepositing',
   );
 
   static final Uri checkSigning = Uri.parse(
-    'https://delta-icloud.com:5002/CheckSigning',
+    'https://asg-delta.com:5001/CheckSigning',
   );
 }

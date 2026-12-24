@@ -446,6 +446,7 @@ class AppLocaleKey {
   static const loginConnectionName = 'login_connection_name';
   static const loginConnectionNameHint = 'login_connection_name_hint';
   static const loginConnectionNameRequired = 'login_connection_name_required';
+  static const loginInvalidCredentials = 'login_invalid_credentials';
   static const loginOptional = 'login_optional';
   static const loginSecurePortal = 'login_secure_portal';
   static const loginDemoAccount = 'login_demo_account';

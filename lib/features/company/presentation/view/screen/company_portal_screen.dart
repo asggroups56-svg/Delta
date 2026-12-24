@@ -9,7 +9,7 @@ class CompanyPortalScreen extends StatelessWidget {
   const CompanyPortalScreen({super.key});
 
   static final Uri _portalUri = Uri.parse(
-    'https://delta-icloud.com:5002/Auth/Login?ReturnUrl=%2F',
+    'https://asg-delta.com:5002/Auth/Login?ReturnUrl=%2F',
   );
 
   static Map<String, String> _getAuthHeaders() {

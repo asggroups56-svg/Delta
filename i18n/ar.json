@@ -373,6 +373,7 @@
   "login_connection_name": "اسم الشركه",
   "login_connection_name_hint": "أدخل اسم الشركه",
   "login_connection_name_required": "اسم الشركه مطلوب",
+  "login_invalid_credentials": "اسم المستخدم أو كلمة المرور أو اسم الشركة غير صحيح",
   "login_optional": "اختياري",
   "login_secure_portal": "بوابة آمنة",
   "login_demo_account": "حساب تجريبي",

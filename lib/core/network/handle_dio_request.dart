@@ -11,6 +11,9 @@ Future<Either<Failure, T>> handleDioRequest<T>({
   try {
     final response = await request();
     return Right(response);
+  } on Failure catch (failure) {
+    log('[Failure] ➜ ${failure.errMessage}');
+    return Left(failure);
   } on DioException catch (e) {
     log('[DioException] ➜ ${e.message}');
     return Left(ServerFailure.fromDioError(e));

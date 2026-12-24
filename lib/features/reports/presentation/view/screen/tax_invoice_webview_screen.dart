@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:my_template/core/cache/shared_pref/shared_pref.dart';
 import 'package:my_template/core/custom_widgets/in_app_web_view.dart';
+import 'package:my_template/core/network/contants.dart';
 import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/features/reports/presentation/view/widget/fullscreen_pdf_viewer_screen.dart';
 import 'package:open_file/open_file.dart';
@@ -29,8 +30,8 @@ class _TaxInvoiceWebViewScreenState extends State<TaxInvoiceWebViewScreen> {
   static Uri _buildInvoiceUri() {
     return Uri(
       scheme: 'https',
-      host: 'delta-icloud.com',
-      port: 5002,
+      host: Constants.webHost,
+      port: Constants.webPort,
       path: '/SalPurcHead',
     );
   }
