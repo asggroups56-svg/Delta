@@ -3,14 +3,12 @@
 /// Usage:  AppLocaleKey.skip.tr()
 class AppLocaleKey {
   AppLocaleKey._();
-
   // ── General / App ─────────────────────────────────────────────────────────
   static const String pleaseCheckYourConnectionAndTryAgain =
       'PleaseCheckYourConnectionAndTryAgain';
   static const String appName = 'appName';
   static const String appSubtitle = 'appSubtitle';
   static const String versionPoweredBy = 'versionPoweredBy';
-
   // ── Onboarding ────────────────────────────────────────────────────────────
   static const String skip = 'skip';
   static const String next = 'next';
@@ -21,7 +19,6 @@ class AppLocaleKey {
   static const String onboardingSubtitle2 = 'onboardingSubtitle2';
   static const String onboardingTitle3 = 'onboardingTitle3';
   static const String onboardingSubtitle3 = 'onboardingSubtitle3';
-
   // ── Modules ───────────────────────────────────────────────────────────────
   static const String sales = 'sales';
   static const String inventory = 'inventory';
@@ -33,7 +30,6 @@ class AppLocaleKey {
   static const String settingsModule = 'settings';
   static const String reports = 'reports';
   static const String purchases = 'purchases';
-
   // ── Dashboard KPIs ────────────────────────────────────────────────────────
   static const String weeklySales = 'weeklySales';
   static const String updatedNow = 'updatedNow';
@@ -44,7 +40,6 @@ class AppLocaleKey {
   static const String realtimeProcessing = 'realtimeProcessing';
   static const String sendReportToCustomer = 'sendReportToCustomer';
   static const String sentSuccessfully = 'sentSuccessfully';
-
   // ── Language ──────────────────────────────────────────────────────────────
   static const String changeLanguage = 'changeLanguage';
   static const String arabic = 'arabic';
@@ -55,7 +50,6 @@ class AppLocaleKey {
   static const String lightMode = 'lightMode';
   static const String langSwitchLabel = 'langSwitchLabel';
   static const String langSwitchShort = 'langSwitchShort';
-
   // ── Auth ──────────────────────────────────────────────────────────────────
   static const String loginTitle = 'loginTitle';
   static const String loginSubtitle = 'loginSubtitle';
@@ -79,7 +73,6 @@ class AppLocaleKey {
   static const String backToLogin = 'backToLogin';
   static const String resendCode = 'resendCode';
   static const String loginBtn = 'loginBtn';
-
   // ── Home ──────────────────────────────────────────────────────────────────
   static const String welcomeUser = 'welcomeUser';
   static const String welcomeBack = 'welcomeBack';
@@ -101,13 +94,11 @@ class AppLocaleKey {
   static const String mainModules = 'mainModules';
   static const String dashboardTitle = 'dashboardTitle';
   static const String dashboardLabel = 'dashboardLabel';
-
   // ── Bottom Nav Tabs ───────────────────────────────────────────────────────
   static const String homeTab = 'homeTab';
   static const String appsTab = 'appsTab';
   static const String analyticsTab = 'analyticsTab';
   static const String profileTab = 'profileTab';
-
   // ── Grid Modules ──────────────────────────────────────────────────────────
   static const String moduleDiscuss = 'moduleDiscuss';
   static const String moduleKnowledge = 'moduleKnowledge';
@@ -116,7 +107,6 @@ class AppLocaleKey {
   static const String moduleDocuments = 'moduleDocuments';
   static const String moduleApps = 'moduleApps';
   static const String moduleSettings = 'moduleSettings';
-
   // ── Document Folders ──────────────────────────────────────────────────────
   static const String folderInsurance = 'folderInsurance';
   static const String folderInsuranceCount = 'folderInsuranceCount';
@@ -128,7 +118,6 @@ class AppLocaleKey {
   static const String folderContractsCount = 'folderContractsCount';
   static const String foldersTitle = 'foldersTitle';
   static const String documentsAndFiles = 'documentsAndFiles';
-
   // ── Buttons / Labels ──────────────────────────────────────────────────────
   static const String newBtn = 'newBtn';
   static const String uploadBtn = 'uploadBtn';
@@ -136,7 +125,6 @@ class AppLocaleKey {
   static const String logout = 'logout';
   static const String logoutLabel = 'logoutLabel';
   static const String backToHome = 'backToHome';
-
   // ── Side Drawer ───────────────────────────────────────────────────────────
   static const String appsAndServices = 'appsAndServices';
   static const String allApps = 'allApps';

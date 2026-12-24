@@ -1015,8 +1015,7 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                     Gap(12.h),
                     Gap(20.h),
                     if (_hasExtractedData) ...[
-                      _buildAccountingSection(),
-                      Gap(20.h),
+                      
                       _buildConfirmButton(),
                     ],
                   ],
@@ -2039,238 +2038,140 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
     );
   }
 
-  Widget _buildCollapsibleSectionHeader({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required String count,
-    required bool expanded,
-    required Color accentColor,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: accentColor.withValues(alpha: 0.075),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 13.h),
+  // ── OCR Results Table ──────────────────────────────────────────────────────
+  Widget _buildOcrTable() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Header
+        // Container(
+        //   width: double.infinity,
+        //   padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+        //   decoration: BoxDecoration(
+        //     gradient: LinearGradient(
+        //       colors: [
+        //         AppColor.emeraldTeal.withValues(alpha: 0.18),
+        //         const Color(0xFF4F46E5).withValues(alpha: 0.10),
+        //       ],
+        //     ),
+        //   ),
+        //   child: Row(
+        //     children: [
+        //       // Icon(
+        //       //   Icons.receipt_long_rounded,
+        //       //   color: AppColor.emeraldTeal,
+        //       //   size: 18.r,
+        //       // ),
+        //       // Gap(8.w),
+        //       // Expanded(
+        //       //   child: Text(
+        //       //     'البيانات المستخرجة من الفاتورة',
+        //       //     style: TextStyle(
+        //       //       fontSize: 13.sp,
+        //       //       fontWeight: FontWeight.bold,
+        //       //       color: AppColor.titleFormFiledColor(context),
+        //       //       fontFamily: 'Tajawal',
+        //       //     ),
+        //       //   ),
+        //       // ),
+        //     ],
+        //   ),
+        // ),
+        
+        // if (_fields.isNotEmpty) ...[
+        //   Padding(
+        //     padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h),
+        //     child: Row(
+        //       children: [
+        //         Icon(
+        //           Icons.fact_check_outlined,
+        //           size: 17.r,
+        //           color: AppColor.emeraldTeal,
+        //         ),
+        //         Gap(7.w),
+        //         // Expanded(
+        //         //   child: Text(
+        //         //     'حقول تم التعرّف عليها من النص (${_fields.length})',
+        //         //     style: TextStyle(
+        //         //       fontSize: 11.sp,
+        //         //       fontWeight: FontWeight.w700,
+        //         //       color: AppColor.titleFormFiledColor(context),
+        //         //       fontFamily: 'Tajawal',
+        //         //     ),
+        //         //   ),
+        //         // ),
+        //       ],
+        //     ),
+        //   ),
+        //   Padding(
+        //     padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 12.h),
+        //     child: Material(
+        //       color: AppColor.cardSurfaceColor(context),
+        //       borderRadius: BorderRadius.circular(12.r),
+        //       clipBehavior: Clip.antiAlias,
+        //       child: Container(
+        //         decoration: BoxDecoration(
+        //           borderRadius: BorderRadius.circular(12.r),
+        //           border: Border.all(color: AppColor.borderColor(context)),
+        //         ),
+        //         child: Column(
+        //           children: [
+        //             for (var i = 0; i < _fields.length; i++) ...[
+        //               _buildOcrFieldCard(_fields[i], i),
+        //               if (i != _fields.length - 1)
+        //                 Divider(
+        //                   height: 1.h,
+        //                   color: AppColor.borderColor(context),
+        //                 ),
+        //             ],
+        //           ],
+        //         ),
+        //       ),
+        //     ),
+        //   ),
+        // ],
+        
+        if (_items.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 12.h),
+            child: _buildItemsInsideMainTable(),
+          ),
+        
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+          decoration: BoxDecoration(
+            color: AppColor.cardSurfaceColor(context),
+            border: Border(
+              top: BorderSide(color: AppColor.borderColor(context)),
+            ),
+          ),
           child: Row(
             children: [
-              Container(
-                width: 38.r,
-                height: 38.r,
-                decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
+              Icon(
+                Icons.verified_rounded,
+                color: AppColor.emeraldTeal,
+                size: 14.r,
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.receipt_long_rounded,
-                    color: AppColor.emeraldTeal,
-                    size: 18.r,
-                  ),
-                  Gap(8.w),
-                  Expanded(
-                    child: Text(
-                      'البيانات المستخرجة من الفاتورة',
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w800,
-                        color: AppColor.titleFormFiledColor(context),
-                        fontFamily: 'Tajawal',
-                      ),
-                    ),
-                  ),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 8.w,
-                      vertical: 3.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColor.emeraldTeal.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(8.r),
-                    ),
-                    child: Text(
-                      'النص الأصلي أولاً',
-                      style: TextStyle(
-                        fontSize: 9.5.sp,
-                        fontWeight: FontWeight.bold,
-                        color: AppColor.emeraldTeal,
-                        fontFamily: 'Tajawal',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // The complete OCR transcript is the source of truth. It is
-            // deliberately visible instead of being hidden behind a toggle so
-            // the user can compare every displayed value with the invoice.
-            Padding(
-              padding: EdgeInsets.all(12.r),
-              child: _buildScannedDocumentCard(),
-            ),
-
-            if (_fields.isNotEmpty) ...[
-              Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 2.h, 16.w, 8.h),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.fact_check_outlined,
-                      size: 17.r,
-                      color: AppColor.emeraldTeal,
-                    ),
-                    Gap(7.w),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 9.sp,
-                        color: AppColor.darkTextColor(context),
-                        fontFamily: 'Tajawal',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 12.h),
-                itemCount: _fields.length,
-                separatorBuilder: (_, __) => Gap(8.h),
-                itemBuilder: (context, i) => _buildOcrFieldCard(_fields[i], i),
-              ),
-            ],
-
-            if (_items.isNotEmpty) ...[
-              Padding(
-                padding: EdgeInsets.fromLTRB(12.w, 4.h, 12.w, 4.h),
-                child: _buildItemsInsideMainTable(),
-              ),
-            ],
-
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-              decoration: BoxDecoration(
-                color: AppColor.cardSurfaceColor(context),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.verified_rounded,
-                    color: AppColor.emeraldTeal,
-                    size: 14.r,
-                  ),
-                  Gap(6.w),
-                  Expanded(
-                    child: Text(
-                      _hasExtractedData
-                          ? 'هذه القيم مستخرجة من النص المعروض أعلاه • اضغط أي حقل لتعديله'
-                          : 'لم يتعرّف الماسح على حقول كافية؛ راجع النص الممسوح',
-                      style: TextStyle(
-                        fontSize: 9.5.sp,
-                        color: _hasExtractedData
-                            ? AppColor.darkTextColor(context)
-                            : AppColor.roseDanger,
-                        fontFamily: 'Tajawal',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// A receipt-style presentation of every line returned by the OCR engine.
-  /// No parsing or calculation happens here, so it always mirrors the scan.
-  Widget _buildScannedDocumentCard() {
-    final lines = _rawOcrText
-        .split(RegExp(r'\r?\n'))
-        .map((line) => line.trim())
-        .where((line) => line.isNotEmpty)
-        .toList();
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(14.r),
-      decoration: BoxDecoration(
-        color: AppColor.scaffoldColor(context),
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColor.emeraldTeal.withValues(alpha: 0.25)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: EdgeInsets.all(7.r),
-                decoration: BoxDecoration(
-                  color: AppColor.emeraldTeal.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Icon(
-                  Icons.document_scanner_outlined,
-                  size: 16.r,
-                  color: AppColor.emeraldTeal,
-                ),
-              ),
-              Gap(8.w),
+              Gap(6.w),
               Expanded(
                 child: Text(
-                  'النص المقروء من الفاتورة',
+                  _hasExtractedData
+                      ? 'هذه القيم مستخرجة من الفاتورة • اضغط أي حقل لتعديله'
+                      : 'لم يتعرّف الماسح على حقول كافية؛ أعد المسح بصورة أوضح',
                   style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w800,
-                    color: AppColor.titleFormFiledColor(context),
+                    fontSize: 9.5.sp,
+                    color: _hasExtractedData
+                        ? AppColor.darkTextColor(context)
+                        : AppColor.roseDanger,
                     fontFamily: 'Tajawal',
                   ),
                 ),
               ),
-              Text(
-                '${lines.length} سطر',
-                style: TextStyle(
-                  fontSize: 9.5.sp,
-                  color: AppColor.darkTextColor(context),
-                  fontFamily: 'Tajawal',
-                ),
-              ),
             ],
           ),
-          Gap(12.h),
-          ...List.generate(lines.length, (index) {
-            final isLast = index == lines.length - 1;
-            return Container(
-              width: double.infinity,
-              margin: EdgeInsets.only(bottom: isLast ? 0 : 6.h),
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-              decoration: BoxDecoration(
-                color: AppColor.cardColor(context),
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-              child: SelectableText(
-                lines[index],
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  height: 1.45,
-                  color: AppColor.titleFormFiledColor(context),
-                  fontFamily: 'Tajawal',
-                ),
-              ),
-            );
-          }),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -2645,102 +2546,7 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
   // ── Accounting section ─────────────────────────────────────────────────────
   String _accountCode = '5010 - مشتريات ومصروفات تشغيلية';
 
-  Widget _buildAccountingSection() {
-    return Container(
-      padding: EdgeInsets.all(16.r),
-      decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColor.darkTextColor(context)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.account_balance_rounded,
-                color: const Color(0xFFF59E0B),
-                size: 18.r,
-              ),
-              Gap(8.w),
-              Text(
-                'التوجيه المحاسبي',
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColor.titleFormFiledColor(context),
-                  fontFamily: 'Tajawal',
-                ),
-              ),
-            ],
-          ),
-          Gap(12.h),
-          DropdownButtonFormField<String>(
-            value: _accountCode,
-            isExpanded: true,
-            dropdownColor: AppColor.textFormFillColor(context),
-            style: TextStyle(
-              color: AppColor.titleFormFiledColor(context),
-              fontFamily: 'Tajawal',
-            ),
-            decoration: InputDecoration(
-              labelText: 'حساب المصروف',
-              labelStyle: TextStyle(
-                fontSize: 11.sp,
-                color: AppColor.darkTextColor(context),
-                fontFamily: 'Tajawal',
-              ),
-              prefixIcon: Icon(
-                Icons.folder_rounded,
-                color: const Color(0xFFF59E0B),
-                size: 18.r,
-              ),
-              filled: true,
-              fillColor: AppColor.textFormFillColor(context),
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 12.w,
-                vertical: 12.h,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.r),
-                borderSide: BorderSide.none,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.r),
-                borderSide: BorderSide(color: AppColor.darkTextColor(context)),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.r),
-                borderSide: const BorderSide(
-                  color: Color(0xFFF59E0B),
-                  width: 1.2,
-                ),
-              ),
-            ),
-            items:
-                [
-                      '5010 - مشتريات ومصروفات تشغيلية',
-                      '5020 - مصروفات عمومية وإدارية',
-                      '1030 - مخزون البضائع والمستودعات',
-                      '1020 - أصول ثابتة ومعدات تقنية',
-                      '5030 - مصروفات التسويق والمبيعات',
-                    ]
-                    .map(
-                      (acc) => DropdownMenuItem(
-                        value: acc,
-                        child: Text(acc, overflow: TextOverflow.ellipsis),
-                      ),
-                    )
-                    .toList(),
-            onChanged: (val) {
-              if (val != null) setState(() => _accountCode = val);
-            },
-          ),
-        ],
-      ),
-    );
-  }
+  
 
   // ── Confirm button ─────────────────────────────────────────────────────────
   Widget _buildConfirmButton() {
