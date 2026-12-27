@@ -5,24 +5,36 @@
 class InAppWebLinks {
   const InAppWebLinks._();
   static final Uri taxPurchases = Uri.parse(
-    'https://asg-delta.com:5001/SalPurcHead/PurchaseIndex',
+    'https://asg-delta.com:5002/SalPurcHead/PurchaseIndex',
   );
   static final Uri preliminaryInvoices = Uri.parse(
-    'https://asg-delta.com:5001/SalPurcHead/PreliminaryInvoicesIndex',
+    'https://asg-delta.com:5002/SalPurcHead/PreliminaryInvoicesIndex',
   );
   static final Uri customersSuppliersTransactions = Uri.parse(
-    'https://asg-delta.com:5001/FinanshalTran?CustSuppType=1',
+    'https://asg-delta.com:5002/FinanshalTran?CustSuppType=1',
   );
   static final Uri suppliersTransactions = Uri.parse(
-    'https://asg-delta.com:5001/FinanshalTran?CustSuppType=2',
+    'https://asg-delta.com:5002/FinanshalTran?CustSuppType=2',
   );
   static final Uri vatReturnEdit = Uri.parse(
-    'https://asg-delta.com:5001/VatReturn/Edit',
+    'https://asg-delta.com:5002/VatReturn/Edit',
   );
   static final Uri withdrawDepositing = Uri.parse(
-    'https://asg-delta.com:5001/WithdrawDepositing',
+    'https://asg-delta.com:5002/WithdrawDepositing',
   );
   static final Uri checkSigning = Uri.parse(
-    'https://asg-delta.com:5001/CheckSigning',
+    'https://asg-delta.com:5002/CheckSigning',
+  );
+  static final Uri generalJournalWithApproval = Uri.parse(
+    'https://asg-delta.com:5002/Voucher/Edit?withApproval=true',
+  );
+  static final Uri receiptVoucherWithApproval = Uri.parse(
+    'https://asg-delta.com:5002/CashVoucher/Edit?voucherType=1&withApproval=true',
+  );
+  static final Uri paymentVoucherWithApproval = Uri.parse(
+    'https://asg-delta.com:5002/CashVoucher/Edit?voucherType=2&withApproval=true',
+  );
+  static final Uri preliminaryInvoicesUnofficial = Uri.parse(
+    'https://asg-delta.com:5002/SalPurcHead/PreliminaryInvoicesIndex',
   );
 }

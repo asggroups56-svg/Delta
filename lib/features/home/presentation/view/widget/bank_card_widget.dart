@@ -172,33 +172,8 @@ class _BankCardWidgetState extends State<BankCardWidget> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildBanksSection(context),
-            Gap(14.h),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildActionButton(
-                    context,
-                    icon: Icons.link_rounded,
-                    label: AppLocaleKey.connectBank.tr(),
-                    background: _accent.withValues(alpha: 0.10),
-                    border: _accent.withValues(alpha: 0.20),
-                    foreground: _accent,
-                    bold: true,
-                  ),
-                ),
-                Gap(10.w),
-                Expanded(
-                  child: _buildActionButton(
-                    context,
-                    icon: Icons.upload_file_rounded,
-                    label: AppLocaleKey.importStatement.tr(),
-                    background: AppColor.cardSurfaceColor(context),
-                    border: AppColor.borderColor(context),
-                    foreground: AppColor.titleFormFiledColor(context),
-                  ),
-                ),
-              ],
-            ),
+            
+           
           ],
         ),
       ),

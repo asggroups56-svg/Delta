@@ -22,11 +22,14 @@ import 'package:my_template/features/reports/presentation/view/screen/in_app_web
 import 'package:my_template/features/reports/presentation/view/screen/tax_invoice_webview_screen.dart';
 import 'package:my_template/features/reports/presentation/view/screen/vat_returns_screen.dart';
 
+enum AccountingSectionMode { all, dailyMovements, dailyInvoices }
+
 class AccountingDashboardScreen extends StatefulWidget {
   final bool embeddedInShell;
   final VoidCallback? onToggleLanguage;
   final int initialView;
   final double initialScrollOffset;
+  final AccountingSectionMode sectionMode;
 
   const AccountingDashboardScreen({
     super.key,
@@ -34,6 +37,7 @@ class AccountingDashboardScreen extends StatefulWidget {
     this.onToggleLanguage,
     this.initialView = 0,
     this.initialScrollOffset = 0,
+    this.sectionMode = AccountingSectionMode.all,
   });
 
   @override
@@ -187,33 +191,72 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
   // ── Module workspace (uses accounting_ui.dart) ─────────────────────────────
 
   Widget _buildDashboardTab(BuildContext context) {
+    final showMovements =
+        widget.sectionMode == AccountingSectionMode.all ||
+        widget.sectionMode == AccountingSectionMode.dailyMovements;
+    final showInvoices =
+        widget.sectionMode == AccountingSectionMode.all ||
+        widget.sectionMode == AccountingSectionMode.dailyInvoices;
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildSectionTitle(
-            context,
-            title: _t('إجراءات سريعة', 'Quick Actions'),
-          ),
-          Gap(10.h),
-          _buildQuickActionsRow(context),
-          Gap(20.h),
+          if (widget.sectionMode != AccountingSectionMode.all) ...[
+            _buildModeHeader(context),
+            Gap(16.h),
+          ],
+          if (showMovements) ...[
+            _buildSectionTitle(
+              context,
+              title: _t('إجراءات سريعة', 'Quick Actions'),
+            ),
+            Gap(10.h),
+            _buildQuickActionsRow(context),
+            Gap(20.h),
 
-          _buildSectionTitle(
-            context,
-            title: _t('الوحدات الأساسية', 'Core Modules'),
-          ),
-          Gap(10.h),
-          const PurchasesCardWidget(),
-          Gap(10.h),
-          const BankCardWidget(),
-          Gap(20.h),
+            _buildSectionTitle(
+              context,
+              title: _t('الوحدات الأساسية', 'Core Modules'),
+            ),
+            Gap(10.h),
+            const PurchasesCardWidget(),
+            Gap(10.h),
+            const BankCardWidget(),
+            Gap(14.h),
+            _buildErpGroupedCard(
+              context,
+              items: [
+                _ErpMenuItem(
+                  icon: Icons.description_outlined,
+                  accent: const Color(0xFF0891B2),
+                  title: _t(
+                    'الفاتورة المبدئية الغير رسمية',
+                    'Unofficial Preliminary Invoice',
+                  ),
+                  subtitle: _t(
+                    'عرض الفواتير المبدئية الغير رسمية',
+                    'View unofficial preliminary invoices',
+                  ),
+                  onTap: () => _openWebPage(
+                    InAppWebLinks.preliminaryInvoicesUnofficial,
+                    _t(
+                      'الفاتورة المبدئية الغير رسمية',
+                      'Unofficial Preliminary Invoice',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (showInvoices) Gap(20.h),
+          ],
 
-          _buildSectionTitle(
-            context,
-            title: _t('المشتريات والشركاء', 'Purchases & Partners'),
-          ),
+          if (showInvoices) ...[
+            _buildSectionTitle(
+              context,
+              title: _t('المشتريات والشركاء', 'Purchases & Partners'),
+            ),
           Gap(10.h),
           _buildErpGroupedCard(
             context,
@@ -359,7 +402,141 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
                   ),
                 ),
               ),
+              _ErpMenuItem(
+                icon: Icons.menu_book_rounded,
+                accent: const Color(0xFF2563EB),
+                title: _t(
+                  'اليومية العامة بالاعتماد',
+                  'General Journal with Approval',
+                ),
+                subtitle: _t(
+                  'تحرير واعتماد قيود اليومية العامة',
+                  'Edit & approve general journal entries',
+                ),
+                onTap: () => _openWebPage(
+                  InAppWebLinks.generalJournalWithApproval,
+                  _t(
+                    'اليومية العامة بالاعتماد',
+                    'General Journal with Approval',
+                  ),
+                ),
+              ),
+              _ErpMenuItem(
+                icon: Icons.south_west_rounded,
+                accent: const Color(0xFF059669),
+                title: _t(
+                  'سندات القبض بمراكز بالاعتماد',
+                  'Receipt Vouchers (Cost Centers) with Approval',
+                ),
+                subtitle: _t(
+                  'سندات القبض المرتبطة بمراكز التكلفة والاعتماد',
+                  'Cost-center receipt vouchers with approval',
+                ),
+                onTap: () => _openWebPage(
+                  InAppWebLinks.receiptVoucherWithApproval,
+                  _t(
+                    'سندات القبض بمراكز بالاعتماد',
+                    'Receipt Vouchers (Cost Centers) with Approval',
+                  ),
+                ),
+              ),
+              _ErpMenuItem(
+                icon: Icons.north_east_rounded,
+                accent: const Color(0xFFD97706),
+                title: _t(
+                  'سندات الدفع بمراكز بالاعتماد',
+                  'Payment Vouchers (Cost Centers) with Approval',
+                ),
+                subtitle: _t(
+                  'سندات الدفع المرتبطة بمراكز التكلفة والاعتماد',
+                  'Cost-center payment vouchers with approval',
+                ),
+                onTap: () => _openWebPage(
+                  InAppWebLinks.paymentVoucherWithApproval,
+                  _t(
+                    'سندات الدفع بمراكز بالاعتماد',
+                    'Payment Vouchers (Cost Centers) with Approval',
+                  ),
+                ),
+              ),
             ],
+          ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModeHeader(BuildContext context) {
+    final isMovements =
+        widget.sectionMode == AccountingSectionMode.dailyMovements;
+    final primary = AppColor.primaryColor(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
+      decoration: BoxDecoration(
+        color: AppColor.cardColor(context),
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: AppColor.borderColor(context).withValues(
+            alpha: isDark ? 0.6 : 0.85,
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42.r,
+            height: 42.r,
+            decoration: BoxDecoration(
+              color: primary.withValues(alpha: isDark ? 0.18 : 0.1),
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            child: Icon(
+              isMovements
+                  ? Icons.account_balance_wallet_rounded
+                  : Icons.receipt_long_rounded,
+              size: 21.r,
+              color: primary,
+            ),
+          ),
+          Gap(12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isMovements
+                      ? _t('الحركة اليومية', 'Daily Movements')
+                      : _t('الفواتير اليومية', 'Daily Invoices'),
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w800,
+                    color: AppColor.titleFormFiledColor(context),
+                    fontFamily: 'Tajawal',
+                  ),
+                ),
+                Gap(2.h),
+                Text(
+                  isMovements
+                      ? _t(
+                          'الإجراءات السريعة، المشتريات، والبنوك',
+                          'Quick actions, purchases & banking',
+                        )
+                      : _t(
+                          'المشتريات، الشركاء، المصروفات، والضرائب',
+                          'Purchases, partners, expenses & tax',
+                        ),
+                  style: TextStyle(
+                    fontSize: 11.5.sp,
+                    fontWeight: FontWeight.w500,
+                    color: AppColor.darkTextColor(context),
+                    fontFamily: 'Tajawal',
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -387,12 +564,6 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
         color: const Color(0xFF2563EB),
         label: _t('قيد يومية', 'Journal'),
         onTap: _openGeneralJournal,
-      ),
-      (
-        icon: Icons.qr_code_2_rounded,
-        color: const Color(0xFF7C3AED),
-        label: _t('فاتورة ضريبية', 'Tax Invoice'),
-        onTap: _openTaxInvoice,
       ),
     ];
 

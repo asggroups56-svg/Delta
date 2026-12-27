@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
+import 'package:my_template/features/reports/presentation/view/screen/tax_invoice_webview_screen.dart';
 
 import 'accounting_ui.dart';
 import 'upload_invoice_bottom_sheet_widget.dart';
@@ -37,13 +38,17 @@ class PurchasesCardWidget extends StatelessWidget {
                   Expanded(
                     child: _purchaseAction(
                       context,
-                      accent: _accent,
-                      icon: Icons.receipt_long_rounded,
-                      title: AppLocaleKey.createVendorBill.tr(),
+                      accent: const Color(0xFF7C3AED),
+                      icon: Icons.qr_code_2_rounded,
+                      title: isArabic ? 'الفاتورة الضريبية' : 'Tax Invoice',
                       subtitle: isArabic
-                          ? 'أدخل فاتورة المورد يدوياً'
-                          : 'Enter a vendor bill manually',
-                      onTap: () => VendorBillBottomSheetWidget.show(context),
+                          ? 'إصدار وعرض الفواتير الضريبية'
+                          : 'Issue & view tax invoices',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const TaxInvoiceWebViewScreen(),
+                        ),
+                      ),
                     ),
                   ),
                   Padding(

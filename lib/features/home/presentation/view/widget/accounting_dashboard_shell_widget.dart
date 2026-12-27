@@ -3,7 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:my_template/features/home/presentation/view/screen/accounting_dashboard_screen.dart';
 
 class AccountingDashboardShell extends StatefulWidget {
-  const AccountingDashboardShell({super.key});
+  final AccountingSectionMode sectionMode;
+
+  const AccountingDashboardShell({
+    super.key,
+    this.sectionMode = AccountingSectionMode.all,
+  });
 
   @override
   State<AccountingDashboardShell> createState() =>
@@ -22,6 +27,7 @@ class _AccountingDashboardShellState extends State<AccountingDashboardShell> {
     return AccountingDashboardScreen(
       embeddedInShell: true,
       onToggleLanguage: _toggleLanguage,
+      sectionMode: widget.sectionMode,
     );
   }
 }

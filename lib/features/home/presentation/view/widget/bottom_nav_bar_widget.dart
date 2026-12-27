@@ -21,28 +21,28 @@ class BottomNavBarWidget extends StatelessWidget {
       labelEn: 'Home',
     ),
     NavItemData(
+      icon: Icons.business_rounded,
+      inactiveIcon: Icons.business_outlined,
+      labelAr: 'المنشأة',
+      labelEn: 'Profile',
+    ),
+    NavItemData(
       icon: Icons.account_balance_wallet_rounded,
       inactiveIcon: Icons.account_balance_wallet_outlined,
-      labelAr: 'المالية',
-      labelEn: 'Finance',
+      labelAr: 'الحركة اليومية',
+      labelEn: 'Daily',
+    ),
+    NavItemData(
+      icon: Icons.receipt_long_rounded,
+      inactiveIcon: Icons.receipt_long_outlined,
+      labelAr: 'الفواتير اليومية',
+      labelEn: 'Invoices',
     ),
     NavItemData(
       icon: Icons.analytics_rounded,
       inactiveIcon: Icons.analytics_outlined,
       labelAr: 'التقارير',
       labelEn: 'Reports',
-    ),
-    NavItemData(
-      icon: Icons.account_tree_rounded,
-      inactiveIcon: Icons.account_tree_outlined,
-      labelAr: 'الشجرات',
-      labelEn: 'Trees',
-    ),
-    NavItemData(
-      icon: Icons.person_rounded,
-      inactiveIcon: Icons.person_outline_rounded,
-      labelAr: 'المنشاه',
-      labelEn: 'Profile',
     ),
   ];
 

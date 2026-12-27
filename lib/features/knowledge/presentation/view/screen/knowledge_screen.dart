@@ -84,11 +84,6 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildTopBar(context),
-              Gap(12.h),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: _buildQuickAccess(context),
-              ),
               Gap(16.h),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -179,12 +174,37 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
               ],
             ),
             child: Icon(
-              Icons.auto_stories_rounded,
+              Icons.account_tree_rounded,
               size: 19.r,
               color: Colors.white,
             ),
           ),
           Gap(11.w),
+          if (Navigator.of(context).canPop()) ...[
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => Navigator.of(context).maybePop(),
+                borderRadius: BorderRadius.circular(10.r),
+                child: Container(
+                  padding: EdgeInsets.all(8.r),
+                  decoration: BoxDecoration(
+                    color: AppColor.cardSurfaceColor(context),
+                    borderRadius: BorderRadius.circular(10.r),
+                    border: Border.all(color: AppColor.borderColor(context)),
+                  ),
+                  child: Icon(
+                    _isAr
+                        ? Icons.arrow_forward_ios_rounded
+                        : Icons.arrow_back_ios_new_rounded,
+                    size: 15.r,
+                    color: AppColor.titleFormFiledColor(context),
+                  ),
+                ),
+              ),
+            ),
+            Gap(10.w),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

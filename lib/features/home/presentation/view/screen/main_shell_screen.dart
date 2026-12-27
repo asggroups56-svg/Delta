@@ -10,12 +10,12 @@ import 'package:my_template/core/utils/navigator_methods.dart';
 import 'package:my_template/features/auth/presentation/view/cubit/auth_cubit.dart';
 import 'package:my_template/features/company/presentation/view/cubit/company_cubit.dart';
 import 'package:my_template/features/company/presentation/view/screen/company_profile_screen.dart';
+import 'package:my_template/features/home/presentation/view/screen/accounting_dashboard_screen.dart';
 import 'package:my_template/features/home/presentation/view/screen/home_screen.dart';
 import 'package:my_template/features/home/presentation/view/widget/accounting_dashboard_shell_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/ai_chat_bottom_sheet_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/aipulsing_fab_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/bottom_nav_bar_widget.dart';
-import 'package:my_template/features/knowledge/presentation/view/screen/knowledge_screen.dart';
 import 'package:my_template/features/reports/presentation/view/screen/reports_screen.dart';
 class MainShellScreen extends StatefulWidget {
   const MainShellScreen({super.key});
@@ -119,9 +119,6 @@ class _MainShellScreenState extends State<MainShellScreen>
           onToggleLanguage: _toggleLanguage,
         ),
       ),
-      const AccountingDashboardShell(),
-      const ReportsScreen(),
-      const KnowledgeScreen(),
       BlocProvider<CompanyCubit>.value(
         value: _profileCompanyCubit!,
         child: CompanyProfileScreen(
@@ -129,6 +126,13 @@ class _MainShellScreenState extends State<MainShellScreen>
           onToggleLanguage: _toggleLanguage,
         ),
       ),
+      const AccountingDashboardShell(
+        sectionMode: AccountingSectionMode.dailyMovements,
+      ),
+      const AccountingDashboardShell(
+        sectionMode: AccountingSectionMode.dailyInvoices,
+      ),
+      const ReportsScreen(),
     ];
 
     return Scaffold(
@@ -142,11 +146,11 @@ class _MainShellScreenState extends State<MainShellScreen>
           ),
 
           // ── Floating AI Pill FAB ─────────────────────────────────
-          Positioned(
-            bottom: 20.h,
-            right: 20.w,
-            child: AiPulsingFab(onTap: _openAiChat),
-          ),
+          // Positioned(
+          //   bottom: 20.h,
+          //   right: 20.w,
+          //   child: AiPulsingFab(onTap: _openAiChat),
+          // ),
         ],
       ),
       bottomNavigationBar: BottomNavBarWidget(
