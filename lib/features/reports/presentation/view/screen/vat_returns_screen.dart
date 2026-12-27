@@ -17,7 +17,6 @@ class VatReturnsScreen extends StatefulWidget {
   @override
   State<VatReturnsScreen> createState() => _VatReturnsScreenState();
 }
-
 class _VatReturnsScreenState extends State<VatReturnsScreen> {
   static const int _pageSize = 10;
 

@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:my_template/core/routes/routes_name.dart';
@@ -8,6 +9,8 @@ import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
 import 'package:my_template/core/utils/navigator_methods.dart';
 import 'package:my_template/features/auth/presentation/view/cubit/auth_cubit.dart';
+import 'package:my_template/features/company/presentation/view/cubit/company_cubit.dart';
+import 'package:my_template/features/company/presentation/view/cubit/company_state.dart';
 import 'package:my_template/features/home/presentation/view/widget/ai_chat_bottom_sheet_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/ai_fab_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/annual_financial_overview_widget.dart';
@@ -84,11 +87,22 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // 1. الهيدر
-              DashboardTopHeaderWidget(
-                title: AppLocaleKey.dashboardLabel.tr(),
-                subtitle: 'Delta ERP Enterprise',
-                onToggleLanguage: _toggleLanguage,
-                onOpenDrawer: () => _scaffoldKey.currentState?.openDrawer(),
+              BlocBuilder<CompanyCubit, CompanyState>(
+                builder: (context, state) {
+                  final company = state.status.isSuccess
+                      ? state.status.data?.first
+                      : null;
+                  final companyName = company?.companyName?.trim();
+                  return DashboardTopHeaderWidget(
+                    title: AppLocaleKey.dashboardLabel.tr(),
+                    subtitle: (companyName != null && companyName.isNotEmpty)
+                        ? companyName
+                        : 'Delta ERP Enterprise',
+                    onToggleLanguage: _toggleLanguage,
+                    onOpenDrawer: () =>
+                        _scaffoldKey.currentState?.openDrawer(),
+                  );
+                },
               ),
 
               Gap(10.h),

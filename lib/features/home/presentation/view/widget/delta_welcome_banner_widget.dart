@@ -52,9 +52,12 @@ class _DeltaWelcomeBannerContent extends StatelessWidget {
             ? state.status.data?.first
             : null;
 
-        final dbName = (rawDb != null && rawDb.trim().isNotEmpty)
-            ? rawDb.trim()
-            : (company?.companyName ?? 'Delta_DB');
+        final companyName = company?.companyName?.trim();
+        final dbName = (companyName != null && companyName.isNotEmpty)
+            ? companyName
+            : ((rawDb != null && rawDb.trim().isNotEmpty)
+                ? rawDb.trim()
+                : 'Delta_DB');
 
         final journalConfig = company?.deltaconfig ?? '1';
         final isJrlUpdated = company?.jrlUpdate == 1;
@@ -194,10 +197,7 @@ class _DeltaWelcomeBannerContent extends StatelessWidget {
                             value: journalValue,
                           ),
                           _divider(),
-                          _statCell(
-                            label: isArabic ? 'قاعدة البيانات' : 'Database',
-                            value: dbName,
-                          ),
+                          
                         ],
                       ),
                     ],
