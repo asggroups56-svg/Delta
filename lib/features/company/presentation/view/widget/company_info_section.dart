@@ -86,7 +86,9 @@ class _CompanyInfoSectionState extends State<CompanyInfoSection>
         border: Border.all(color: AppColor.borderColor(context)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: AppColor.titleFormFiledColor(
+              context,
+            ).withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -133,7 +135,6 @@ class _CompanyInfoSectionState extends State<CompanyInfoSection>
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w800,
                           color: AppColor.titleFormFiledColor(context),
-                          fontFamily: 'Tajawal',
                         ),
                       ),
                     ),

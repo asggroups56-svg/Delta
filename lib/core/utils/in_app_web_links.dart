@@ -37,4 +37,16 @@ class InAppWebLinks {
   static final Uri preliminaryInvoicesUnofficial = Uri.parse(
     'https://asg-delta.com:5002/SalPurcHead/PreliminaryInvoicesIndex',
   );
+  static final Uri taxableExpensesWithApproval = Uri.parse(
+    'https://asg-delta.com:5002/CashVoucher/Edit?voucherType=3&withApproval=true',
+  );
+  static final Uri journalPosting = Uri.parse(
+    'https://asg-delta.com:5002/PeriodicPreparation/JournalPosting',
+  );
+  static final Uri cancelPosting = Uri.parse(
+    'https://asg-delta.com:5002/PeriodicPreparation/CancelPosting',
+  );
+  static final Uri trialBalanceSetup = Uri.parse(
+    'https://asg-delta.com:5002/PeriodicPreparation/TrialBalanceSetup',
+  );
 }

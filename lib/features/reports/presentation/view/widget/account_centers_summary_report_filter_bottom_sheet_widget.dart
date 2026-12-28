@@ -179,9 +179,9 @@ class _AccountCentersSummaryReportFilterBottomSheetWidgetState
     return Container(
       constraints: BoxConstraints(maxHeight: 0.9.sh),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.scaffoldColor(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-        border: Border.all(color: AppColor.borderColor(context)),
+        border: Border(top: BorderSide(color: AppColor.borderColor(context))),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -216,7 +216,6 @@ class _AccountCentersSummaryReportFilterBottomSheetWidgetState
                   style: TextStyle(
                     color: foreground.withValues(alpha: 0.55),
                     fontSize: 10.sp,
-                    fontFamily: 'monospace',
                   ),
                 ),
               ],
@@ -383,8 +382,8 @@ class _AccountCentersSummaryReportFilterBottomSheetWidgetState
               width: double.infinity,
               child: FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: accent,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColor.primaryColor(context),
+                  foregroundColor: Theme.of(context).brightness == Brightness.dark ? AppColor.darkBackground : Colors.white,
                   padding: EdgeInsets.symmetric(vertical: 13.h),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),
@@ -400,14 +399,29 @@ class _AccountCentersSummaryReportFilterBottomSheetWidgetState
     );
   }
 
-  Widget _sectionTitle(String title, Color color) => Text(
-    title,
-    style: AppTextStyle.formTitleStyle(
-      context,
-    ).copyWith(color: color, fontWeight: FontWeight.w600, fontSize: 13.sp),
+  Widget _sectionTitle(String title, Color color) => Row(
+    children: [
+      Container(
+        width: 3.5.w,
+        height: 16.h,
+        decoration: BoxDecoration(
+          color: AppColor.primaryColor(context),
+          borderRadius: BorderRadius.circular(4.r),
+        ),
+      ),
+      Gap(8.w),
+      Expanded(
+        child: Text(
+          title,
+          style: AppTextStyle.formTitleStyle(
+            context,
+          ).copyWith(color: color, fontWeight: FontWeight.w800, fontSize: 13.5.sp),
+        ),
+      ),
+    ],
   );
 
-  Widget _dateTimeField({
+Widget _dateTimeField({
     required String label,
     required DateTime? value,
     required VoidCallback onTap,

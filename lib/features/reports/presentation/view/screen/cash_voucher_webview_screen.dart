@@ -101,7 +101,10 @@ class _CashVoucherWebViewScreenState extends State<CashVoucherWebViewScreen> {
       body: SafeArea(
         top: false,
         child: InAppWebView(
-          uri: CashVoucherWebViewScreen.buildVoucherUri(widget.voucherType),
+          uri: InAppWebView.withTokenQuery(
+            CashVoucherWebViewScreen.buildVoucherUri(widget.voucherType),
+            token,
+          ),
           handle: _webViewHandle,
           headers: {if (token.isNotEmpty) 'Authorization': 'Bearer $token'},
           onDownload: (context, file, suggestedName) async {

@@ -50,7 +50,7 @@ class _OperationTracingReportFilterBottomSheetWidgetState extends State<Operatio
   @override
   Widget build(BuildContext context) {
     final foreground = AppColor.titleFormFiledColor(context);
-    return Container(constraints: BoxConstraints(maxHeight: 0.9.sh), decoration: BoxDecoration(color: AppColor.cardColor(context), borderRadius: BorderRadius.vertical(top: Radius.circular(24.r))), child: SafeArea(top: false, child: Padding(padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom), child: Column(mainAxisSize: MainAxisSize.min, children: [
+    return Container(constraints: BoxConstraints(maxHeight: 0.9.sh), decoration: BoxDecoration(color: AppColor.scaffoldColor(context), borderRadius: BorderRadius.vertical(top: Radius.circular(24.r))), child: SafeArea(top: false, child: Padding(padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom), child: Column(mainAxisSize: MainAxisSize.min, children: [
       Padding(padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 12.h), child: Row(children: [Expanded(child: Text(widget.title, style: TextStyle(color: foreground, fontSize: 18.sp, fontWeight: FontWeight.bold))), IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded))])),
       Flexible(child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 16.h), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(_isArabic ? 'نطاق القيود' : 'Entry range', style: TextStyle(color: foreground, fontSize: 13.sp, fontWeight: FontWeight.w600)), Gap(8.h),

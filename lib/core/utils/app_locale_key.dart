@@ -425,7 +425,7 @@ class AppLocaleKey {
   static const String kbPopular = 'kbPopular';
   static const String kbNew = 'kbNew';
   static const String kbRecentlyUpdated = 'kbRecentlyUpdated';
- 
+
   static const loginUsername = 'login_username';
   static const loginUsernameHint = 'login_username_hint';
   static const loginUsernameRequired = 'login_username_required';
@@ -440,7 +440,26 @@ class AppLocaleKey {
   static const loginDemoAccount = 'login_demo_account';
   static const loginWelcomeBack = 'login_welcome_back';
 
+  static const loginPassword = 'login_password';
+  static const loginTenantId = 'login_tenant_id';
+  static const loginWelcomeTitle = 'login_welcome_title';
+  static const loginAppTagline = 'login_app_tagline';
+  static const loginOrganizationAccount = 'login_organization_account';
+  static const loginDemoTab = 'login_demo_tab';
+  static const loginWorkspaceSelected = 'login_workspace_selected';
+  static const loginChange = 'login_change';
+  static const loginEncryptedConnection = 'login_encrypted_connection';
+  static const loginBiometric = 'login_biometric';
+  static const loginDemoButton = 'login_demo_button';
+
   static const loginChangeWorkspace = 'login_change_workspace';
+  static const workspaceTitle = 'workspace_title';
+  static const workspaceSubtitle = 'workspace_subtitle';
+  static const workspaceChooseTitle = 'workspace_choose_title';
+  static const workspaceChooseSubtitle = 'workspace_choose_subtitle';
+  static const workspaceSectionsCount = 'workspace_sections_count';
+  static const workspaceChooseError = 'workspace_choose_error';
+  static const workspaceContinue = 'workspace_continue';
   static const brandingStatus = 'branding_status';
   static const brandingTitle = 'branding_title';
   static const brandingDescription = 'branding_description';
@@ -453,4 +472,160 @@ class AppLocaleKey {
   static const brandingEncryption = 'branding_encryption';
   static const brandingSupport = 'branding_support';
 
+  // ── ERP Dark Screens ──────────────────────────────────────────────────────
+  static const String erpNavHome = 'erpNavHome';
+  static const String erpNavCompany = 'erpNavCompany';
+  static const String erpNavDailyMovement = 'erpNavDailyMovement';
+  static const String erpNavDailyInvoices = 'erpNavDailyInvoices';
+  static const String erpNavReports = 'erpNavReports';
+  static const String erpRefresh = 'erpRefresh';
+  static const String erpExport = 'erpExport';
+  static const String erpReportsCount = 'erpReportsCount';
+  static const String erpDailyMovementTitle = 'erpDailyMovementTitle';
+  static const String erpDailyMovementSubtitle = 'erpDailyMovementSubtitle';
+  static const String erpQuickActionsTitle = 'erpQuickActionsTitle';
+  static const String erpReceiptVoucher = 'erpReceiptVoucher';
+  static const String erpPaymentVoucher = 'erpPaymentVoucher';
+  static const String erpJournalEntry = 'erpJournalEntry';
+  static const String erpCoreModules = 'erpCoreModules';
+  static const String erpPurchasesDescription = 'erpPurchasesDescription';
+  static const String erpTaxInvoice = 'erpTaxInvoice';
+  static const String erpTaxInvoiceDesc = 'erpTaxInvoiceDesc';
+  static const String erpUploadInvoice = 'erpUploadInvoice';
+  static const String erpUploadInvoiceDesc = 'erpUploadInvoiceDesc';
+  static const String erpPreliminaryInvoiceApproval =
+      'erpPreliminaryInvoiceApproval';
+  static const String erpPreliminaryInvoiceApprovalDesc =
+      'erpPreliminaryInvoiceApprovalDesc';
+  static const String erpInvoiceAiBanner = 'erpInvoiceAiBanner';
+  static const String erpBankSubtitle = 'erpBankSubtitle';
+  static const String erpBankSaadRajhi = 'erpBankSaadRajhi';
+  static const String erpBankAlAhliHumaid = 'erpBankAlAhliHumaid';
+  static const String erpAccountNumberPattern = 'erpAccountNumberPattern';
+  static const String erpDailyInvoicesTitle = 'erpDailyInvoicesTitle';
+  static const String erpDailyInvoicesSubtitle = 'erpDailyInvoicesSubtitle';
+  static const String erpGroupPurchasesPartners = 'erpGroupPurchasesPartners';
+  static const String erpGroupExpensesTax = 'erpGroupExpensesTax';
+  static const String erpTaxPurchases = 'erpTaxPurchases';
+  static const String erpTaxPurchasesDesc = 'erpTaxPurchasesDesc';
+  static const String erpPreliminaryInvoices = 'erpPreliminaryInvoices';
+  static const String erpPreliminaryInvoicesDesc = 'erpPreliminaryInvoicesDesc';
+  static const String erpCustomers = 'erpCustomers';
+  static const String erpCustomersDesc = 'erpCustomersDesc';
+  static const String erpSupplierMovements = 'erpSupplierMovements';
+  static const String erpSupplierMovementsDesc = 'erpSupplierMovementsDesc';
+  static const String erpTaxableExpenses = 'erpTaxableExpenses';
+  static const String erpTaxableExpensesDesc = 'erpTaxableExpensesDesc';
+  static const String erpTaxReturns = 'erpTaxReturns';
+  static const String erpTaxReturnsDesc = 'erpTaxReturnsDesc';
+  static const String erpTaxReturn = 'erpTaxReturn';
+  static const String erpTaxReturnDesc = 'erpTaxReturnDesc';
+  static const String erpWithdrawDepositing = 'erpWithdrawDepositing';
+  static const String erpWithdrawDepositingDesc = 'erpWithdrawDepositingDesc';
+  static const String erpCheckSigning = 'erpCheckSigning';
+  static const String erpCheckSigningDesc = 'erpCheckSigningDesc';
+  static const String erpGeneralJournalWithApproval =
+      'erpGeneralJournalWithApproval';
+  static const String erpGeneralJournalWithApprovalDesc =
+      'erpGeneralJournalWithApprovalDesc';
+  static const String erpReceiptVoucherWithApproval =
+      'erpReceiptVoucherWithApproval';
+  static const String erpReceiptVoucherWithApprovalDesc =
+      'erpReceiptVoucherWithApprovalDesc';
+  static const String erpPaymentVoucherWithApproval =
+      'erpPaymentVoucherWithApproval';
+  static const String erpPaymentVoucherWithApprovalDesc =
+      'erpPaymentVoucherWithApprovalDesc';
+  static const String erpTaxableExpensesWithApproval =
+      'erpTaxableExpensesWithApproval';
+  static const String erpTaxableExpensesWithApprovalDesc =
+      'erpTaxableExpensesWithApprovalDesc';
+  static const String erpPeriodicPreparation = 'erpPeriodicPreparation';
+  static const String erpJournalPosting = 'erpJournalPosting';
+  static const String erpJournalPostingDesc = 'erpJournalPostingDesc';
+  static const String erpCancelPosting = 'erpCancelPosting';
+  static const String erpCancelPostingDesc = 'erpCancelPostingDesc';
+  static const String erpTrialBalanceSetup = 'erpTrialBalanceSetup';
+  static const String erpTrialBalanceSetupDesc = 'erpTrialBalanceSetupDesc';
+  static const String erpReportsOverline = 'erpReportsOverline';
+  static const String erpReportsTitle = 'erpReportsTitle';
+  static const String erpReportsMetric = 'erpReportsMetric';
+  static const String erpCategoriesMetric = 'erpCategoriesMetric';
+  static const String erpSearchReportsHint = 'erpSearchReportsHint';
+  static const String erpSearchNoResultsTitle = 'erpSearchNoResultsTitle';
+  static const String erpSearchNoResultsSubtitle = 'erpSearchNoResultsSubtitle';
+  static const String erpDownloadReport = 'erpDownloadReport';
+  static const String erpReportsCatAccounts = 'erpReportsCatAccounts';
+  static const String erpReportsCatCostCenters = 'erpReportsCatCostCenters';
+  static const String erpReportsCatAccountComparisons =
+      'erpReportsCatAccountComparisons';
+  static const String erpReportsCatCentersComparison =
+      'erpReportsCatCentersComparison';
+  static const String erpReportsCatAccountCentersComparison =
+      'erpReportsCatAccountCentersComparison';
+  static const String erpReportsCatJournal = 'erpReportsCatJournal';
+  static const String erpReportsCatActivity = 'erpReportsCatActivity';
+  static const String erpReportsCatCashVouchers = 'erpReportsCatCashVouchers';
+  static const String erpReportsCatMaster = 'erpReportsCatMaster';
+  static const String erpReportsCatLedger = 'erpReportsCatLedger';
+  static const String erpReportsCatTrialBalance = 'erpReportsCatTrialBalance';
+  static const String erpReportsCatConcluding = 'erpReportsCatConcluding';
+  static const String erpReportsCatOperations = 'erpReportsCatOperations';
+  static const String erpReportsCatTax = 'erpReportsCatTax';
+  static const String erpReportsCatAdditional = 'erpReportsCatAdditional';
+  static const String erpCompanyProfileTitle = 'erpCompanyProfileTitle';
+  static const String erpCompanyProfileSubtitle = 'erpCompanyProfileSubtitle';
+  static const String erpCompanyName = 'erpCompanyName';
+  static const String erpCompanyNameEn = 'erpCompanyNameEn';
+  static const String erpCompanyLocation = 'erpCompanyLocation';
+  static const String erpChipCr = 'erpChipCr';
+  static const String erpChipVat = 'erpChipVat';
+  static const String erpChipConfig = 'erpChipConfig';
+  static const String erpStatFiscalYear = 'erpStatFiscalYear';
+  static const String erpStatFiscalYearEnds = 'erpStatFiscalYearEnds';
+  static const String erpStatCurrency = 'erpStatCurrency';
+  static const String erpCurrencySar = 'erpCurrencySar';
+  static const String erpCurrencyFraction = 'erpCurrencyFraction';
+  static const String erpStatTaxRate = 'erpStatTaxRate';
+  static const String erpStatTaxPrevious = 'erpStatTaxPrevious';
+  static const String erpSectionFiscalYear = 'erpSectionFiscalYear';
+  static const String erpSectionJournalSettings = 'erpSectionJournalSettings';
+  static const String erpSectionNationalAddress = 'erpSectionNationalAddress';
+  static const String erpSectionTaxCommercial = 'erpSectionTaxCommercial';
+  static const String erpFiscalYearStart = 'erpFiscalYearStart';
+  static const String erpFiscalYearEnd = 'erpFiscalYearEnd';
+  static const String erpFiscalYearMonths = 'erpFiscalYearMonths';
+  static const String erpValueMonths = 'erpValueMonths';
+  static const String erpJournalCurrency = 'erpJournalCurrency';
+  static const String erpJournalFraction = 'erpJournalFraction';
+  static const String erpJournalAutoUpdate = 'erpJournalAutoUpdate';
+  static const String erpJournalCostCenters = 'erpJournalCostCenters';
+  static const String erpJournalCostCentersValue = 'erpJournalCostCentersValue';
+  static const String erpJournalConfigId = 'erpJournalConfigId';
+  static const String erpEnabled = 'erpEnabled';
+  static const String erpDisabled = 'erpDisabled';
+  static const String erpAddressCity = 'erpAddressCity';
+  static const String erpAddressCountry = 'erpAddressCountry';
+  static const String erpAddressDistrict = 'erpAddressDistrict';
+  static const String erpAddressStreet = 'erpAddressStreet';
+  static const String erpAddressBuilding = 'erpAddressBuilding';
+  static const String erpAddressPostal = 'erpAddressPostal';
+  static const String erpAddressExtra = 'erpAddressExtra';
+  static const String erpContactPhone = 'erpContactPhone';
+  static const String erpContactEmail = 'erpContactEmail';
+  static const String erpTaxNumber = 'erpTaxNumber';
+  static const String erpCommercialRegistration = 'erpCommercialRegistration';
+  static const String erpTaxRateLabel = 'erpTaxRateLabel';
+  static const String erpPreviousTaxRate = 'erpPreviousTaxRate';
+  static const String erpTaxPeriod = 'erpTaxPeriod';
+  static const String erpTaxPeriodQuarterly = 'erpTaxPeriodQuarterly';
+  static const String erpCityRiyadh = 'erpCityRiyadh';
+  static const String erpCountrySaudi = 'erpCountrySaudi';
+  static const String erpDistrictAlOlaya = 'erpDistrictAlOlaya';
+  static const String erpStreetKingFahd = 'erpStreetKingFahd';
+  static const String erpExportFormatsTooltip = 'erpExportFormatsTooltip';
+  static const String erpReportCodePattern = 'erpReportCodePattern';
+  static const String erpFormatExcel = 'erpFormatExcel';
+  static const String erpFormatWord = 'erpFormatWord';
+  static const String erpFormatExcelPro = 'erpFormatExcelPro';
 }

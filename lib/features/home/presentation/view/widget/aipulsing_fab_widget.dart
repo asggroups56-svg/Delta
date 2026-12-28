@@ -86,7 +86,6 @@ class _AiPulsingFabState extends State<AiPulsingFab>
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w800,
                   color: AppColor.whiteColor(context),
-                  fontFamily: 'Tajawal',
                   letterSpacing: 0.5,
                 ),
               ),

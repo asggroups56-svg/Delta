@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-
 import '../extension/context_extension.dart';
 import 'app_colors.dart';
+import 'app_font.dart';
 import 'app_text_style.dart';
 import 'app_theme.dart';
 
@@ -11,21 +11,23 @@ ThemeData appThemeData(BuildContext context) {
     light: Brightness.light,
     dark: Brightness.dark,
   );
+  final baseTheme = brightness == Brightness.dark
+      ? ThemeData(brightness: Brightness.dark, fontFamily: AppFont.family)
+      : ThemeData(brightness: Brightness.light, fontFamily: AppFont.family);
   final primaryTextColor = AppColor.titleFormFiledColor(context);
   final secondaryTextColor = AppColor.darkTextColor(context);
-
-  return ThemeData(
+  return baseTheme.copyWith(
     primaryColor: AppColor.primaryColor(context),
     visualDensity: VisualDensity.adaptivePlatformDensity,
     useMaterial3: false,
     hintColor: AppColor.hintColor(context),
     brightness: brightness,
-    textTheme: ThemeData(brightness: brightness).textTheme.apply(
+    textTheme: baseTheme.textTheme.apply(
       bodyColor: primaryTextColor,
       displayColor: primaryTextColor,
       fontFamily: context.fontFamily(),
     ),
-    primaryTextTheme: ThemeData(brightness: brightness).primaryTextTheme.apply(
+    primaryTextTheme: baseTheme.primaryTextTheme.apply(
       bodyColor: primaryTextColor,
       displayColor: primaryTextColor,
       fontFamily: context.fontFamily(),
@@ -38,18 +40,63 @@ ThemeData appThemeData(BuildContext context) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColor.textFormFillColor(context),
+      fillColor: brightness == Brightness.dark
+          ? AppColor.darkSurfaceVariant
+          : AppColor.textFormFillColor(context),
       hintStyle: TextStyle(color: AppColor.hintColor(context)),
       labelStyle: TextStyle(color: secondaryTextColor),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       enabledBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: AppColor.textFormBorderColor(context)),
+        borderRadius: BorderRadius.circular(11),
+        borderSide: BorderSide(color: AppColor.borderColor(context)),
       ),
       focusedBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: AppColor.primaryColor(context)),
+        borderRadius: BorderRadius.circular(11),
+        borderSide: BorderSide(
+          color: AppColor.primaryColor(context),
+          width: 1.2,
+        ),
+      ),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(11),
+        borderSide: BorderSide(color: AppColor.borderColor(context)),
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        elevation: 0,
+        backgroundColor: AppColor.primaryColor(context),
+        foregroundColor: brightness == Brightness.dark
+            ? AppColor.darkBackground
+            : Colors.white,
+        minimumSize: const Size(0, 48),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(13),
+        ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        backgroundColor: AppColor.cardColor(context),
+        foregroundColor: primaryTextColor,
+        side: BorderSide(color: AppColor.borderColor(context)),
+        minimumSize: const Size(0, 48),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(13),
+        ),
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: AppColor.cardColor(context),
+      backgroundColor: AppColor.scaffoldColor(context),
+      modalBackgroundColor: AppColor.scaffoldColor(context),
+      surfaceTintColor: Colors.transparent,
+      clipBehavior: Clip.antiAlias,
+      modalBarrierColor: Colors.black.withValues(alpha: 0.6),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      dragHandleColor: secondaryTextColor.withValues(alpha: 0.35),
+      dragHandleSize: const Size(40, 4),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: AppColor.cardColor(context),
@@ -60,6 +107,10 @@ ThemeData appThemeData(BuildContext context) {
       secondary: AppColor.secondAppColor(context),
       surface: AppColor.cardColor(context),
       onSurface: primaryTextColor,
+      onPrimary: AppColor.buttonTextColor(context),
+      error: AppColor.erpRed(context),
+      onError: AppColor.buttonTextColor(context),
+      outline: AppColor.borderColor(context),
       brightness: brightness,
     ),
     appBarTheme: AppBarTheme(
@@ -70,7 +121,6 @@ ThemeData appThemeData(BuildContext context) {
       foregroundColor: AppColor.appBarTextColor(context),
     ),
     scaffoldBackgroundColor: AppColor.scaffoldColor(context),
-    fontFamily: context.fontFamily(),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: AppColor.primaryColor(context),
       selectionColor: AppColor.primaryColor(context).withValues(alpha: 0.25),

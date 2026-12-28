@@ -123,7 +123,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                 fontSize: 15.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColor.titleFormFiledColor(context),
-                fontFamily: 'Tajawal',
               ),
             ),
           ],
@@ -138,7 +137,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                 fontSize: 12.sp,
                 color: AppColor.darkTextColor(context),
                 height: 1.5,
-                fontFamily: 'Tajawal',
               ),
             ),
             Gap(16.h),
@@ -163,7 +161,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                       style: TextStyle(
                         fontSize: 11.sp,
                         color: AppColor.cyanLight,
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                   ),
@@ -184,7 +181,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                 color: AppColor.cyanLight,
                 fontWeight: FontWeight.bold,
                 fontSize: 13.sp,
-                fontFamily: 'Tajawal',
               ),
             ),
           ),
@@ -314,7 +310,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                 style: TextStyle(
                   fontSize: 11.5.sp,
                   color: Colors.white.withValues(alpha: 0.6),
-                  fontFamily: 'Tajawal',
                 ),
               ),
               Gap(4.h),
@@ -329,7 +324,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                       fontWeight: FontWeight.w900,
                       color: Colors.white,
                       letterSpacing: 0.5,
-                      fontFamily: 'Tajawal',
                     ),
                   ),
                   Gap(4.w),
@@ -339,7 +333,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                       fontSize: 12.sp,
                       fontWeight: FontWeight.bold,
                       color: AppColor.cyanLight,
-                      fontFamily: 'Tajawal',
                     ),
                   ),
                 ],
@@ -370,7 +363,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                     fontSize: 10.sp,
                     fontWeight: FontWeight.bold,
                     color: AppColor.emeraldTeal,
-                    fontFamily: 'Tajawal',
                   ),
                 ),
               ],
@@ -438,7 +430,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
             fontSize: 11.sp,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             color: isSelected ? Colors.white : AppColor.darkTextColor(context),
-            fontFamily: 'Tajawal',
           ),
         ),
       ),
@@ -465,7 +456,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                   fontSize: 13.sp,
                   fontWeight: FontWeight.bold,
                   color: AppColor.titleFormFiledColor(context),
-                  fontFamily: 'Tajawal',
                 ),
               ),
               GestureDetector(
@@ -490,7 +480,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                         fontSize: 11.sp,
                         color: AppColor.cyanLight,
                         fontWeight: FontWeight.bold,
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                   ],
@@ -504,7 +493,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
             onChanged: (val) => _customerName = val,
             style: TextStyle(
               color: AppColor.textFormColor(context),
-              fontFamily: 'Tajawal',
             ),
             decoration: _inputDecoration(
               label: 'اسم المنشأة / العميل',
@@ -518,7 +506,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
             keyboardType: TextInputType.number,
             style: TextStyle(
               color: AppColor.textFormColor(context),
-              fontFamily: 'Tajawal',
             ),
             decoration: _inputDecoration(
               label: 'الرقم الضريبي للعميل (15 رقماً)',
@@ -547,7 +534,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
               fontSize: 13.sp,
               fontWeight: FontWeight.bold,
               color: AppColor.titleFormFiledColor(context),
-              fontFamily: 'Tajawal',
             ),
           ),
           Gap(12.h),
@@ -596,7 +582,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
             dropdownColor: AppColor.cardColor(context),
             style: TextStyle(
               color: AppColor.textFormColor(context),
-              fontFamily: 'Tajawal',
             ),
             decoration: _inputDecoration(
               label: 'شروط السداد',
@@ -646,7 +631,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                     style: TextStyle(
                       fontSize: 9.sp,
                       color: AppColor.darkTextColor(context),
-                      fontFamily: 'Tajawal',
                     ),
                   ),
                   Gap(2.h),
@@ -687,7 +671,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                   fontSize: 13.sp,
                   fontWeight: FontWeight.bold,
                   color: AppColor.titleFormFiledColor(context),
-                  fontFamily: 'Tajawal',
                 ),
               ),
               ElevatedButton.icon(
@@ -695,7 +678,7 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                 icon: Icon(Icons.add_rounded, size: 16.r),
                 label: Text(
                   'إضافة بند',
-                  style: TextStyle(fontSize: 11.sp, fontFamily: 'Tajawal'),
+                  style: TextStyle(fontSize: 11.sp),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColor.royalIndigo,
@@ -754,7 +737,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                               setState(() => item.description = val),
                           style: TextStyle(
                             color: AppColor.textFormColor(context),
-                            fontFamily: 'Tajawal',
                             fontSize: 12,
                           ),
                           decoration: InputDecoration(
@@ -829,7 +811,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                           style: TextStyle(
                             fontSize: 9.5.sp,
                             color: AppColor.cyanLight,
-                            fontFamily: 'Tajawal',
                           ),
                         ),
                       ),
@@ -844,7 +825,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                             fontSize: 11.sp,
                             fontWeight: FontWeight.bold,
                             color: AppColor.titleFormFiledColor(context),
-                            fontFamily: 'Tajawal',
                           ),
                         ),
                       ),
@@ -879,7 +859,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
             style: TextStyle(
               fontSize: 8.5.sp,
               color: AppColor.darkTextColor(context),
-              fontFamily: 'Tajawal',
             ),
           ),
           TextFormField(
@@ -955,7 +934,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
               color: isGrandTotal
                   ? AppColor.titleFormFiledColor(context)
                   : AppColor.darkTextColor(context),
-              fontFamily: 'Tajawal',
             ),
           ),
           Text(
@@ -968,7 +946,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                   : (isDiscount
                         ? const Color(0xFFF43F5E)
                         : AppColor.titleFormFiledColor(context)),
-              fontFamily: 'Tajawal',
             ),
           ),
         ],
@@ -988,7 +965,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.bold,
-                fontFamily: 'Tajawal',
               ),
             ),
             style: OutlinedButton.styleFrom(
@@ -1012,7 +988,6 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
               style: TextStyle(
                 fontSize: 12.5.sp,
                 fontWeight: FontWeight.bold,
-                fontFamily: 'Tajawal',
               ),
             ),
             style: ElevatedButton.styleFrom(
@@ -1036,7 +1011,7 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
   }) {
     return InputDecoration(
       labelText: label,
-      labelStyle: TextStyle(fontSize: 11.sp, fontFamily: 'Tajawal'),
+      labelStyle: TextStyle(fontSize: 11.sp),
       prefixIcon: Icon(prefixIcon, color: AppColor.cyanLight, size: 18.r),
       filled: true,
       contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),

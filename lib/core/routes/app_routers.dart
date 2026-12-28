@@ -42,12 +42,7 @@ class AppRouters {
       case RoutesName.purchaseOcrScreen:
         return MaterialPageRoute(builder: (_) => const PurchaseOcrScreen());
       case RoutesName.companyProfileScreen:
-        return MaterialPageRoute(
-          builder: (_) => BlocProvider(
-            create: (context) => sl<CompanyCubit>(),
-            child: const CompanyProfileScreen(),
-          ),
-        );
+        return MaterialPageRoute(builder: (_) => const CompanyProfileScreen());
 
       default:
         return null;

@@ -9,131 +9,161 @@ import 'package:my_template/features/onboarding/presentation/view/widget/chart_b
 
 class AnalyticsIllustrationWidget extends StatelessWidget {
   const AnalyticsIllustrationWidget({super.key, required this.color});
- final Color color;
+  final Color color;
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final green = isDark ? AppColor.darkSuccess : const Color(0xFF059669);
+    final greenContainer = isDark
+        ? AppColor.darkSuccessContainer.withValues(alpha: 0.65)
+        : const Color(0xFF10B981).withValues(alpha: 0.12);
+    final titleColor = isDark
+        ? AppColor.darkTextPrimary
+        : AppColor.titleFormFiledColor(context);
+    final mutedColor = isDark
+        ? AppColor.darkTextSecondary
+        : AppColor.darkTextColor(context);
+    final border = isDark ? AppColor.darkBorder : AppColor.borderColor(context);
+    final insetBg = isDark ? AppColor.darkBackground : const Color(0xFFF8FAFC);
+
     return FadeIn(
-      duration: const Duration(milliseconds: 600),
-      child: Container(
-        padding: EdgeInsets.all(20.r),
-        width: 300.w,
-        decoration: BoxDecoration(
-          color: AppColor.buttonTextColor(context),
-          borderRadius: BorderRadius.circular(24.r),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.12),
-              blurRadius: 25,
-              offset: const Offset(0, 10),
-            )
-          ],
-          border: Border.all(color: color.withValues(alpha: 0.15), width: 1.5),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
+      duration: const Duration(milliseconds: 500),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42.r,
+                height: 42.r,
+                decoration: BoxDecoration(
+                  color: greenContainer,
+                  borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(color: green.withValues(alpha: 0.25)),
+                ),
+                child: Icon(Icons.analytics_rounded, size: 22.r, color: green),
+              ),
+              Gap(12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: EdgeInsets.all(8.r),
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10.r),
+                    Text(
+                      'weeklySales'.tr(),
+                      style: AppTextStyle.bodyMedium(context).copyWith(
+                        fontSize: 14.5.sp,
+                        fontWeight: FontWeight.w800,
+                        color: titleColor,
                       ),
-                      child: Icon(Icons.analytics_rounded,
-                          size: 20.r, color: color),
                     ),
-                    Gap(10.w),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'weeklySales'.tr(),
-                          style: AppTextStyle.bodyMedium(context).copyWith(
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        Text(
-                          'updatedNow'.tr(),
-                          style: AppTextStyle.bodySmall(context).copyWith(
-                            fontSize: 10.sp,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      ],
+                    Gap(2.h),
+                    Text(
+                      'updatedNow'.tr(),
+                      style: AppTextStyle.bodySmall(context).copyWith(
+                        fontSize: 11.sp,
+                        color: mutedColor,
+                      ),
                     ),
                   ],
                 ),
-                Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                  decoration: BoxDecoration(
-                    color: Colors.green.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.trending_up_rounded,
-                          size: 14.r, color: Colors.green),
-                      Gap(4.w),
-                      Text(
-                        '+28%',
-                        style: AppTextStyle.bodySmall(context).copyWith(
-                          fontSize: 11.sp,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.green,
-                        ),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                decoration: BoxDecoration(
+                  color: greenContainer,
+                  borderRadius: BorderRadius.circular(20.r),
+                  border: Border.all(color: green.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.trending_up_rounded, size: 14.r, color: green),
+                    Gap(4.w),
+                    Text(
+                      '+28%',
+                      style: AppTextStyle.bodySmall(context).copyWith(
+                        fontSize: 11.5.sp,
+                        fontWeight: FontWeight.w800,
+                        color: green,
                       ),
-                    ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Gap(28.h),
+
+          // Bar Chart
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              ChartBarWidget(
+                height: 44.h,
+                color: isDark
+                    ? const Color(0xFF134E4A)
+                    : green.withValues(alpha: 0.35),
+              ),
+              ChartBarWidget(
+                height: 86.h,
+                color: isDark
+                    ? const Color(0xFF1B6B56)
+                    : green.withValues(alpha: 0.6),
+              ),
+              ChartBarWidget(
+                height: 54.h,
+                color: isDark
+                    ? const Color(0xFF165B4A)
+                    : green.withValues(alpha: 0.45),
+              ),
+              ChartBarWidget(height: 122.h, color: green),
+              ChartBarWidget(
+                height: 70.h,
+                color: isDark
+                    ? const Color(0xFF1B6B56)
+                    : green.withValues(alpha: 0.65),
+              ),
+            ],
+          ),
+          Gap(20.h),
+          Divider(height: 1, color: border),
+          Gap(16.h),
+
+          // Metrics Summary Box
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 13.h),
+            decoration: BoxDecoration(
+              color: insetBg,
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: border),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '${'totalProfit'.tr()}:',
+                  style: AppTextStyle.bodySmall(context).copyWith(
+                    fontSize: 12.5.sp,
+                    fontWeight: FontWeight.w600,
+                    color: mutedColor,
+                  ),
+                ),
+                Text(
+                  '\$48,920.00',
+                  style: AppTextStyle.bodySmall(context).copyWith(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w900,
+                    color: green,
+                    letterSpacing: 0.4,
                   ),
                 ),
               ],
             ),
-            Gap(20.h),
-
-            // Animated Bar Chart Simulation
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                ChartBarWidget(height: 40.h, color: color.withValues(alpha: 0.4)),
-                ChartBarWidget(height: 70.h, color: color.withValues(alpha: 0.6)),
-                ChartBarWidget(height: 50.h, color: color.withValues(alpha: 0.5)),
-                ChartBarWidget(height: 95.h, color: color),
-                ChartBarWidget(height: 65.h, color: color.withValues(alpha: 0.7)),
-              ],
-            ),
-            Gap(16.h),
-
-            // Metrics Summary Line
-            Container(
-              padding: EdgeInsets.all(12.r),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade50,
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('totalProfit'.tr(),
-                      style: AppTextStyle.bodySmall(context).copyWith(color: Colors.grey[700])),
-                  Text('\$48,920.00',
-                      style: AppTextStyle.bodySmall(context).copyWith(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.bold,
-                        color: color,
-                      )),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

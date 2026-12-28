@@ -188,7 +188,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
           ),
           style: TextStyle(
             color: AppColor.textFormColor(context),
-            fontFamily: 'Tajawal',
           ),
           items: [
             'فاتورة مشتريات (Purchase Bill)',
@@ -260,7 +259,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
                                 fontSize: 13.sp,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
-                                fontFamily: 'Tajawal',
                               ),
                             ),
                             Text(
@@ -268,7 +266,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
                               style: TextStyle(
                                 fontSize: 10.sp,
                                 color: AppColor.cyanLight,
-                                fontFamily: 'Tajawal',
                               ),
                             ),
                           ],
@@ -288,7 +285,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
                                 fontSize: 13.sp,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white,
-                                fontFamily: 'Tajawal',
                               ),
                             ),
                             Gap(4.h),
@@ -297,7 +293,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
                               style: TextStyle(
                                 fontSize: 10.5.sp,
                                 color: Colors.white.withValues(alpha: 0.5),
-                                fontFamily: 'Tajawal',
                               ),
                             ),
                           ],
@@ -379,7 +374,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
                         style: TextStyle(
                           fontSize: 11.5.sp,
                           color: Colors.white,
-                          fontFamily: 'Tajawal',
                         ),
                       ),
                     ],
@@ -477,7 +471,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
                 fontSize: 10.5.sp,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontFamily: 'Tajawal',
               ),
             ),
           ],
@@ -511,7 +504,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
                   fontSize: 13.sp,
                   fontWeight: FontWeight.bold,
                   color: AppColor.titleFormFiledColor(context),
-                  fontFamily: 'Tajawal',
                 ),
               ),
             ],
@@ -548,7 +540,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
               style: TextStyle(
                 fontSize: 11.sp,
                 color: AppColor.darkTextColor(context),
-                fontFamily: 'Tajawal',
               ),
             ),
           ),
@@ -577,7 +568,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
                   fontSize: 13.sp,
                   fontWeight: FontWeight.bold,
                   color: AppColor.titleFormFiledColor(context),
-                  fontFamily: 'Tajawal',
                 ),
               ),
               Container(
@@ -592,7 +582,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
                     fontSize: 9.5.sp,
                     fontWeight: FontWeight.bold,
                     color: AppColor.emeraldTeal,
-                    fontFamily: 'Tajawal',
                   ),
                 ),
               ),
@@ -604,7 +593,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
             onChanged: (val) => _supplierName = val,
             style: TextStyle(
               color: AppColor.textFormColor(context),
-              fontFamily: 'Tajawal',
             ),
             decoration: _inputDecoration(
               label: 'اسم المورد / الشركة',
@@ -620,7 +608,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
                   onChanged: (val) => _vatNumber = val,
                   style: TextStyle(
                     color: AppColor.textFormColor(context),
-                    fontFamily: 'Tajawal',
                   ),
                   decoration: _inputDecoration(
                     label: 'الرقم الضريبي للمورد',
@@ -635,7 +622,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
                   onChanged: (val) => _invoiceDate = val,
                   style: TextStyle(
                     color: AppColor.textFormColor(context),
-                    fontFamily: 'Tajawal',
                   ),
                   decoration: _inputDecoration(
                     label: 'تاريخ الفاتورة',
@@ -655,7 +641,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
                   style: TextStyle(
                     color: AppColor.cyanLight,
                     fontWeight: FontWeight.bold,
-                    fontFamily: 'Tajawal',
                   ),
                   decoration: _inputDecoration(
                     label: 'المبلغ الإجمالي (ر.س)',
@@ -670,7 +655,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
                   onChanged: (val) => _vatAmount = val,
                   style: TextStyle(
                     color: AppColor.textFormColor(context),
-                    fontFamily: 'Tajawal',
                   ),
                   decoration: _inputDecoration(
                     label: 'مبلغ الضريبة (15%)',
@@ -686,7 +670,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
             dropdownColor: AppColor.cardColor(context),
             style: TextStyle(
               color: AppColor.textFormColor(context),
-              fontFamily: 'Tajawal',
             ),
             decoration: _inputDecoration(
               label: 'حساب المصروف / التوجيه المحاسبي',
@@ -724,7 +707,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
           style: TextStyle(
             fontSize: 13.5.sp,
             fontWeight: FontWeight.bold,
-            fontFamily: 'Tajawal',
           ),
         ),
         style: ElevatedButton.styleFrom(
@@ -748,7 +730,6 @@ class _ScanUploadScreenState extends State<ScanUploadScreen>
       labelStyle: TextStyle(
         fontSize: 11.sp,
         color: AppColor.hintColor(context),
-        fontFamily: 'Tajawal',
       ),
       prefixIcon: Icon(prefixIcon, color: AppColor.cyanLight, size: 18.r),
       filled: true,

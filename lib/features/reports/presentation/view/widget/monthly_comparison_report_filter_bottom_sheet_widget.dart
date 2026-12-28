@@ -127,7 +127,7 @@ class _MonthlyComparisonReportFilterBottomSheetWidgetState
         maxHeight: MediaQuery.of(context).size.height * 0.90,
       ),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.scaffoldColor(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
         border: Border.all(color: foreground.withValues(alpha: 0.08)),
       ),
@@ -191,7 +191,6 @@ class _MonthlyComparisonReportFilterBottomSheetWidgetState
                             style: TextStyle(
                               fontSize: 10.5.sp,
                               color: foreground.withValues(alpha: 0.55),
-                              fontFamily: 'monospace',
                             ),
                           ),
                         ],
@@ -418,8 +417,8 @@ class _MonthlyComparisonReportFilterBottomSheetWidgetState
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: accent,
-                          foregroundColor: Colors.white,
+                          backgroundColor: AppColor.primaryColor(context),
+                  foregroundColor: Theme.of(context).brightness == Brightness.dark ? AppColor.darkBackground : Colors.white,
                           padding: EdgeInsets.symmetric(vertical: 13.h),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -492,7 +491,6 @@ class _MonthlyComparisonReportFilterBottomSheetWidgetState
               _isAccounts ? 'AGL003' : 'AGL008',
               style: TextStyle(
                 fontSize: 9.5.sp,
-                fontFamily: 'monospace',
                 color: isSelected
                     ? accent.withValues(alpha: 0.75)
                     : foreground.withValues(alpha: 0.45),

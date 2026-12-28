@@ -42,7 +42,7 @@ class TreeSectionCard extends StatelessWidget {
           ? null
           : BoxDecoration(
               color: AppColor.cardColor(context),
-              borderRadius: BorderRadius.circular(20.r),
+              borderRadius: BorderRadius.circular(16.r),
               border: Border.all(
                 color: isOpen
                     ? accent.withValues(alpha: isDark ? 0.46 : 0.30)
@@ -54,8 +54,8 @@ class TreeSectionCard extends StatelessWidget {
                   color: const Color(
                     0xFF0F172A,
                   ).withValues(alpha: isDark ? 0.20 : 0.045),
-                  blurRadius: 18,
-                  offset: const Offset(0, 7),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
@@ -76,7 +76,7 @@ class TreeSectionCard extends StatelessWidget {
                     children: [
                       Container(
                         height: 1,
-                        color: accent.withValues(alpha: 0.14),
+                        color: AppColor.borderColor(context),
                       ),
                       body,
                     ],
@@ -139,17 +139,10 @@ class TreeSectionHeader extends StatelessWidget {
                 width: 40.r,
                 height: 40.r,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      accent.withValues(alpha: isDark ? 0.24 : 0.16),
-                      accent.withValues(alpha: isDark ? 0.09 : 0.05),
-                    ],
-                  ),
+                  color: accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12.r),
                   border: Border.all(
-                    color: accent.withValues(alpha: isDark ? 0.34 : 0.22),
+                    color: accent.withValues(alpha: isDark ? 0.38 : 0.28),
                   ),
                 ),
                 child: Icon(icon, size: 20.r, color: accent),
@@ -164,10 +157,9 @@ class TreeSectionHeader extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w700,
                         color: foreground,
-                        fontFamily: 'Tajawal',
                         letterSpacing: -0.2,
                         height: 1.15,
                       ),
@@ -193,7 +185,6 @@ class TreeSectionHeader extends StatelessWidget {
                               fontSize: 10.5.sp,
                               fontWeight: FontWeight.w600,
                               color: muted,
-                              fontFamily: 'Tajawal',
                               height: 1.2,
                             ),
                           ),
@@ -351,26 +342,21 @@ class TreeSearchField extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColor.textFormFillColor(context),
+        color: AppColor.scaffoldColor(context),
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: accent.withValues(alpha: 0.20)),
+        border: Border.all(color: AppColor.borderColor(context)),
       ),
       child: TextField(
         controller: controller,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
         textInputAction: TextInputAction.search,
-        style: TextStyle(
-          fontSize: 12.5.sp,
-          color: foreground,
-          fontFamily: 'Tajawal',
-        ),
+        style: TextStyle(fontSize: 12.5.sp, color: foreground),
         decoration: InputDecoration(
           hintText: hintText,
           hintStyle: TextStyle(
             fontSize: 11.5.sp,
             color: AppColor.darkTextColor(context).withValues(alpha: 0.55),
-            fontFamily: 'Tajawal',
           ),
           border: InputBorder.none,
           isDense: true,

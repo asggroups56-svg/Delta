@@ -79,7 +79,7 @@ class _TaxInvoiceWebViewScreenState extends State<TaxInvoiceWebViewScreen> {
       body: SafeArea(
         top: false,
         child: InAppWebView(
-          uri: _buildInvoiceUri(),
+          uri: InAppWebView.withTokenQuery(_buildInvoiceUri(), token),
           handle: _webViewHandle,
           headers: {if (token.isNotEmpty) 'Authorization': 'Bearer $token'},
           onDownload: (context, file, suggestedName) async {

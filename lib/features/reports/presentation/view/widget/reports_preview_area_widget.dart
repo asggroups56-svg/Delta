@@ -1,4 +1,5 @@
 import 'dart:io';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
@@ -35,27 +36,22 @@ class ReportsPreviewAreaWidget extends StatelessWidget {
       curve: Curves.easeInOut,
       child: Padding(
         padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
-        child: SizedBox(
-          height: 500.h,
-          child: _buildPreviewContent(context),
-        ),
+        child: SizedBox(height: 500.h, child: _buildPreviewContent(context)),
       ),
     );
   }
 
   Widget _buildPreviewContent(BuildContext context) {
     if (isGenerating) {
+      final accent = AppColor.erpPrimary(context);
       return Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF0F172A),
+          color: AppColor.erpCard(context),
           borderRadius: BorderRadius.circular(20.r),
-          border: Border.all(
-            color: AppColor.emeraldTeal.withValues(alpha: 0.3),
-            width: 1.5,
-          ),
+          border: Border.all(color: accent.withValues(alpha: 0.3), width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: AppColor.emeraldTeal.withValues(alpha: 0.1),
+              color: accent.withValues(alpha: 0.1),
               blurRadius: 20,
               offset: const Offset(0, 4),
             ),
@@ -68,15 +64,15 @@ class ReportsPreviewAreaWidget extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(16.r),
                 decoration: BoxDecoration(
-                  color: AppColor.emeraldTeal.withValues(alpha: 0.15),
+                  color: accent.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: SizedBox(
                   width: 32.r,
                   height: 32.r,
-                  child: const CircularProgressIndicator(
+                  child: CircularProgressIndicator(
                     strokeWidth: 3,
-                    color: AppColor.emeraldTeal,
+                    color: accent,
                   ),
                 ),
               ),
@@ -84,7 +80,7 @@ class ReportsPreviewAreaWidget extends StatelessWidget {
               Text(
                 'جاري جلب وإنشاء التقرير المالي...',
                 style: AppTextStyle.bodyLarge(context).copyWith(
-                  color: AppColor.titleFormFiledColor(context),
+                  color: AppColor.erpTextPrimary(context),
                   fontWeight: FontWeight.bold,
                   fontSize: 13.sp,
                 ),
@@ -93,7 +89,7 @@ class ReportsPreviewAreaWidget extends StatelessWidget {
               Text(
                 'Report API • $previewTitle',
                 style: AppTextStyle.bodySmall(context).copyWith(
-                  color: AppColor.mintTeal.withValues(alpha: 0.8),
+                  color: AppColor.erpTextMuted(context),
                   fontSize: 11.sp,
                 ),
               ),

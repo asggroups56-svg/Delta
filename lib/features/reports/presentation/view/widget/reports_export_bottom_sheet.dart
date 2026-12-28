@@ -115,9 +115,9 @@ class ReportsExportBottomSheet {
         ),
         padding: EdgeInsets.all(20.r),
         decoration: BoxDecoration(
-          color: AppColor.cardColor(context),
+          color: AppColor.scaffoldColor(context),
           borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-          border: Border.all(color: AppColor.borderColor(context)),
+          border: Border(top: BorderSide(color: AppColor.borderColor(context))),
         ),
         child: SingleChildScrollView(
           child: Column(

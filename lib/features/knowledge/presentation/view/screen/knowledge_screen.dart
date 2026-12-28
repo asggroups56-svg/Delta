@@ -15,7 +15,9 @@ import 'package:my_template/features/lookup/presentation/widgets/cost_centers_tr
 /// loads lazily, keeps its own search/filter state and exposes a fold control
 /// so the page can expand or collapse everything at once.
 class KnowledgeScreen extends StatefulWidget {
-  const KnowledgeScreen({super.key});
+  final int? initialTree;
+
+  const KnowledgeScreen({super.key, this.initialTree});
 
   @override
   State<KnowledgeScreen> createState() => _KnowledgeScreenState();
@@ -85,47 +87,50 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
             children: [
               _buildTopBar(context),
               Gap(16.h),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: AccountsTreeSection(
-                  key: _accountsTreeKey,
-                  autoLoad: false,
-                  initiallyOpen: false,
-                  onSectionOpenChanged: (open) {
-                    if (_accountsOpen != open) {
-                      setState(() => _accountsOpen = open);
-                    }
-                  },
+              if (widget.initialTree == null || widget.initialTree == 0)
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: AccountsTreeSection(
+                    key: _accountsTreeKey,
+                    autoLoad: widget.initialTree == 0,
+                    initiallyOpen: widget.initialTree == 0,
+                    onSectionOpenChanged: (open) {
+                      if (_accountsOpen != open) {
+                        setState(() => _accountsOpen = open);
+                      }
+                    },
+                  ),
                 ),
-              ),
-              Gap(12.h),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: AssistantCodesTreeSection(
-                  key: _assistantTreeKey,
-                  autoLoad: false,
-                  initiallyOpen: false,
-                  onSectionOpenChanged: (open) {
-                    if (_assistantOpen != open) {
-                      setState(() => _assistantOpen = open);
-                    }
-                  },
+              if (widget.initialTree == null) Gap(12.h),
+              if (widget.initialTree == null || widget.initialTree == 1)
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: AssistantCodesTreeSection(
+                    key: _assistantTreeKey,
+                    autoLoad: widget.initialTree == 1,
+                    initiallyOpen: widget.initialTree == 1,
+                    onSectionOpenChanged: (open) {
+                      if (_assistantOpen != open) {
+                        setState(() => _assistantOpen = open);
+                      }
+                    },
+                  ),
                 ),
-              ),
-              Gap(12.h),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: CostCentersTreeSection(
-                  key: _costCentersTreeKey,
-                  autoLoad: false,
-                  initiallyOpen: false,
-                  onSectionOpenChanged: (open) {
-                    if (_costCentersOpen != open) {
-                      setState(() => _costCentersOpen = open);
-                    }
-                  },
+              if (widget.initialTree == null) Gap(12.h),
+              if (widget.initialTree == null || widget.initialTree == 2)
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: CostCentersTreeSection(
+                    key: _costCentersTreeKey,
+                    autoLoad: widget.initialTree == 2,
+                    initiallyOpen: widget.initialTree == 2,
+                    onSectionOpenChanged: (open) {
+                      if (_costCentersOpen != open) {
+                        setState(() => _costCentersOpen = open);
+                      }
+                    },
+                  ),
                 ),
-              ),
               Gap(110.h),
             ],
           ),
@@ -138,20 +143,12 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
 
   Widget _buildTopBar(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 10.h),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(20.r)),
+        color: AppColor.scaffoldColor(context),
         border: Border(
-          bottom: BorderSide(color: AppColor.borderColor(context), width: 1.2),
+          bottom: BorderSide(color: AppColor.borderColor(context), width: 1),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Row(
         children: [
@@ -159,52 +156,19 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
             width: 38.r,
             height: 38.r,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF0F766E), Color(0xFF14B8A6)],
-              ),
+              color: AppColor.erpGreen(context).withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12.r),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF0D9488).withValues(alpha: 0.28),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+              border: Border.all(
+                color: AppColor.erpGreen(context).withValues(alpha: 0.35),
+              ),
             ),
             child: Icon(
               Icons.account_tree_rounded,
               size: 19.r,
-              color: Colors.white,
+              color: AppColor.erpGreen(context),
             ),
           ),
           Gap(11.w),
-          if (Navigator.of(context).canPop()) ...[
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () => Navigator.of(context).maybePop(),
-                borderRadius: BorderRadius.circular(10.r),
-                child: Container(
-                  padding: EdgeInsets.all(8.r),
-                  decoration: BoxDecoration(
-                    color: AppColor.cardSurfaceColor(context),
-                    borderRadius: BorderRadius.circular(10.r),
-                    border: Border.all(color: AppColor.borderColor(context)),
-                  ),
-                  child: Icon(
-                    _isAr
-                        ? Icons.arrow_forward_ios_rounded
-                        : Icons.arrow_back_ios_new_rounded,
-                    size: 15.r,
-                    color: AppColor.titleFormFiledColor(context),
-                  ),
-                ),
-              ),
-            ),
-            Gap(10.w),
-          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,7 +192,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
                       width: 5.r,
                       height: 5.r,
                       decoration: const BoxDecoration(
-                        color: Color(0xFF10B981),
+                        color: AppColor.emeraldTeal,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -269,10 +233,10 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.language_rounded,
                       size: 14,
-                      color: Color(0xFF0D9488),
+                      color: AppColor.erpGreen(context),
                     ),
                     Gap(4.w),
                     Text(
@@ -288,6 +252,33 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
               ),
             ),
           ),
+          if (Navigator.of(context).canPop()) ...[
+            Gap(8.w),
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => Navigator.of(context).maybePop(),
+                borderRadius: BorderRadius.circular(10.r),
+                child: Container(
+                  width: 38.r,
+                  height: 38.r,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColor.cardSurfaceColor(context),
+                    borderRadius: BorderRadius.circular(10.r),
+                    border: Border.all(color: AppColor.borderColor(context)),
+                  ),
+                  child: Icon(
+                    _isAr
+                        ? Icons.arrow_forward_ios_rounded
+                        : Icons.arrow_back_ios_new_rounded,
+                    size: 15.r,
+                    color: AppColor.titleFormFiledColor(context),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -538,9 +529,9 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
             border: Border.all(
               color: item.open
                   ? item.color.withValues(alpha: 0.5)
-                  : AppColor.borderColor(context).withValues(
-                      alpha: isDark ? 0.7 : 0.85,
-                    ),
+                  : AppColor.borderColor(
+                      context,
+                    ).withValues(alpha: isDark ? 0.7 : 0.85),
             ),
           ),
           child: Row(
@@ -556,7 +547,6 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
                   color: item.open
                       ? item.color
                       : AppColor.titleFormFiledColor(context),
-                  fontFamily: 'Tajawal',
                 ),
               ),
               Gap(6.w),

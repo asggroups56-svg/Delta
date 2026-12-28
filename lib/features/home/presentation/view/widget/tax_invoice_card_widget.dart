@@ -48,7 +48,6 @@ class TaxInvoiceCardWidget extends StatelessWidget {
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColor.titleFormFiledColor(context),
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                     Gap(4.h),
@@ -59,7 +58,6 @@ class TaxInvoiceCardWidget extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12.sp,
                         color: AppColor.darkTextColor(context),
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                   ],

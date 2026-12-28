@@ -169,7 +169,6 @@ class _AiCopilotScreenState extends State<AiCopilotScreen> {
                     fontSize: 14.sp,
                     fontWeight: FontWeight.bold,
                     color: AppColor.darkTextColor(context),
-                    fontFamily: 'Tajawal',
                   ),
                 ),
                 Row(
@@ -188,7 +187,6 @@ class _AiCopilotScreenState extends State<AiCopilotScreen> {
                       style: TextStyle(
                         fontSize: 9.5.sp,
                         color: AppColor.cyanLight,
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                   ],
@@ -265,7 +263,6 @@ class _AiCopilotScreenState extends State<AiCopilotScreen> {
                           style: TextStyle(
                             fontSize: 10.5.sp,
                             color: AppColor.darkTextColor(context),
-                            fontFamily: 'Tajawal',
                           ),
                         ),
                       ],
@@ -329,7 +326,6 @@ class _AiCopilotScreenState extends State<AiCopilotScreen> {
                           ? AppColor.whiteColor(context)
                           : AppColor.titleFormFiledColor(context),
                       height: 1.5,
-                      fontFamily: 'Tajawal',
                     ),
                   ),
 
@@ -359,7 +355,6 @@ class _AiCopilotScreenState extends State<AiCopilotScreen> {
                                   style: TextStyle(
                                     fontSize: 9.sp,
                                     color: AppColor.darkTextColor(context),
-                                    fontFamily: 'Tajawal',
                                   ),
                                 ),
                                 Gap(2.h),
@@ -409,7 +404,6 @@ class _AiCopilotScreenState extends State<AiCopilotScreen> {
                           fontSize: 10.sp,
                           fontWeight: FontWeight.w600,
                           color: AppColor.cyanLight,
-                          fontFamily: 'Tajawal',
                         ),
                       ),
                     ),
@@ -472,7 +466,6 @@ class _AiCopilotScreenState extends State<AiCopilotScreen> {
                   controller: _messageController,
                   style: TextStyle(
                     color: AppColor.textFormColor(context),
-                    fontFamily: 'Tajawal',
                   ),
                   decoration: InputDecoration(
                     hintText: 'اسأل المساعد الذكي عن أي بيان في النظام...',

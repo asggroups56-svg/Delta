@@ -130,7 +130,7 @@ class _ChartOfAccountMonthlyBalancesFilterBottomSheetWidgetState
         maxHeight: MediaQuery.sizeOf(context).height * 0.92,
       ),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.scaffoldColor(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
       ),
       child: SafeArea(
@@ -182,7 +182,6 @@ class _ChartOfAccountMonthlyBalancesFilterBottomSheetWidgetState
                 style: TextStyle(
                   color: foreground.withValues(alpha: 0.5),
                   fontSize: 10.sp,
-                  fontFamily: 'monospace',
                 ),
               ),
               Gap(18.h),

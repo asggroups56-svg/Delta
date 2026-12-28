@@ -178,7 +178,7 @@ class _CashInCashOutVoucherReportFilterBottomSheetWidgetState
     return Container(
       constraints: BoxConstraints(maxHeight: 0.9.sh),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.scaffoldColor(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       child: SafeArea(
@@ -562,13 +562,13 @@ class _CashVoucherPickerState extends State<_CashVoucherPicker> {
     final title = widget.voucherType == 1
         ? (isArabic ? 'اختيار إيصال قبض' : 'Select cash receipt')
         : (isArabic ? 'اختيار إيصال دفع' : 'Select payment voucher');
-    return Container(
-      height: 0.75.sh,
-      decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-      ),
-      child: Column(
+    return Material(
+      color: AppColor.scaffoldColor(context),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        height: 0.75.sh,
+        child: Column(
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(18.w, 12.h, 12.w, 8.h),
@@ -656,6 +656,7 @@ class _CashVoucherPickerState extends State<_CashVoucherPicker> {
                   ),
           ),
         ],
+      ),
       ),
     );
   }

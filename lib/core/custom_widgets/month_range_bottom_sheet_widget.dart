@@ -144,7 +144,7 @@ class _MonthRangeBottomSheetWidgetState
           maxHeight: MediaQuery.sizeOf(context).height * 0.82,
         ),
         decoration: BoxDecoration(
-          color: AppColor.cardColor(context),
+          color: AppColor.scaffoldColor(context),
           borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
           border: Border.all(
             color: foreground.withValues(alpha: 0.08),
@@ -359,8 +359,8 @@ class _MonthRangeBottomSheetWidgetState
                     widget.confirmLabel ?? AppLocaleKey.exportPdf.tr(),
                   ),
                   style: FilledButton.styleFrom(
-                    backgroundColor: accent,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColor.primaryColor(context),
+                  foregroundColor: Theme.of(context).brightness == Brightness.dark ? AppColor.darkBackground : Colors.white,
                     padding: EdgeInsets.symmetric(vertical: 13.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14.r),

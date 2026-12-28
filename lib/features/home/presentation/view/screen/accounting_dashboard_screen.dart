@@ -21,16 +21,13 @@ import 'package:my_template/features/reports/presentation/view/screen/general_jo
 import 'package:my_template/features/reports/presentation/view/screen/in_app_web_page_screen.dart';
 import 'package:my_template/features/reports/presentation/view/screen/tax_invoice_webview_screen.dart';
 import 'package:my_template/features/reports/presentation/view/screen/vat_returns_screen.dart';
-
 enum AccountingSectionMode { all, dailyMovements, dailyInvoices }
-
 class AccountingDashboardScreen extends StatefulWidget {
   final bool embeddedInShell;
   final VoidCallback? onToggleLanguage;
   final int initialView;
   final double initialScrollOffset;
   final AccountingSectionMode sectionMode;
-
   const AccountingDashboardScreen({
     super.key,
     this.embeddedInShell = false,
@@ -39,7 +36,6 @@ class AccountingDashboardScreen extends StatefulWidget {
     this.initialScrollOffset = 0,
     this.sectionMode = AccountingSectionMode.all,
   });
-
   @override
   State<AccountingDashboardScreen> createState() =>
       _AccountingDashboardScreenState();
@@ -228,6 +224,25 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
             _buildErpGroupedCard(
               context,
               items: [
+                _ErpMenuItem(
+                  icon: Icons.pending_actions_rounded,
+                  accent: const Color(0xFF0284C7),
+                  title: _t(
+                    'فاتورة مبدئية بالاعتماد',
+                    'Preliminary Invoice with Approval',
+                  ),
+                  subtitle: _t(
+                    'مراجعة واعتماد الفواتير المبدئية',
+                    'Review & approve preliminary invoices',
+                  ),
+                  onTap: () => _openWebPage(
+                    InAppWebLinks.preliminaryInvoicesUnofficial,
+                    _t(
+                      'فاتورة مبدئية بالاعتماد',
+                      'Preliminary Invoice with Approval',
+                    ),
+                  ),
+                ),
                 _ErpMenuItem(
                   icon: Icons.description_outlined,
                   accent: const Color(0xFF0891B2),

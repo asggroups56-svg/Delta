@@ -82,13 +82,13 @@ class _BankPickerState extends State<_BankPicker> {
   @override
   Widget build(BuildContext context) {
     final foreground = AppColor.titleFormFiledColor(context);
-    return Container(
-      height: 0.6.sh,
-      decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-      ),
-      child: Column(
+    return Material(
+      color: AppColor.scaffoldColor(context),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        height: 0.6.sh,
+        child: Column(
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(18.w, 12.h, 12.w, 8.h),
@@ -167,6 +167,7 @@ class _BankPickerState extends State<_BankPicker> {
               ),
             ),
         ],
+      ),
       ),
     );
   }

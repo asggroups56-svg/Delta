@@ -22,7 +22,7 @@ class UploadInvoiceBottomSheetWidget extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 30.h),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.scaffoldColor(context),
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(24.r),
           topRight: Radius.circular(24.r),
@@ -80,7 +80,6 @@ class UploadInvoiceBottomSheetWidget extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10.5.sp,
                         color: AppColor.darkTextColor(context),
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                   ],
@@ -100,7 +99,6 @@ class UploadInvoiceBottomSheetWidget extends StatelessWidget {
                     fontSize: 9.sp,
                     fontWeight: FontWeight.w800,
                     color: AppColor.buttonTextColor(context),
-                    fontFamily: 'Tajawal',
                   ),
                 ),
               ),
@@ -157,7 +155,6 @@ class UploadInvoiceBottomSheetWidget extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.bold,
-                  fontFamily: 'Tajawal',
                 ),
               ),
               style: ElevatedButton.styleFrom(
@@ -193,7 +190,6 @@ class UploadInvoiceBottomSheetWidget extends StatelessWidget {
                   fontSize: 13.sp,
                   fontWeight: FontWeight.bold,
                   color: const Color(0xFF4F46E5),
-                  fontFamily: 'Tajawal',
                 ),
               ),
               style: OutlinedButton.styleFrom(
@@ -226,7 +222,6 @@ class UploadInvoiceBottomSheetWidget extends StatelessWidget {
             style: TextStyle(
               fontSize: 11.sp,
               color: Colors.white.withValues(alpha: 0.7),
-              fontFamily: 'Tajawal',
             ),
           ),
         ),

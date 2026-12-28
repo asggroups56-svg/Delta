@@ -176,7 +176,7 @@ class _AccountCentersTrialBalancesReportFilterBottomSheetWidgetState
     return Container(
       constraints: BoxConstraints(maxHeight: 0.9.sh),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.scaffoldColor(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       child: SafeArea(
@@ -369,8 +369,8 @@ class _AccountCentersTrialBalancesReportFilterBottomSheetWidgetState
                   child: FilledButton(
                     onPressed: _submit,
                     style: FilledButton.styleFrom(
-                      backgroundColor: accent,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColor.primaryColor(context),
+                  foregroundColor: Theme.of(context).brightness == Brightness.dark ? AppColor.darkBackground : Colors.white,
                       padding: EdgeInsets.symmetric(vertical: 13.h),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.r),

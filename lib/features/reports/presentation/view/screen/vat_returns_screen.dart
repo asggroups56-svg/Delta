@@ -21,6 +21,8 @@ class _VatReturnsScreenState extends State<VatReturnsScreen> {
   static const int _pageSize = 10;
 
   final List<VatReturnModel> _returns = [];
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
   int _page = 0;
   bool _isLoading = false;
   bool _isLoadingMore = false;
@@ -35,6 +37,32 @@ class _VatReturnsScreenState extends State<VatReturnsScreen> {
   void initState() {
     super.initState();
     _loadReturns();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<VatReturnModel> get _filteredReturns {
+    final q = _searchQuery.trim().toLowerCase();
+    if (q.isEmpty) return _returns;
+    return _returns.where((item) {
+      final numStr = (item.transNo ?? '').toString().toLowerCase();
+      final fromStr = _date(item.fromDate).toLowerCase();
+      final toStr = _date(item.toDate).toLowerCase();
+      return numStr.contains(q) || fromStr.contains(q) || toStr.contains(q);
+    }).toList();
+  }
+
+  double get _lastThreeNetDue {
+    double sum = 0;
+    final count = _returns.length < 3 ? _returns.length : 3;
+    for (var i = 0; i < count; i++) {
+      sum += _returns[i].netDueVat ?? 0;
+    }
+    return sum;
   }
 
   Future<void> _loadReturns({bool loadMore = false}) async {
@@ -142,222 +170,469 @@ class _VatReturnsScreenState extends State<VatReturnsScreen> {
   @override
   Widget build(BuildContext context) {
     final isArabic = _isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark
+        ? AppColor.darkBackground
+        : AppColor.scaffoldColor(context);
+    final visibleReturns = _filteredReturns;
 
     return Scaffold(
-      backgroundColor: AppColor.scaffoldColor(context),
-      appBar: AppBar(
-        backgroundColor: AppColor.scaffoldColor(context),
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(
-          isArabic ? 'الإقرارات الضريبية' : 'VAT Returns',
-          style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),
-        ),
-        actions: [
-          Container(
-            margin: EdgeInsetsDirectional.only(end: 12.w),
-            decoration: BoxDecoration(
-              color: AppColor.cardColor(context),
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColor.borderColor(context)),
-            ),
-            child: IconButton(
-              tooltip: isArabic ? 'تحديث' : 'Refresh',
-              onPressed: _isLoading ? null : () => _loadReturns(),
-              icon: Icon(
-                Icons.refresh_rounded,
-                color: AppColor.primaryColor(context),
+      backgroundColor: bgColor,
+      body: Column(
+        children: [
+          _buildHeader(isArabic, isDark),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => _loadReturns(),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 28.h),
+                children: [
+                  _buildHero(isArabic, isDark),
+                  Gap(20.h),
+                  _buildListHeading(isArabic, isDark),
+                  Gap(12.h),
+                  _buildSearchField(isArabic, isDark),
+                  Gap(14.h),
+                  if (_isLoading && _returns.isEmpty)
+                    _buildLoadingState(isArabic)
+                  else if (visibleReturns.isEmpty)
+                    _buildEmptyState(isArabic)
+                  else ...[
+                    for (var index = 0; index < visibleReturns.length; index++) ...[
+                      VatReturnCard(
+                        vatReturn: visibleReturns[index],
+                        isArabic: isArabic,
+                        date: _date,
+                        amount: _amount,
+                        isPrinting:
+                            _printingTransNo == visibleReturns[index].transNo,
+                        onPrint:
+                            _printingTransNo == null &&
+                                visibleReturns[index].transNo != null
+                            ? () => _printVatReturn(visibleReturns[index])
+                            : null,
+                      ),
+                      if (index < visibleReturns.length - 1) Gap(12.h),
+                    ],
+                    if (_errorMessage != null) ...[
+                      Gap(12.h),
+                      _buildLoadMoreError(isArabic),
+                    ] else if (_hasMoreRecords && _searchQuery.isEmpty) ...[
+                      Gap(12.h),
+                      _buildLoadMoreButton(isArabic),
+                    ],
+                  ],
+                ],
               ),
             ),
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () => _loadReturns(),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 28.h),
-          children: [
-            _buildHero(isArabic),
-            Gap(24.h),
-            _buildListHeading(isArabic),
-            Gap(12.h),
-            if (_isLoading && _returns.isEmpty)
-              _buildLoadingState(isArabic)
-            else if (_returns.isEmpty)
-              _buildEmptyState(isArabic)
-            else ...[
-              for (var index = 0; index < _returns.length; index++) ...[
-                VatReturnCard(
-                  vatReturn: _returns[index],
-                  isArabic: isArabic,
-                  date: _date,
-                  amount: _amount,
-                  isPrinting: _printingTransNo == _returns[index].transNo,
-                  onPrint:
-                      _printingTransNo == null &&
-                          _returns[index].transNo != null
-                      ? () => _printVatReturn(_returns[index])
-                      : null,
+    );
+  }
+
+  Widget _buildHeader(bool isArabic, bool isDark) {
+    final surface = isDark ? AppColor.darkSurface : AppColor.cardColor(context);
+    final border = isDark ? AppColor.darkBorder : AppColor.borderColor(context);
+    final primary = isDark
+        ? AppColor.darkPrimary
+        : AppColor.primaryColor(context);
+    final green = isDark ? AppColor.darkSuccess : const Color(0xFF059669);
+    final greenBg = isDark
+        ? AppColor.darkSuccessContainer.withValues(alpha: 0.6)
+        : green.withValues(alpha: 0.12);
+    final titleColor = isDark
+        ? AppColor.darkTextPrimary
+        : AppColor.titleFormFiledColor(context);
+    final muted = isDark
+        ? AppColor.darkTextSecondary
+        : AppColor.darkTextColor(context);
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        16.w,
+        MediaQuery.paddingOf(context).top + 10.h,
+        16.w,
+        12.h,
+      ),
+      decoration: BoxDecoration(
+        color: isDark ? AppColor.darkBackground : surface,
+        border: Border(bottom: BorderSide(color: border, width: 1)),
+      ),
+      child: Row(
+        children: [
+          InkWell(
+            onTap: () => Navigator.of(context).maybePop(),
+            borderRadius: BorderRadius.circular(11.r),
+            child: Container(
+              width: 38.r,
+              height: 38.r,
+              decoration: BoxDecoration(
+                color: surface,
+                borderRadius: BorderRadius.circular(11.r),
+                border: Border.all(color: border),
+              ),
+              child: Icon(
+                isArabic
+                    ? Icons.chevron_right_rounded
+                    : Icons.chevron_left_rounded,
+                size: 22.r,
+                color: titleColor,
+              ),
+            ),
+          ),
+          Gap(10.w),
+          Container(
+            width: 40.r,
+            height: 40.r,
+            decoration: BoxDecoration(
+              color: greenBg,
+              borderRadius: BorderRadius.circular(11.r),
+              border: Border.all(color: green.withValues(alpha: 0.25)),
+            ),
+            child: Icon(Icons.receipt_long_rounded, color: green, size: 20.r),
+          ),
+          Gap(10.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isArabic ? 'الإقرارات الضريبية' : 'VAT Returns',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w800,
+                    color: titleColor,
+                  ),
                 ),
-                if (index < _returns.length - 1) Gap(12.h),
+                Text(
+                  isArabic
+                      ? 'الفترات الضريبية وصافي المستحقات'
+                      : 'Tax periods & net amounts due',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5.sp,
+                    fontWeight: FontWeight.w500,
+                    color: muted,
+                  ),
+                ),
               ],
-              if (_errorMessage != null) ...[
-                Gap(12.h),
-                _buildLoadMoreError(isArabic),
-              ] else if (_hasMoreRecords) ...[
-                Gap(12.h),
-                _buildLoadMoreButton(isArabic),
-              ],
-            ],
-          ],
-        ),
+            ),
+          ),
+          Gap(8.w),
+          InkWell(
+            onTap: _isLoading ? null : () => _loadReturns(),
+            borderRadius: BorderRadius.circular(11.r),
+            child: Container(
+              width: 38.r,
+              height: 38.r,
+              decoration: BoxDecoration(
+                color: surface,
+                borderRadius: BorderRadius.circular(11.r),
+                border: Border.all(color: border),
+              ),
+              child: Icon(Icons.refresh_rounded, color: primary, size: 20.r),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildHero(bool isArabic) {
-    final primary = AppColor.primaryColor(context);
-    final secondary = AppColor.emeraldTeal;
+  Widget _buildHero(bool isArabic, bool isDark) {
+    final surface = isDark ? AppColor.darkSurface : AppColor.cardColor(context);
+    final inset = isDark ? AppColor.darkBackground : const Color(0xFFF8FAFC);
+    final border = isDark ? AppColor.darkBorder : AppColor.borderColor(context);
+    final primary = isDark
+        ? AppColor.darkPrimary
+        : AppColor.primaryColor(context);
+    final green = isDark ? AppColor.darkSuccess : const Color(0xFF059669);
+    final greenBg = isDark
+        ? AppColor.darkSuccessContainer.withValues(alpha: 0.65)
+        : green.withValues(alpha: 0.12);
+    final titleColor = isDark
+        ? AppColor.darkTextPrimary
+        : AppColor.titleFormFiledColor(context);
+    final muted = isDark
+        ? AppColor.darkTextSecondary
+        : AppColor.darkTextColor(context);
 
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [primary, secondary],
-        ),
-        borderRadius: BorderRadius.circular(24.r),
-        boxShadow: [
-          BoxShadow(
-            color: primary.withValues(alpha: 0.22),
-            blurRadius: 22,
-            offset: Offset(0, 10.h),
-          ),
-        ],
+        color: surface,
+        borderRadius: BorderRadius.circular(18.r),
+        border: Border.all(color: border, width: 1),
       ),
       child: Stack(
         children: [
-          PositionedDirectional(
-            end: -34.w,
-            top: -50.h,
-            child: Container(
-              width: 150.r,
-              height: 150.r,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.08),
-              ),
-            ),
-          ),
-          PositionedDirectional(
-            end: 70.w,
-            bottom: -72.h,
-            child: Container(
-              width: 130.r,
-              height: 130.r,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.06),
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _SubtleGridPainter(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.035)
+                    : Colors.black.withValues(alpha: 0.03),
               ),
             ),
           ),
           Padding(
-            padding: EdgeInsets.all(20.r),
+            padding: EdgeInsets.all(16.r),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 6.h),
+                decoration: BoxDecoration(
+                  color: greenBg,
+                  borderRadius: BorderRadius.circular(20.r),
+                  border: Border.all(color: green.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 52.r,
-                      height: 52.r,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(17.r),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.22),
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.receipt_long_rounded,
-                        color: Colors.white,
-                        size: 27.r,
-                      ),
+                    Icon(
+                      Icons.description_outlined,
+                      color: green,
+                      size: 14.r,
                     ),
-                    const Spacer(),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
-                        vertical: 8.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(30.r),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.description_outlined,
-                            color: Colors.white,
-                            size: 16.r,
-                          ),
-                          Gap(6.w),
-                          Text(
-                            isArabic
-                                ? '$_totalRecords إقرار'
-                                : '$_totalRecords returns',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
+                    Gap(5.w),
+                    Text(
+                      isArabic
+                          ? '$_totalRecords إقرار'
+                          : '$_totalRecords returns',
+                      style: TextStyle(
+                        color: green,
+                        fontSize: 11.5.sp,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ],
                 ),
-                Gap(18.h),
-                Text(
-                  isArabic ? 'إقراراتك الضريبية' : 'Your VAT returns',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 22.sp,
-                    fontWeight: FontWeight.w800,
-                    height: 1.2,
-                  ),
+              ),
+              const Spacer(),
+              Container(
+                width: 44.r,
+                height: 44.r,
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? AppColor.darkPrimaryContainer.withValues(alpha: 0.5)
+                      : primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(13.r),
+                  border: Border.all(color: primary.withValues(alpha: 0.3)),
                 ),
-                Gap(7.h),
-                Text(
-                  isArabic
-                      ? 'تابع الفترات الضريبية وصافي المستحقات من مكان واحد.'
-                      : 'Review tax periods and net amounts due in one place.',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.86),
-                    fontSize: 12.sp,
-                    height: 1.6,
-                  ),
+                child: Icon(
+                  Icons.receipt_long_rounded,
+                  color: primary,
+                  size: 22.r,
                 ),
-              ],
+              ),
+            ],
+          ),
+          Gap(14.h),
+          Text(
+            isArabic ? 'إقراراتك الضريبية' : 'Your VAT returns',
+            style: TextStyle(
+              color: titleColor,
+              fontSize: 21.sp,
+              fontWeight: FontWeight.w900,
+              height: 1.2,
             ),
           ),
+          Gap(5.h),
+          Text(
+            isArabic
+                ? 'تابع الفترات الضريبية وصافي المستحقات من مكان واحد.'
+                : 'Review tax periods and net amounts due in one place.',
+            style: TextStyle(
+              color: muted,
+              fontSize: 12.sp,
+              height: 1.5,
+            ),
+          ),
+          Gap(16.h),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: Container(
+                  padding: EdgeInsets.all(12.r),
+                  decoration: BoxDecoration(
+                    color: inset,
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(color: border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isArabic ? 'صافي آخر 3 فترات' : 'Last 3 periods net',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.5.sp,
+                          color: muted,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Gap(5.h),
+                      Text(
+                        _returns.isEmpty
+                            ? '—'
+                            : NumberFormat('#,##0.00', 'en')
+                                .format(_lastThreeNetDue),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15.5.sp,
+                          fontWeight: FontWeight.w900,
+                          color: green,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Gap(10.w),
+              Expanded(
+                flex: 2,
+                child: Container(
+                  padding: EdgeInsets.all(12.r),
+                  decoration: BoxDecoration(
+                    color: inset,
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(color: border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isArabic ? 'نسبة الضريبة القياسية' : 'Standard VAT',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.sp,
+                          color: muted,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Gap(5.h),
+                      Row(
+                        children: [
+                          Text(
+                            '15%',
+                            style: TextStyle(
+                              fontSize: 14.5.sp,
+                              fontWeight: FontWeight.w900,
+                              color: primary,
+                            ),
+                          ),
+                          Gap(4.w),
+                          Text(
+                            'VAT',
+                            style: TextStyle(
+                              fontSize: 11.sp,
+                              fontWeight: FontWeight.w800,
+                              color: primary,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            isArabic ? 'معتمد' : 'OK',
+                            style: TextStyle(
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.w700,
+                              color: green,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
         ],
       ),
     );
   }
 
-  Widget _buildListHeading(bool isArabic) {
+  Widget _buildSearchField(bool isArabic, bool isDark) {
+    final surface = isDark ? AppColor.darkSurface : AppColor.cardColor(context);
+    final border = isDark ? AppColor.darkBorder : AppColor.borderColor(context);
+    final muted = isDark
+        ? AppColor.darkTextSecondary
+        : AppColor.darkTextColor(context);
+    final titleColor = isDark
+        ? AppColor.darkTextPrimary
+        : AppColor.titleFormFiledColor(context);
+
+    return TextField(
+      controller: _searchController,
+      onChanged: (v) => setState(() => _searchQuery = v),
+      style: TextStyle(color: titleColor, fontSize: 13.sp),
+      decoration: InputDecoration(
+        hintText: isArabic
+            ? 'بحث برقم الإقرار أو الفترة الضريبية...'
+            : 'Search by return number or period...',
+        hintStyle: TextStyle(color: muted, fontSize: 12.sp),
+        prefixIcon: Icon(Icons.search_rounded, color: muted, size: 20.r),
+        suffixIcon: _searchQuery.isNotEmpty
+            ? IconButton(
+                onPressed: () {
+                  _searchController.clear();
+                  setState(() => _searchQuery = '');
+                },
+                icon: Icon(Icons.close_rounded, color: muted, size: 18.r),
+              )
+            : null,
+        filled: true,
+        fillColor: surface,
+        contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.r),
+          borderSide: BorderSide(color: border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.r),
+          borderSide: BorderSide(
+            color: isDark
+                ? AppColor.darkPrimary
+                : AppColor.primaryColor(context),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildListHeading(bool isArabic, bool isDark) {
+    final surface = isDark ? AppColor.darkSurface : AppColor.cardColor(context);
+    final border = isDark ? AppColor.darkBorder : AppColor.borderColor(context);
+    final green = isDark ? AppColor.darkSuccess : const Color(0xFF059669);
+    final titleColor = isDark
+        ? AppColor.darkTextPrimary
+        : AppColor.titleFormFiledColor(context);
+    final muted = isDark
+        ? AppColor.darkTextSecondary
+        : AppColor.darkTextColor(context);
+
     return Row(
       children: [
         Container(
-          width: 4.w,
-          height: 22.h,
+          width: 3.5.w,
+          height: 18.h,
           decoration: BoxDecoration(
-            color: AppColor.emeraldTeal,
+            color: green,
             borderRadius: BorderRadius.circular(4.r),
           ),
         ),
@@ -366,18 +641,26 @@ class _VatReturnsScreenState extends State<VatReturnsScreen> {
           child: Text(
             isArabic ? 'سجل الإقرارات' : 'Returns history',
             style: TextStyle(
-              color: AppColor.titleFormFiledColor(context),
-              fontSize: 16.sp,
+              color: titleColor,
+              fontSize: 15.5.sp,
               fontWeight: FontWeight.w800,
             ),
           ),
         ),
-        Text(
-          isArabic ? '$_totalRecords سجل' : '$_totalRecords records',
-          style: TextStyle(
-            color: AppColor.darkTextColor(context),
-            fontSize: 11.sp,
-            fontWeight: FontWeight.w600,
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(16.r),
+            border: Border.all(color: border),
+          ),
+          child: Text(
+            isArabic ? '$_totalRecords سجل' : '$_totalRecords records',
+            style: TextStyle(
+              color: muted,
+              fontSize: 11.sp,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],
@@ -547,6 +830,30 @@ class _VatReturnsScreenState extends State<VatReturnsScreen> {
       ),
     );
   }
+}
+
+class _SubtleGridPainter extends CustomPainter {
+  final Color color;
+
+  const _SubtleGridPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 0.8;
+    const step = 22.0;
+    for (double x = step; x < size.width; x += step) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+    for (double y = step; y < size.height; y += step) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SubtleGridPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 

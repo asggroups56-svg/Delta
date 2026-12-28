@@ -59,7 +59,6 @@ class InAppPageCardWidget extends StatelessWidget {
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColor.titleFormFiledColor(context),
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                     Gap(4.h),
@@ -68,7 +67,6 @@ class InAppPageCardWidget extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12.sp,
                         color: AppColor.darkTextColor(context),
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                   ],

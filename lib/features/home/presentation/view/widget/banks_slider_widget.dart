@@ -167,7 +167,6 @@ class _BanksSliderWidgetState extends State<BanksSliderWidget> {
                             color: Colors.white,
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w900,
-                            fontFamily: 'Tajawal',
                           ),
                         ),
                       ),
@@ -185,7 +184,6 @@ class _BanksSliderWidgetState extends State<BanksSliderWidget> {
                                 color: AppColor.titleFormFiledColor(context),
                                 fontWeight: FontWeight.w800,
                                 fontSize: 11.sp,
-                                fontFamily: 'Tajawal',
                               ),
                             ),
                             if (bank.bankAccNo != null) ...[
@@ -198,7 +196,6 @@ class _BanksSliderWidgetState extends State<BanksSliderWidget> {
                                   fontSize: 9.sp,
                                   color: AppColor.darkTextColor(context),
                                   fontWeight: FontWeight.w600,
-                                  fontFamily: 'Tajawal',
                                 ),
                               ),
                             ],

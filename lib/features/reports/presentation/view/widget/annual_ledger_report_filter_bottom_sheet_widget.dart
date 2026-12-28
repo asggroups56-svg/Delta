@@ -250,7 +250,7 @@ class _AnnualLedgerReportFilterBottomSheetWidgetState
         maxHeight: MediaQuery.sizeOf(context).height * 0.9,
       ),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.scaffoldColor(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
         border: Border.all(color: foreground.withValues(alpha: 0.08)),
       ),
@@ -460,7 +460,7 @@ class _AnnualLedgerReportFilterBottomSheetWidgetState
                         _toSubDescIdController,
                       ),
                       Gap(8.h),
-                      SwitchListTile.adaptive(
+                      Material(color: Colors.transparent, child: SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
                         value: _prepareWithAccountRange,
                         activeThumbColor: accent,
@@ -476,8 +476,8 @@ class _AnnualLedgerReportFilterBottomSheetWidgetState
                         onChanged: (value) {
                           setState(() => _prepareWithAccountRange = value);
                         },
-                      ),
-                      SwitchListTile.adaptive(
+                      )),
+                      Material(color: Colors.transparent, child: SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
                         value: _accountsWithZeroBalances,
                         activeThumbColor: accent,
@@ -493,7 +493,7 @@ class _AnnualLedgerReportFilterBottomSheetWidgetState
                         onChanged: (value) {
                           setState(() => _accountsWithZeroBalances = value);
                         },
-                      ),
+                      )),
                       Gap(8.h),
                       DropdownButtonFormField<String>(
                         initialValue: _exportType,
@@ -556,8 +556,8 @@ class _AnnualLedgerReportFilterBottomSheetWidgetState
                   child: ElevatedButton(
                     onPressed: _submit,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: accent,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColor.primaryColor(context),
+                  foregroundColor: Theme.of(context).brightness == Brightness.dark ? AppColor.darkBackground : Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.r),
                       ),

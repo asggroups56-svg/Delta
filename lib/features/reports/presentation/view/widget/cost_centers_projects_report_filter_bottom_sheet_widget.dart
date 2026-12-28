@@ -146,7 +146,7 @@ class _CostCentersProjectsReportFilterBottomSheetWidgetState
         maxHeight: MediaQuery.of(context).size.height * 0.90,
       ),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.scaffoldColor(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
         border: Border.all(color: foreground.withValues(alpha: 0.08)),
       ),
@@ -209,7 +209,6 @@ class _CostCentersProjectsReportFilterBottomSheetWidgetState
                             style: TextStyle(
                               fontSize: 10.5.sp,
                               color: foreground.withValues(alpha: 0.55),
-                              fontFamily: 'monospace',
                             ),
                           ),
                         ],
@@ -410,8 +409,8 @@ class _CostCentersProjectsReportFilterBottomSheetWidgetState
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: accent,
-                          foregroundColor: Colors.white,
+                          backgroundColor: AppColor.primaryColor(context),
+                  foregroundColor: Theme.of(context).brightness == Brightness.dark ? AppColor.darkBackground : Colors.white,
                           padding: EdgeInsets.symmetric(vertical: 13.h),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -465,7 +464,6 @@ class _CostCentersProjectsReportFilterBottomSheetWidgetState
                     ? Colors.white.withValues(alpha: 0.85)
                     : foreground.withValues(alpha: 0.5),
                 fontSize: 9.5.sp,
-                fontFamily: 'monospace',
               ),
             ),
           ],

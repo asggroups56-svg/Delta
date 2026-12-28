@@ -174,9 +174,9 @@ class _AccountsComparisonReportFilterBottomSheetWidgetState
     return Container(
       constraints: BoxConstraints(maxHeight: 0.9.sh),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.scaffoldColor(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-        border: Border.all(color: AppColor.borderColor(context)),
+        border: Border(top: BorderSide(color: AppColor.borderColor(context))),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -218,7 +218,6 @@ class _AccountsComparisonReportFilterBottomSheetWidgetState
                   style: TextStyle(
                     color: foreground.withValues(alpha: 0.55),
                     fontSize: 11.sp,
-                    fontFamily: 'monospace',
                   ),
                 ),
               ],
@@ -451,8 +450,8 @@ class _AccountsComparisonReportFilterBottomSheetWidgetState
               width: double.infinity,
               child: FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: accent,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColor.primaryColor(context),
+                  foregroundColor: Theme.of(context).brightness == Brightness.dark ? AppColor.darkBackground : Colors.white,
                   padding: EdgeInsets.symmetric(vertical: 13.h),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),

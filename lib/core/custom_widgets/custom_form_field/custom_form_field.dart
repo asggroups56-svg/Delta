@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:country_picker/country_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
@@ -40,6 +41,11 @@ class CustomFormField extends StatefulWidget {
   final TextStyle? titleStyle;
   final TextStyle? textStyle;
   final TextStyle? hintStyle;
+  final TextStyle? errorStyle;
+  final bool isDense;
+  final EdgeInsetsGeometry? contentPadding;
+  final BoxConstraints? prefixIconConstraints;
+  final BoxConstraints? suffixIconConstraints;
   final int? maxLength;
   final double? width;
   final AutovalidateMode? autovalidateMode;
@@ -72,6 +78,11 @@ class CustomFormField extends StatefulWidget {
     this.titleStyle,
     this.textStyle,
     this.hintStyle,
+    this.errorStyle,
+    this.isDense = false,
+    this.contentPadding,
+    this.prefixIconConstraints,
+    this.suffixIconConstraints,
     this.maxLength,
     this.autovalidateMode,
     this.width,
@@ -145,6 +156,8 @@ class _CustomFormFieldState extends State<CustomFormField> {
                 errorMaxLines: 2,
                 hintText: widget.hintText,
                 hintStyle: widget.hintStyle ?? AppTextStyle.hintStyle(context),
+                errorStyle: widget.errorStyle,
+                isDense: widget.isDense,
                 fillColor:
                     widget.fillColor ??
                     (widget.formFieldBorder == FormFieldBorder.underLine
@@ -162,17 +175,24 @@ class _CustomFormFieldState extends State<CustomFormField> {
                       AppColor.textFormBorderColor(context),
                 ),
                 focusedBorder: _border(
-                  color: widget.unFocusColor ?? AppColor.primaryColor(context),
+                  color: widget.focusColor ?? AppColor.primaryColor(context),
+                ),
+                errorBorder: _border(
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                focusedErrorBorder: _border(
+                  color: Theme.of(context).colorScheme.error,
                 ),
                 enabledBorder: _border(
                   color:
                       widget.unFocusColor ??
                       AppColor.textFormBorderColor(context),
                 ),
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 10,
-                  horizontal: 10,
-                ),
+                contentPadding:
+                    widget.contentPadding ??
+                    const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                prefixIconConstraints: widget.prefixIconConstraints,
+                suffixIconConstraints: widget.suffixIconConstraints,
                 prefixIcon:
                     widget.country != null &&
                         context.locale == const Locale('en')

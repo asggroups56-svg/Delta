@@ -85,7 +85,10 @@ class _GeneralJournalWebViewScreenState
       body: SafeArea(
         top: false,
         child: InAppWebView(
-          uri: GeneralJournalWebViewScreen.buildVoucherUri(),
+          uri: InAppWebView.withTokenQuery(
+            GeneralJournalWebViewScreen.buildVoucherUri(),
+            token,
+          ),
           handle: _webViewHandle,
           headers: {if (token.isNotEmpty) 'Authorization': 'Bearer $token'},
           onDownload: (context, file, suggestedName) async {

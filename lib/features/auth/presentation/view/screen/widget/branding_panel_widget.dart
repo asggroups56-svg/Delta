@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:my_template/core/images/app_images.dart';
 import 'package:gap/gap.dart';
 import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
@@ -116,7 +117,13 @@ class _BrandingLogo extends StatelessWidget {
               ),
             ],
           ),
-          child: Icon(Icons.hub_rounded, color: AppColor.whiteColor(context), size: 22.r),
+          child: Padding(
+            padding: EdgeInsets.all(6.r),
+            child: Image.asset(
+              AppImages.assetsGlobalIconLogo,
+              fit: BoxFit.contain,
+            ),
+          ),
         ),
         Gap(14.w),
         Column(

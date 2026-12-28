@@ -31,11 +31,18 @@ class AuthCubit extends Cubit<AuthState> {
 
   void selectModule(String moduleId) => selectedModuleId = moduleId;
 
+  /// Hides the inline login error once the user edits the form or switches
+  /// workspace/account mode so stale failures do not linger on screen.
+  void clearLoginError() {
+    if (isClosed || !state.loginStatus.isFailure) return;
+    emit(state.copyWith(loginStatus: const StatusState.initial()));
+  }
+
   set password(String password) => passwordController.text = password;
 
   Future<void> login({BuildContext? context}) async {
-    if (isClosed) return;
-    emit(state.copyWith(loginStatus: StatusState.loading()));
+    if (isClosed || state.loginStatus.isLoading) return;
+    emit(state.copyWith(loginStatus: const StatusState.loading()));
 
     final result = await authRepo.login(
       username: usernameController.text,

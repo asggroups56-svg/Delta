@@ -50,6 +50,31 @@ class InAppWebView extends StatefulWidget {
   final InAppWebViewDownloadHandler? onDownload;
   final InAppWebViewHandle? handle;
 
+  /// Whether [uri] points to a trusted ERP web origin where auth credentials
+  /// may safely be attached.
+  static bool isTrustedUri(Uri uri) {
+    return uri.scheme == 'https' &&
+        ((uri.host == Constants.webHost && uri.port == Constants.webPort) ||
+            (uri.host == 'delta-icloud.com' && uri.port == 5002) ||
+            (uri.host == 'asg-delta.com' && uri.port == 5002));
+  }
+
+  /// Appends `token=<token>` to [uri] when [uri] is a trusted ERP origin,
+  /// [token] is non-empty, and the query parameter is not already present.
+  static Uri withTokenQuery(Uri uri, String token) {
+    final cleanToken = token
+        .replaceFirst(RegExp(r'^Bearer\s+', caseSensitive: false), '')
+        .trim();
+    if (cleanToken.isEmpty || !isTrustedUri(uri)) return uri;
+    if (uri.queryParameters.containsKey('token')) return uri;
+    return uri.replace(
+      queryParameters: {
+        ...uri.queryParameters,
+        'token': cleanToken,
+      },
+    );
+  }
+
   @override
   State<InAppWebView> createState() => _InAppWebViewState();
 }
@@ -61,6 +86,50 @@ class _InAppWebViewState extends State<InAppWebView> {
   int _progress = 0;
   bool _isDownloading = false;
   bool _mainFrameFailed = false;
+  bool _sessionReady = false;
+  final Set<String> _authorizedNavigations = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _prepareAuthCookie();
+  }
+
+  String _extractBearerToken() {
+    for (final entry in widget.headers.entries) {
+      if (entry.key.toLowerCase() == 'authorization') {
+        return entry.value
+            .replaceFirst(RegExp(r'^Bearer\s+', caseSensitive: false), '')
+            .trim();
+      }
+    }
+    return widget.uri.queryParameters['token']?.trim() ?? '';
+  }
+
+  Uri get _effectiveUri =>
+      InAppWebView.withTokenQuery(widget.uri, _extractBearerToken());
+
+  Future<void> _prepareAuthCookie() async {
+    final token = _extractBearerToken();
+    if (token.isNotEmpty && InAppWebView.isTrustedUri(widget.uri)) {
+      try {
+        await iaw.CookieManager.instance().setCookie(
+          url: iaw.WebUri(widget.uri.origin),
+          name: 'token',
+          value: token,
+          path: '/',
+          isSecure: true,
+          isHttpOnly: false,
+          sameSite: iaw.HTTPCookieSameSitePolicy.LAX,
+        );
+      } catch (error) {
+        debugPrint('Could not set WebView auth cookie: $error');
+      }
+    }
+    if (mounted) {
+      setState(() => _sessionReady = true);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,13 +144,17 @@ class _InAppWebViewState extends State<InAppWebView> {
         onRetry: () => setState(() {}),
       );
     }
+    if (!_sessionReady) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final targetUri = _effectiveUri;
 
     return Stack(
       fit: StackFit.expand,
       children: [
         iaw.InAppWebView(
           initialUrlRequest: iaw.URLRequest(
-            url: iaw.WebUri(widget.uri.toString()),
+            url: iaw.WebUri(targetUri.toString()),
             headers: headers,
           ),
           initialSettings: _buildWebViewSettings(),
@@ -151,6 +224,35 @@ class _InAppWebViewState extends State<InAppWebView> {
                 scheme == 'about' ||
                 scheme == 'data' ||
                 scheme == 'blob') {
+              if (url != null &&
+                  (scheme == 'http' || scheme == 'https') &&
+                  action.isForMainFrame != false &&
+                  (action.request.method ?? 'GET').toUpperCase() == 'GET' &&
+                  _hasAuthorizationHeader(headers)) {
+                final parsed = Uri.tryParse(url.toString());
+                final isLoginPath =
+                    parsed?.path.toLowerCase().contains('login') ?? false;
+                if (parsed != null &&
+                    !isLoginPath &&
+                    InAppWebView.isTrustedUri(parsed)) {
+                  final nextUri = InAppWebView.withTokenQuery(
+                    parsed,
+                    _extractBearerToken(),
+                  );
+                  final key = nextUri.toString();
+                  if (!_authorizedNavigations.contains(key)) {
+                    _authorizedNavigations.add(key);
+                    await controller.loadUrl(
+                      urlRequest: iaw.URLRequest(
+                        url: iaw.WebUri(key),
+                        headers: headers,
+                      ),
+                    );
+                    return iaw.NavigationActionPolicy.CANCEL;
+                  }
+                  _authorizedNavigations.remove(key);
+                }
+              }
               return iaw.NavigationActionPolicy.ALLOW;
             }
             return iaw.NavigationActionPolicy.CANCEL;
@@ -203,14 +305,7 @@ class _InAppWebViewState extends State<InAppWebView> {
     );
     if (!containsAuthorizationHeader) return widget.headers;
 
-    final isTrustedOrigin =
-        widget.uri.scheme == 'https' &&
-        ((widget.uri.host == Constants.webHost &&
-                widget.uri.port == Constants.webPort) ||
-            (widget.uri.host == 'delta-icloud.com' &&
-                widget.uri.port == 5002) ||
-            (widget.uri.host == 'asg-delta.com' &&
-                widget.uri.port == 5002));
+    final isTrustedOrigin = InAppWebView.isTrustedUri(widget.uri);
     if (!isTrustedOrigin) return null;
 
     return widget.headers;
@@ -225,9 +320,10 @@ class _InAppWebViewState extends State<InAppWebView> {
     });
     final headers = _requestHeaders();
     if (headers == null) return;
+    await _prepareAuthCookie();
     await _controller?.loadUrl(
       urlRequest: iaw.URLRequest(
-        url: iaw.WebUri(widget.uri.toString()),
+        url: iaw.WebUri(_effectiveUri.toString()),
         headers: headers,
       ),
     );

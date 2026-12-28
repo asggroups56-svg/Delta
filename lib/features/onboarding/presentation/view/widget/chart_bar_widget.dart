@@ -9,11 +9,14 @@ class ChartBarWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 18.w,
+      width: 48.w,
       height: height,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(6.r),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(8.r),
+          bottom: Radius.circular(3.r),
+        ),
       ),
     );
   }

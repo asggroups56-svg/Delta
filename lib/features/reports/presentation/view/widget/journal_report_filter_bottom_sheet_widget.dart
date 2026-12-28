@@ -226,7 +226,7 @@ class _JournalReportFilterBottomSheetWidgetState
     return Container(
       constraints: BoxConstraints(maxHeight: 0.92.sh),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.scaffoldColor(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       child: SafeArea(
@@ -371,7 +371,7 @@ class _JournalReportFilterBottomSheetWidgetState
                         foreground,
                       ),
                       if (isDetailed && !widget.isMainAccountsReport)
-                        SwitchListTile.adaptive(
+                        Material(color: Colors.transparent, child: SwitchListTile.adaptive(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
                             _isArabic ? 'تقرير يومي' : 'Daily report',
@@ -385,7 +385,7 @@ class _JournalReportFilterBottomSheetWidgetState
                             _isDaily = value;
                             _validationMessage = null;
                           }),
-                        ),
+                        )),
                       if (_isDaily) ...[
                         _dateButton(
                           label: _isArabic ? 'اليوم' : 'Day',
@@ -422,7 +422,7 @@ class _JournalReportFilterBottomSheetWidgetState
                               : 'Detailed report options',
                           foreground,
                         ),
-                        SwitchListTile.adaptive(
+                        Material(color: Colors.transparent, child: SwitchListTile.adaptive(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
                             _isArabic ? 'حسب المراكز' : 'By centers',
@@ -434,8 +434,8 @@ class _JournalReportFilterBottomSheetWidgetState
                           value: _includeCenters,
                           onChanged: (value) =>
                               setState(() => _includeCenters = value),
-                        ),
-                        SwitchListTile.adaptive(
+                        )),
+                        Material(color: Colors.transparent, child: SwitchListTile.adaptive(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
                             _isArabic ? 'حسب العملة' : 'By currency',
@@ -447,7 +447,7 @@ class _JournalReportFilterBottomSheetWidgetState
                           value: _includeCurrency,
                           onChanged: (value) =>
                               setState(() => _includeCurrency = value),
-                        ),
+                        )),
                       ],
                       Gap(12.h),
                       _dropdown<String>(

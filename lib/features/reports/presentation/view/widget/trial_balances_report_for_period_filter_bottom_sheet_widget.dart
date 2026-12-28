@@ -156,7 +156,7 @@ class _TrialBalancesReportForPeriodFilterBottomSheetWidgetState
     return Container(
       constraints: BoxConstraints(maxHeight: 0.9.sh),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.scaffoldColor(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       child: SafeArea(
@@ -261,7 +261,7 @@ class _TrialBalancesReportForPeriodFilterBottomSheetWidgetState
                           ),
                         ],
                       ),
-                      SwitchListTile.adaptive(
+                      Material(color: Colors.transparent, child: SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
                         value: _doNotDisplayAccountsWithZeroBalances,
                         activeThumbColor: accent,
@@ -277,8 +277,8 @@ class _TrialBalancesReportForPeriodFilterBottomSheetWidgetState
                         onChanged: (value) => setState(
                           () => _doNotDisplayAccountsWithZeroBalances = value,
                         ),
-                      ),
-                      SwitchListTile.adaptive(
+                      )),
+                      Material(color: Colors.transparent, child: SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
                         value: _prepareTree,
                         activeThumbColor: accent,
@@ -293,7 +293,7 @@ class _TrialBalancesReportForPeriodFilterBottomSheetWidgetState
                         ),
                         onChanged: (value) =>
                             setState(() => _prepareTree = value),
-                      ),
+                      )),
                       DropdownButtonFormField<String>(
                         initialValue: _exportType,
                         decoration: InputDecoration(
@@ -346,8 +346,8 @@ class _TrialBalancesReportForPeriodFilterBottomSheetWidgetState
                   child: FilledButton(
                     onPressed: _submit,
                     style: FilledButton.styleFrom(
-                      backgroundColor: accent,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColor.primaryColor(context),
+                  foregroundColor: Theme.of(context).brightness == Brightness.dark ? AppColor.darkBackground : Colors.white,
                       padding: EdgeInsets.symmetric(vertical: 13.h),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.r),

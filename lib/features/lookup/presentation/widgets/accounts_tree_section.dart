@@ -417,7 +417,6 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 color: foreground.withValues(alpha: 0.6),
-                                fontFamily: 'Tajawal',
                               ),
                             ),
                             Gap(8.h),
@@ -566,7 +565,6 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
               fontSize: 13.sp,
               fontWeight: FontWeight.w700,
               color: foreground,
-              fontFamily: 'Tajawal',
             ),
           ),
           Gap(4.h),
@@ -577,7 +575,6 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
               fontSize: 11.sp,
               height: 1.4,
               color: foreground.withValues(alpha: 0.55),
-              fontFamily: 'Tajawal',
             ),
           ),
           Gap(14.h),
@@ -595,7 +592,6 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
               textStyle: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w700,
-                fontFamily: 'Tajawal',
               ),
             ),
           ),
@@ -628,7 +624,6 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
               fontSize: 13.sp,
               fontWeight: FontWeight.w700,
               color: foreground,
-              fontFamily: 'Tajawal',
             ),
           ),
           Gap(4.h),
@@ -646,7 +641,6 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
             style: TextStyle(
               fontSize: 11.sp,
               color: foreground.withValues(alpha: 0.52),
-              fontFamily: 'Tajawal',
             ),
           ),
           if (_query.trim().isNotEmpty) ...[
@@ -687,17 +681,22 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
             onTap: hasChildren ? () => _toggleNode(account.accountNo) : null,
             borderRadius: BorderRadius.circular(10.r),
             child: Container(
+              margin: EdgeInsets.only(bottom: isRoot ? 6.h : 4.h),
               padding: EdgeInsets.symmetric(
                 vertical: isRoot ? 8.h : 6.h,
                 horizontal: isRoot ? 8.w : 4.w,
               ),
-              decoration: isRoot
-                  ? BoxDecoration(
-                      color: color.withValues(alpha: 0.07),
-                      borderRadius: BorderRadius.circular(10.r),
-                      border: Border.all(color: color.withValues(alpha: 0.18)),
-                    )
-                  : null,
+              decoration: BoxDecoration(
+                color: isRoot
+                    ? color.withValues(alpha: 0.08)
+                    : AppColor.cardSurfaceColor(context),
+                borderRadius: BorderRadius.circular(10.r),
+                border: Border.all(
+                  color: isRoot
+                      ? color.withValues(alpha: 0.22)
+                      : AppColor.borderColor(context),
+                ),
+              ),
               child: Row(
                 children: [
                   // Branch connector for child nodes
@@ -773,7 +772,6 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
                             color: foreground.withValues(
                               alpha: isRoot ? 1 : 0.92,
                             ),
-                            fontFamily: 'Tajawal',
                             height: 1.25,
                           ),
                         ),
@@ -786,7 +784,6 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
                             style: TextStyle(
                               fontSize: 9.5.sp,
                               color: foreground.withValues(alpha: 0.55),
-                              fontFamily: 'Tajawal',
                             ),
                           ),
                         Gap(4.h),
@@ -868,7 +865,6 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
           height: 1.2,
           fontWeight: FontWeight.w700,
           color: filled ? Colors.white : color,
-          fontFamily: 'Tajawal',
         ),
       ),
     );
@@ -887,7 +883,6 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
           fontSize: 8.5.sp,
           fontWeight: FontWeight.w700,
           color: color,
-          fontFamily: 'Tajawal',
         ),
       ),
     );
@@ -910,7 +905,6 @@ class AccountsTreeSectionState extends State<AccountsTreeSection>
           fontSize: 8.5.sp,
           fontWeight: FontWeight.w700,
           color: color,
-          fontFamily: 'Tajawal',
         ),
       ),
     );

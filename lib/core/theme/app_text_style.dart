@@ -1,9 +1,15 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'app_colors.dart';
+import 'app_font.dart';
 
 class AppTextStyle {
+  static const List<FontFeature> tabularFigures = <FontFeature>[
+    FontFeature.tabularFigures(),
+  ];
+
   /// Generic factory method to create custom text styles - reduces code duplication
   static TextStyle _buildStyle({
     required double fontSize,
@@ -11,6 +17,7 @@ class AppTextStyle {
     required Color color,
     double? letterSpacing,
     double? height,
+    List<FontFeature>? fontFeatures,
     TextDecoration decoration = TextDecoration.none,
   }) {
     return TextStyle(
@@ -19,7 +26,9 @@ class AppTextStyle {
       color: color,
       letterSpacing: letterSpacing,
       height: height,
+      fontFeatures: fontFeatures,
       decoration: decoration,
+      fontFamily: AppFont.family,
     );
   }
 
@@ -32,8 +41,8 @@ class AppTextStyle {
   // ─── Semantic text styles ───
   static TextStyle appBarStyle(BuildContext context, {bool listen = true}) {
     return _buildStyle(
-      fontSize: 16.sp,
-      fontWeight: _medium,
+      fontSize: 18.sp,
+      fontWeight: _bold,
       color: AppColor.appBarTextColor(context, listen: listen),
     );
   }
@@ -175,7 +184,11 @@ class AppTextStyle {
   }
 
   // ─── Reusable Standard Styles ───────────────────────────────────────────
-  static TextStyle titleBold(BuildContext context, {double fontSize = 16, Color? color}) {
+  static TextStyle titleBold(
+    BuildContext context, {
+    double fontSize = 18,
+    Color? color,
+  }) {
     return _buildStyle(
       fontSize: fontSize.sp,
       fontWeight: _bold,
@@ -183,15 +196,23 @@ class AppTextStyle {
     );
   }
 
-  static TextStyle bodyMedium(BuildContext context, {double fontSize = 14, Color? color}) {
+  static TextStyle bodyMedium(
+    BuildContext context, {
+    double fontSize = 13,
+    Color? color,
+  }) {
     return _buildStyle(
       fontSize: fontSize.sp,
-      fontWeight: _medium,
+      fontWeight: _regular,
       color: color ?? AppColor.darkTextColor(context),
     );
   }
 
-  static TextStyle bodySmall(BuildContext context, {double fontSize = 12, Color? color}) {
+  static TextStyle bodySmall(
+    BuildContext context, {
+    double fontSize = 11,
+    Color? color,
+  }) {
     return _buildStyle(
       fontSize: fontSize.sp,
       fontWeight: _regular,
@@ -249,7 +270,7 @@ class AppTextStyle {
   /// Caption text (extra small)
   static TextStyle caption(BuildContext context, {Color? color}) {
     return _buildStyle(
-      fontSize: 10.sp,
+      fontSize: 11.sp,
       fontWeight: _regular,
       color: color ?? AppColor.greyColor(context),
     );
@@ -261,6 +282,72 @@ class AppTextStyle {
       fontSize: 12.sp,
       fontWeight: _semibold,
       color: color ?? AppColor.darkTextColor(context),
+    );
+  }
+
+  // ─── ERP adaptive typography ───────────────────────────────────────────────
+
+  /// Builds an IBM Plex Sans Arabic text style for the ERP screens. Defaults to the primary
+  /// ERP text color (resolved for the active light/dark theme) so callers only
+  /// pass what differs.
+  static TextStyle erp({
+    required BuildContext context,
+    double size = 13,
+    FontWeight weight = FontWeight.w400,
+    Color? color,
+    double? height,
+    double? letterSpacing,
+    bool tabularNumbers = false,
+  }) {
+    return TextStyle(
+      fontSize: size.sp,
+      fontWeight: weight,
+      color: color ?? AppColor.erpTextPrimary(context),
+      height: height,
+      letterSpacing: letterSpacing,
+      fontFeatures: tabularNumbers ? tabularFigures : null,
+      fontFamily: AppFont.family,
+    );
+  }
+
+  static TextStyle pageTitle(BuildContext context, {Color? color}) {
+    return _buildStyle(
+      fontSize: 18.sp,
+      fontWeight: _bold,
+      color: color ?? AppColor.erpTextPrimary(context),
+    );
+  }
+
+  static TextStyle sectionTitle(BuildContext context, {Color? color}) {
+    return _buildStyle(
+      fontSize: 16.sp,
+      fontWeight: _bold,
+      color: color ?? AppColor.erpTextPrimary(context),
+    );
+  }
+
+  static TextStyle cardTitle(BuildContext context, {Color? color}) {
+    return _buildStyle(
+      fontSize: 14.sp,
+      fontWeight: _semibold,
+      color: color ?? AppColor.erpTextPrimary(context),
+    );
+  }
+
+  static TextStyle body(BuildContext context, {Color? color}) {
+    return _buildStyle(
+      fontSize: 13.sp,
+      fontWeight: _regular,
+      color: color ?? AppColor.erpTextPrimary(context),
+    );
+  }
+
+  static TextStyle bigNumber(BuildContext context, {Color? color}) {
+    return _buildStyle(
+      fontSize: 18.sp,
+      fontWeight: _bold,
+      color: color ?? AppColor.erpTextPrimary(context),
+      fontFeatures: tabularFigures,
     );
   }
 }

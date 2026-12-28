@@ -1,12 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:gap/gap.dart';
-import 'package:my_template/core/routes/routes_name.dart';
-import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
-import 'package:my_template/core/utils/navigator_methods.dart';
-
+import 'auth_colors.dart';
 
 class LoginSubmitButton extends StatelessWidget {
   final bool isLoading;
@@ -21,118 +17,93 @@ class LoginSubmitButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: double.infinity,
-      height: 52.h,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF1E40AF), Color(0xFF3B82F6)],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
+      height: 47,
+      child: ElevatedButton(
+        onPressed: isLoading ? null : onPressed,
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AuthColors.button(context),
+          disabledBackgroundColor: AuthColors.button(
+            context,
+          ).withValues(alpha: 0.55),
+          foregroundColor: AuthColors.buttonText(context),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(11),
           ),
-          borderRadius: BorderRadius.circular(14.r),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF1E40AF).withValues(alpha: 0.35),
-              blurRadius: 20.r,
-              offset: const Offset(0, 8),
-            ),
-          ],
         ),
-        child: ElevatedButton(
-          onPressed: isLoading ? null : onPressed,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            shadowColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14.r),
-            ),
-          ),
-          child: isLoading
-              ? SizedBox(
-                  width: 22.r,
-                  height: 22.r,
-                  child:  CircularProgressIndicator(
-                    color: AppColor.whiteColor(context),
-                    strokeWidth: 2.2,
-                  ),
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
+        child: isLoading
+            ? SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  color: AuthColors.buttonText(context),
+                  strokeWidth: 2,
+                ),
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
                       AppLocaleKey.loginBtn.tr(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 15.sp,
+                        color: AuthColors.buttonText(context),
+                        fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: AppColor.whiteColor(context),
-                        letterSpacing: 0.5,
                       ),
                     ),
-                    Gap(8.w),
-                    Icon(
-                      Directionality.of(context) == TextDirection.RTL
-                          ? Icons.arrow_back_rounded
-                          : Icons.arrow_forward_rounded,
-                      color: AppColor.whiteColor(context),
-                      size: 18.r,
-                    ),
-                  ],
-                ),
-        ),
+                  ),
+                  const SizedBox(width: 10),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    color: AuthColors.buttonText(context),
+                    size: 18,
+                  ),
+                ],
+              ),
       ),
     );
   }
 }
 
-class ChangeWorkspaceButton extends StatelessWidget {
-  const ChangeWorkspaceButton({super.key});
+
+
+class DemoLoginButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+
+  const DemoLoginButton({super.key, this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
+      height: 43,
       width: double.infinity,
-      height: 46.h,
       child: OutlinedButton.icon(
-        onPressed: () => NavigatorMethods.pushReplacementNamed(
-          context,
-          RoutesName.accountAccessScreen,
-        ),
+        onPressed: onPressed,
         icon: Icon(
-          Icons.grid_view_rounded,
-          size: 16.r,
-          color: const Color(0xFF1E40AF),
+          Icons.science_outlined,
+          color: AuthColors.warning(context),
+          size: 16,
         ),
         label: Text(
-          AppLocaleKey.loginChangeWorkspace.tr(),
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.w700),
-        ),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: const Color(0xFF1E40AF),
-          backgroundColor: const Color(0xFFF0F7FF),
-          side: const BorderSide(color: Color(0xFFBFDBFE)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.r),
+          AppLocaleKey.loginDemoButton.tr(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: AuthColors.warning(context),
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
           ),
         ),
-      ),
-    );
-  }
-}
-
-class LoginVersionText extends StatelessWidget {
-  const LoginVersionText({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text(
-        AppLocaleKey.versionPoweredBy.tr(),
-        style: TextStyle(
-          fontSize: 11.sp,
-          color: const Color(0xFF94A3B8),
-          fontWeight: FontWeight.w500,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AuthColors.surfaceAlt(context),
+          side: BorderSide(color: AuthColors.warningBorder(context)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(11),
+          ),
         ),
       ),
     );

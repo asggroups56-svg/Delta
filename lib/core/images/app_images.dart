@@ -57,6 +57,7 @@ class AppImages {
   /// Assets for assetsSvgArrowDown
   /// assets/svg/arrowDown.svg
   static const String assetsSvgArrowDown = "assets/svg/arrowDown.svg";
+  static const String assetsGlobalIconLogo = "assets/global_icon/logo.png";
   static const String assetsGlobalIconLogoAnimated = "assets/global_icon/logo_animated.gif";
 }
 

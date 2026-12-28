@@ -174,9 +174,9 @@ class _AccountsCentersComparisonReportFilterBottomSheetWidgetState
     return Container(
       constraints: BoxConstraints(maxHeight: 0.9.sh),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.scaffoldColor(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-        border: Border.all(color: AppColor.borderColor(context)),
+        border: Border(top: BorderSide(color: AppColor.borderColor(context))),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -211,7 +211,6 @@ class _AccountsCentersComparisonReportFilterBottomSheetWidgetState
                   style: TextStyle(
                     color: foreground.withValues(alpha: 0.55),
                     fontSize: 11.sp,
-                    fontFamily: 'monospace',
                   ),
                 ),
               ],

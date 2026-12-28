@@ -167,7 +167,7 @@ class _DateRangeBottomSheetWidgetState
         maxHeight: MediaQuery.of(context).size.height * 0.94,
       ),
       decoration: BoxDecoration(
-        color: AppColor.cardColor(context),
+        color: AppColor.scaffoldColor(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
         border: Border.all(color: foreground.withValues(alpha: 0.08)),
       ),
@@ -293,7 +293,7 @@ class _DateRangeBottomSheetWidgetState
                   ],
                 ),
                 Gap(8.h),
-                SwitchListTile.adaptive(
+                Material(color: Colors.transparent, child: SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   value: _hideZeroBalanceAccounts,
                   activeThumbColor: accent,
@@ -305,7 +305,7 @@ class _DateRangeBottomSheetWidgetState
                   ),
                   onChanged: (value) =>
                       setState(() => _hideZeroBalanceAccounts = value),
-                ),
+                )),
                 DropdownButtonFormField<int>(
                   initialValue: _finalAccountType,
                   decoration: InputDecoration(
@@ -407,8 +407,8 @@ class _DateRangeBottomSheetWidgetState
                     widget.confirmLabel ?? AppLocaleKey.exportPdf.tr(),
                   ),
                   style: FilledButton.styleFrom(
-                    backgroundColor: accent,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColor.primaryColor(context),
+                  foregroundColor: Theme.of(context).brightness == Brightness.dark ? AppColor.darkBackground : Colors.white,
                     padding: EdgeInsets.symmetric(vertical: 13.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14.r),

@@ -1,9 +1,14 @@
 import 'package:easy_localization/easy_localization.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
+import 'package:my_template/core/custom_widgets/erp_ui/erp_ui.dart';
 import 'package:my_template/core/theme/app_colors.dart';
+import 'package:my_template/core/theme/app_text_style.dart';
+import 'package:my_template/core/utils/app_locale_key.dart';
 
+/// Report row displayed inside an expanded category card (dark ERP theme).
 class ReportsTableItemWidget extends StatelessWidget {
   final String title;
   final String description;
@@ -30,28 +35,26 @@ class ReportsTableItemWidget extends StatelessWidget {
     required this.onExportFormat,
   });
 
-  // ── Export Format Bottom Sheet ─────────────────────────────────────────────
   Future<void> _showExportFormats(BuildContext context) async {
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final formats = <(String, IconData, String, Color)>[
-      ('pdf', Icons.picture_as_pdf_rounded, 'PDF', AppColor.roseDanger),
+      ('pdf', Icons.picture_as_pdf_rounded, 'PDF', AppColor.erpRed(context)),
       (
         'excel',
         Icons.table_chart_rounded,
-        isArabic ? 'إكسل' : 'Excel',
-        AppColor.emeraldTeal,
+        AppLocaleKey.erpFormatExcel.tr(),
+        AppColor.erpGreen(context),
       ),
       (
         'word',
         Icons.description_rounded,
-        isArabic ? 'وورد' : 'Word',
-        AppColor.oceanBlue,
+        AppLocaleKey.erpFormatWord.tr(),
+        AppColor.erpPrimary(context),
       ),
       (
         'excelformatted',
         Icons.grid_on_rounded,
-        isArabic ? 'إكسل احترافي' : 'Excel PRO',
-        AppColor.purpleAccent,
+        AppLocaleKey.erpFormatExcelPro.tr(),
+        AppColor.erpPurple(context),
       ),
     ];
 
@@ -60,10 +63,13 @@ class ReportsTableItemWidget extends StatelessWidget {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (sheetContext) => Container(
-        padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 20.h),
+        padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 20.h),
         decoration: BoxDecoration(
-          color: AppColor.cardColor(sheetContext),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+          color: AppColor.erpCard(context),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
+          border: Border(
+            top: BorderSide(color: AppColor.erpBorder(context), width: 1),
+          ),
         ),
         child: SafeArea(
           top: false,
@@ -73,21 +79,22 @@ class ReportsTableItemWidget extends StatelessWidget {
             children: [
               Center(
                 child: Container(
-                  width: 42.w,
+                  width: 40.w,
                   height: 4.h,
                   decoration: BoxDecoration(
-                    color: AppColor.borderColor(sheetContext),
+                    color: AppColor.erpBorder(context),
                     borderRadius: BorderRadius.circular(4.r),
                   ),
                 ),
               ),
-              Gap(16.h),
+              Gap(14.h),
               Text(
-                isArabic ? 'تصدير التقرير' : 'Export report',
-                style: TextStyle(
-                  color: AppColor.titleFormFiledColor(sheetContext),
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w800,
+                AppLocaleKey.exportReport.tr(),
+                style: AppTextStyle.erp(
+                  context: context,
+                  size: 15,
+                  weight: FontWeight.w800,
+                  height: 1.3,
                 ),
               ),
               Gap(3.h),
@@ -95,53 +102,59 @@ class ReportsTableItemWidget extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: AppColor.darkTextColor(sheetContext),
-                  fontSize: 11.sp,
+                style: AppTextStyle.erp(
+                  context: context,
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: AppColor.erpTextMuted(context),
+                  height: 1.3,
                 ),
               ),
-              Gap(14.h),
+              Gap(12.h),
               for (final (format, formatIcon, label, color) in formats)
                 Padding(
                   padding: EdgeInsets.only(bottom: 8.h),
                   child: Material(
-                    color: color.withValues(alpha: 0.07),
-                    borderRadius: BorderRadius.circular(14.r),
+                    color: color.withValues(alpha: 0.08),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      side: BorderSide(
+                        color: color.withValues(alpha: 0.2),
+                        width: 1,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(14.r),
+                      borderRadius: BorderRadius.circular(12.r),
                       onTap: () => Navigator.pop(sheetContext, format),
                       child: Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 12.w,
-                          vertical: 10.h,
+                          horizontal: 10.w,
+                          vertical: 9.h,
                         ),
                         child: Row(
                           children: [
-                            Container(
-                              width: 36.r,
-                              height: 36.r,
-                              decoration: BoxDecoration(
-                                color: color.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(11.r),
-                              ),
-                              child: Icon(formatIcon, color: color, size: 18.r),
+                            IconBadge(
+                              icon: formatIcon,
+                              color: color,
+                              size: 34,
+                              radius: 10,
                             ),
-                            Gap(11.w),
+                            Gap(10.w),
                             Expanded(
                               child: Text(
                                 label,
-                                style: TextStyle(
-                                  color: AppColor.titleFormFiledColor(
-                                    sheetContext,
-                                  ),
-                                  fontSize: 12.5.sp,
-                                  fontWeight: FontWeight.w600,
+                                style: AppTextStyle.erp(
+                                  context: context,
+                                  size: 12.5,
+                                  weight: FontWeight.w600,
+                                  height: 1.3,
                                 ),
                               ),
                             ),
                             Icon(
-                              Icons.chevron_right_rounded,
-                              color: AppColor.darkTextColor(sheetContext),
+                              Icons.chevron_left_rounded,
+                              color: AppColor.erpTextSubtle(context),
                               size: 19.r,
                             ),
                           ],
@@ -166,9 +179,7 @@ class ReportsTableItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = accent ?? AppColor.primaryColor(context);
-    final titleColor = AppColor.titleFormFiledColor(context);
-    final isArabic = context.locale.languageCode == 'ar';
+    final tint = accent ?? AppColor.erpPrimary(context);
 
     return Material(
       color: Colors.transparent,
@@ -178,153 +189,95 @@ class ReportsTableItemWidget extends StatelessWidget {
           onExportPdf();
         },
         onLongPress: () => _showExportFormats(context),
-        borderRadius: BorderRadius.circular(14.r),
+        borderRadius: BorderRadius.circular(11.r),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
+          duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
-          margin: EdgeInsets.symmetric(horizontal: 2.w, vertical: 5.h),
           decoration: BoxDecoration(
-            color: AppColor.cardColor(context),
-            borderRadius: BorderRadius.circular(14.r),
+            color: isSelected
+                ? tint.withValues(alpha: 0.10)
+                : AppColor.erpSurface(context),
+            borderRadius: BorderRadius.circular(11.r),
             border: Border.all(
               color: isSelected
-                  ? tint.withValues(alpha: 0.5)
-                  : AppColor.borderColor(context),
-              width: isSelected ? 1.3 : 1.0,
+                  ? tint.withValues(alpha: 0.45)
+                  : AppColor.erpBorderSoft(context),
+              width: 1,
             ),
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(14.r),
-            child: Stack(
-              children: [
-                // ── Card Content ─────────────────────────────────────────
-                Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    12.w,
-                    11.h,
-                    11.w,
-                    11.h,
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // Icon container
-                      Container(
-                        width: 42.r,
-                        height: 42.r,
-                        decoration: BoxDecoration(
-                          color: tint.withValues(alpha: 0.09),
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        child: Icon(
-                          icon ?? Icons.description_outlined,
-                          color: tint,
-                          size: 21.r,
-                        ),
-                      ),
-                      Gap(12.w),
-
-                      // Title + description column
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // Top row: title + report-code badge
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Expanded(
-                                  child: _buildHighlightedTitle(
-                                    context,
-                                    title,
-                                    isSelected ? tint : titleColor,
-                                  ),
-                                ),
-                              ],
-                            ),
-
-                            if (description.trim().isNotEmpty) ...[
-                              Gap(4.h),
-                              Text(
-                                description,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: AppColor.darkTextColor(context),
-                                  fontSize: 11.sp,
-                                  height: 1.35,
-                                ),
-                              ),
-                            ],
-
-                            if (reportCode != null && reportCode!.isNotEmpty) ...[
-                              Gap(6.h),
-                              Text(
-                                isArabic ? 'كود التقرير: $reportCode' : 'Report code: $reportCode',
-                                style: TextStyle(
-                                  color: AppColor.darkTextColor(context).withValues(alpha: 0.82),
-                                  fontSize: 9.sp,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-
-                      Gap(6.w),
-
-                      // Download button
-                      Tooltip(
-                        message: isArabic ? 'صيغ التصدير' : 'Export formats',
-                        child: Material(
-                          color: tint,
-                          borderRadius: BorderRadius.circular(11.r),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(11.r),
-                            onTap: () => _showExportFormats(context),
-                            child: SizedBox(
-                              width: 36.r,
-                              height: 36.r,
-                              child: Icon(
-                                Icons.download_rounded,
-                              color: Colors.white,
-                                size: 18.r,
-                              ),
-                            ),
-                          ),
+          padding: EdgeInsetsDirectional.fromSTEB(9.w, 9.h, 9.w, 9.h),
+          child: Row(
+            children: [
+              IconBadge(
+                icon: icon ?? Icons.description_outlined,
+                color: tint,
+                size: 34,
+                radius: 10,
+              ),
+              Gap(10.w),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildHighlightedTitle(context, title, tint),
+                    if (description.trim().isNotEmpty) ...[
+                      Gap(2.h),
+                      Text(
+                        description,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyle.erp(
+                          context: context,
+                          size: 10,
+                          weight: FontWeight.w500,
+                          color: AppColor.erpTextMuted(context),
+                          height: 1.35,
                         ),
                       ),
                     ],
-                  ),
+                    if (reportCode != null && reportCode!.isNotEmpty) ...[
+                      Gap(2.h),
+                      Text(
+                        AppLocaleKey.erpReportCodePattern.tr(
+                          namedArgs: {'code': reportCode!},
+                        ),
+                        maxLines: 1,
+                        style: AppTextStyle.erp(
+                          context: context,
+                          size: 9,
+                          weight: FontWeight.w500,
+                          color: AppColor.erpTextMuted(context),
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildHighlightedTitle(
-    BuildContext context,
-    String text,
-    Color color,
-  ) {
+  Widget _buildHighlightedTitle(BuildContext context, String text, Color tint) {
     final query = searchQuery.trim();
-    final style = TextStyle(
-      color: color,
-      fontSize: 13.5.sp,
-      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+    final baseStyle = AppTextStyle.erp(
+      context: context,
+      size: 12.5,
+      weight: isSelected ? FontWeight.w800 : FontWeight.w700,
+      color: isSelected ? tint : AppColor.erpTextPrimary(context),
       height: 1.3,
     );
+
     if (query.isEmpty) {
       return Text(
         text,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: style,
+        style: baseStyle,
       );
     }
 
@@ -336,23 +289,24 @@ class ReportsTableItemWidget extends StatelessWidget {
         text,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: style,
+        style: baseStyle,
       );
     }
 
     final matchEnd = matchIndex + lowerQuery.length;
-    final accentColor = AppColor.primaryColor(context);
     return Text.rich(
       TextSpan(
-        style: style,
+        style: baseStyle,
         children: [
           TextSpan(text: text.substring(0, matchIndex)),
           TextSpan(
             text: text.substring(matchIndex, matchEnd),
-            style: style.copyWith(
-              color: accentColor,
-              fontWeight: FontWeight.bold,
-              backgroundColor: accentColor.withValues(alpha: 0.12),
+            style: baseStyle.copyWith(
+              color: AppColor.erpPrimary(context),
+              fontWeight: FontWeight.w800,
+              backgroundColor: AppColor.erpPrimary(
+                context,
+              ).withValues(alpha: 0.16),
             ),
           ),
           TextSpan(text: text.substring(matchEnd)),

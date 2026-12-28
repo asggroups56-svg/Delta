@@ -410,7 +410,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
             padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 10.h),
             child: _buildSearchField(foreground),
           ),
-          _buildColumnHeader(),
           if (_isLoading && _codes.isEmpty)
             _buildSkeleton()
           else if (_error != null && _codes.isEmpty)
@@ -467,35 +466,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
     );
   }
 
-  Widget _buildColumnHeader() {
-    final style = TextStyle(
-      fontSize: 10.sp,
-      fontWeight: FontWeight.w700,
-      color: _accent,
-      fontFamily: 'Tajawal',
-    );
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-      decoration: BoxDecoration(
-        color: _accent.withValues(alpha: 0.06),
-        border: Border.symmetric(
-          horizontal: BorderSide(color: _accent.withValues(alpha: 0.18)),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              _t('الحساب (الكود / الاسم)', 'Account (code / name)'),
-              style: style,
-            ),
-          ),
-          Text(_t('المستوى', 'Level'), style: style),
-        ],
-      ),
-    );
-  }
-
   // ───────────────────────────── Tree Row ─────────────────────────────
 
   Widget _buildRow(_TreeRow r, Color foreground) {
@@ -517,17 +487,17 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
       },
       onLongPress: () => _showDetails(r),
       child: Container(
+        margin: EdgeInsets.only(bottom: 4.h),
         decoration: BoxDecoration(
           color: selected
-              ? _accent.withValues(alpha: 0.09)
-              : (isRoot
-                    ? AppColor.borderColor(context).withValues(alpha: 0.10)
-                    : null),
-          border: Border(
-            bottom: BorderSide(
-              color: AppColor.borderColor(context).withValues(alpha: 0.35),
-              width: 0.6,
-            ),
+              ? _accent.withValues(alpha: 0.10)
+              : AppColor.cardSurfaceColor(context),
+          borderRadius: BorderRadius.circular(10.r),
+          border: Border.all(
+            color: selected
+                ? _accent.withValues(alpha: 0.35)
+                : AppColor.borderColor(context),
+            width: 0.8,
           ),
         ),
         padding: EdgeInsets.symmetric(horizontal: 8.w),
@@ -602,7 +572,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
                                 fontSize: 11.sp,
                                 fontWeight: FontWeight.w800,
                                 color: color,
-                                fontFamily: 'Tajawal',
                                 fontFeatures: const [
                                   ui.FontFeature.tabularFigures(),
                                 ],
@@ -626,7 +595,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
                                   fontSize: 9.sp,
                                   fontWeight: FontWeight.w800,
                                   color: color,
-                                  fontFamily: 'Tajawal',
                                 ),
                               ),
                             ),
@@ -643,7 +611,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
                                 ? FontWeight.w800
                                 : FontWeight.w500,
                             color: foreground,
-                            fontFamily: 'Tajawal',
                             height: 1.3,
                           ),
                         ),
@@ -709,7 +676,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
           fontSize: 10.sp,
           fontWeight: FontWeight.w800,
           color: color,
-          fontFamily: 'Tajawal',
         ),
       ),
     );
@@ -733,7 +699,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
               style: TextStyle(
                 fontSize: 11.sp,
                 color: AppColor.darkTextColor(context),
-                fontFamily: 'Tajawal',
               ),
             ),
           ),
@@ -745,7 +710,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w700,
                 color: fg,
-                fontFamily: 'Tajawal',
               ),
             ),
           ),
@@ -795,7 +759,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w800,
                         color: fg,
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                   ),
@@ -810,7 +773,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
                     style: TextStyle(
                       fontSize: 10.5.sp,
                       color: AppColor.darkTextColor(context),
-                      fontFamily: 'Tajawal',
                     ),
                   ),
                 ),
@@ -855,7 +817,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
               style: TextStyle(
                 fontSize: 10.5.sp,
                 color: AppColor.darkTextColor(context),
-                fontFamily: 'Tajawal',
               ),
             ),
           ),
@@ -898,7 +859,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
               fontSize: 13.sp,
               fontWeight: FontWeight.w700,
               color: foreground,
-              fontFamily: 'Tajawal',
             ),
           ),
           if (hasFilter) ...[
@@ -976,7 +936,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
               fontSize: 13.sp,
               fontWeight: FontWeight.w700,
               color: foreground,
-              fontFamily: 'Tajawal',
             ),
           ),
           Gap(4.h),
@@ -986,7 +945,6 @@ class AssistantCodesTreeSectionState extends State<AssistantCodesTreeSection>
             style: TextStyle(
               fontSize: 11.sp,
               color: foreground.withValues(alpha: 0.55),
-              fontFamily: 'Tajawal',
             ),
           ),
           Gap(12.h),

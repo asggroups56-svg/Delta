@@ -206,7 +206,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
                 color: isSelected
                     ? Colors.white
                     : AppColor.darkTextColor(context),
-                fontFamily: 'Tajawal',
               ),
             ),
           ],
@@ -232,7 +231,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
               fontSize: 13.sp,
               fontWeight: FontWeight.bold,
               color: AppColor.titleFormFiledColor(context),
-              fontFamily: 'Tajawal',
             ),
           ),
           Gap(12.h),
@@ -241,7 +239,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
               controller: _companyController,
               style: TextStyle(
                 color: AppColor.textFormColor(context),
-                fontFamily: 'Tajawal',
               ),
               decoration: _inputDecoration(
                 label: 'اسم الشركة / المؤسسة *',
@@ -254,7 +251,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
             controller: _nameController,
             style: TextStyle(
               color: AppColor.textFormColor(context),
-              fontFamily: 'Tajawal',
             ),
             decoration: _inputDecoration(
               label: 'اسم الشخص المسؤول / العميل *',
@@ -270,7 +266,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
                   keyboardType: TextInputType.phone,
                   style: TextStyle(
                     color: AppColor.textFormColor(context),
-                    fontFamily: 'Tajawal',
                   ),
                   decoration: _inputDecoration(
                     label: 'رقم الجوال *',
@@ -285,7 +280,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
                   keyboardType: TextInputType.emailAddress,
                   style: TextStyle(
                     color: AppColor.textFormColor(context),
-                    fontFamily: 'Tajawal',
                   ),
                   decoration: _inputDecoration(
                     label: 'البريد الإلكتروني',
@@ -317,7 +311,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
               fontSize: 13.sp,
               fontWeight: FontWeight.bold,
               color: AppColor.titleFormFiledColor(context),
-              fontFamily: 'Tajawal',
             ),
           ),
           Gap(12.h),
@@ -330,7 +323,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
                   dropdownColor: AppColor.cardColor(context),
                   style: TextStyle(
                     color: AppColor.textFormColor(context),
-                    fontFamily: 'Tajawal',
                   ),
                   decoration: _inputDecoration(
                     label: 'مصدر العميل',
@@ -363,7 +355,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
                   keyboardType: TextInputType.number,
                   style: TextStyle(
                     color: AppColor.textFormColor(context),
-                    fontFamily: 'Tajawal',
                   ),
                   decoration: _inputDecoration(
                     label: 'القيمة المتوقعة (SAR)',
@@ -383,7 +374,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
                   dropdownColor: AppColor.cardColor(context),
                   style: TextStyle(
                     color: AppColor.textFormColor(context),
-                    fontFamily: 'Tajawal',
                   ),
                   decoration: _inputDecoration(
                     label: 'أولوية العميل',
@@ -411,7 +401,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
                   dropdownColor: AppColor.cardColor(context),
                   style: TextStyle(
                     color: AppColor.textFormColor(context),
-                    fontFamily: 'Tajawal',
                   ),
                   decoration: _inputDecoration(
                     label: 'مرحلة البيع',
@@ -445,7 +434,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
             dropdownColor: AppColor.cardColor(context),
             style: TextStyle(
               color: AppColor.textFormColor(context),
-              fontFamily: 'Tajawal',
             ),
             decoration: _inputDecoration(
               label: 'المسؤول المعين للمتابعة',
@@ -490,7 +478,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
               fontSize: 13.sp,
               fontWeight: FontWeight.bold,
               color: AppColor.titleFormFiledColor(context),
-              fontFamily: 'Tajawal',
             ),
           ),
           Gap(12.h),
@@ -528,7 +515,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
                           style: TextStyle(
                             fontSize: 10.sp,
                             color: AppColor.darkTextColor(context),
-                            fontFamily: 'Tajawal',
                           ),
                         ),
                         Gap(2.h),
@@ -558,7 +544,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
             maxLines: 3,
             style: TextStyle(
               color: AppColor.textFormColor(context),
-              fontFamily: 'Tajawal',
             ),
             decoration: _inputDecoration(
               label: 'ملاحظات ومتطلبات العميل المبدئية...',
@@ -582,7 +567,6 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
           style: TextStyle(
             fontSize: 13.5.sp,
             fontWeight: FontWeight.bold,
-            fontFamily: 'Tajawal',
           ),
         ),
         style: ElevatedButton.styleFrom(
@@ -603,7 +587,7 @@ class _AddLeadScreenState extends State<AddLeadScreen> {
   }) {
     return InputDecoration(
       labelText: label,
-      labelStyle: TextStyle(fontSize: 11.sp, fontFamily: 'Tajawal'),
+      labelStyle: TextStyle(fontSize: 11.sp),
       prefixIcon: Icon(prefixIcon, color: AppColor.cyanLight, size: 18.r),
       filled: true,
       contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:my_template/core/cache/shared_pref/shared_pref.dart';
+import 'package:my_template/core/images/app_images.dart';
 import 'package:my_template/core/routes/routes_name.dart';
 import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/theme/app_text_style.dart';
@@ -18,45 +19,140 @@ class OnboardingScreen extends StatefulWidget {
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> {
+class _OnboardingScreenState extends State<OnboardingScreen>
+    with SingleTickerProviderStateMixin {
+  static const Duration _storyDuration = Duration(seconds: 4);
+
   final PageController _pageController = PageController();
+  late final AnimationController _storyController;
   int _currentIndex = 0;
+  bool _isPaused = false;
+  bool _isNavigating = false;
 
   static const List<OnboardingItemModel> _items = [
     OnboardingItemModel(
       titleKey: AppLocaleKey.onboardingTitle1,
       subtitleKey: AppLocaleKey.onboardingSubtitle1,
-      accentColor: AppColor.oceanBlue,
+      accentColor: Color(0xFF38BDF8),
       type: OnboardingType.allInOne,
     ),
     OnboardingItemModel(
       titleKey: AppLocaleKey.onboardingTitle2,
       subtitleKey: AppLocaleKey.onboardingSubtitle2,
-      accentColor: AppColor.emeraldTeal,
+      accentColor: Color(0xFF34D399),
       type: OnboardingType.analytics,
     ),
     OnboardingItemModel(
       titleKey: AppLocaleKey.onboardingTitle3,
       subtitleKey: AppLocaleKey.onboardingSubtitle3,
-      accentColor: Color(0xFF7C3AED),
+      accentColor: Color(0xFFA78BFA),
       type: OnboardingType.automation,
     ),
   ];
 
   bool get _isArabic => context.locale.languageCode == 'ar';
 
-  void _onNext() {
-    if (_currentIndex < _items.length - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
+  @override
+  void initState() {
+    super.initState();
+    _storyController = AnimationController(
+      vsync: this,
+      duration: _storyDuration,
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.completed && mounted) {
+          _onNext();
+        }
+      });
+    _storyController.forward();
+  }
+
+  @override
+  void dispose() {
+    _storyController.dispose();
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _restartStory() {
+    _storyController.reset();
+    if (!_isPaused) {
+      _storyController.forward();
+    }
+  }
+
+  void _goToPage(int index) {
+    final target = index.clamp(0, _items.length - 1);
+    if (target == _currentIndex) {
+      _restartStory();
+      return;
+    }
+    _storyController.stop();
+    if (_pageController.hasClients) {
+      _pageController.animateToPage(
+        target,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
       );
+    }
+    setState(() => _currentIndex = target);
+    _restartStory();
+  }
+
+  void _onNext() {
+    if (_isNavigating) return;
+    if (_currentIndex < _items.length - 1) {
+      _goToPage(_currentIndex + 1);
     } else {
       _navigateToLogin();
     }
   }
 
+  void _onPrevious() {
+    if (_currentIndex > 0) {
+      _goToPage(_currentIndex - 1);
+    } else {
+      _restartStory();
+    }
+  }
+
+  void _pauseStory() {
+    if (_isPaused) return;
+    _isPaused = true;
+    _storyController.stop();
+  }
+
+  void _resumeStory() {
+    if (!_isPaused || _isNavigating) return;
+    _isPaused = false;
+    _storyController.forward();
+  }
+
+  void _handleTapUp(TapUpDetails details, double screenWidth) {
+    final dx = details.localPosition.dx;
+    final tappedLeft = dx < screenWidth * 0.35;
+    final tappedRight = dx > screenWidth * 0.65;
+
+    if (_isArabic) {
+      // RTL: tap left -> next, tap right -> previous
+      if (tappedLeft) {
+        _onNext();
+      } else if (tappedRight) {
+        _onPrevious();
+      }
+    } else {
+      // LTR: tap right -> next, tap left -> previous
+      if (tappedRight) {
+        _onNext();
+      } else if (tappedLeft) {
+        _onPrevious();
+      }
+    }
+  }
+
   Future<void> _navigateToLogin() async {
+    if (_isNavigating) return;
+    _isNavigating = true;
+    _storyController.stop();
     await CacheHelper().saveData(
       key: CacheHelper.onboardingSeenKey,
       value: true,
@@ -71,80 +167,133 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final currentItem = _items[_currentIndex];
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark
+        ? AppColor.darkBackground
+        : AppColor.scaffoldColor(context);
 
     return Scaffold(
-      backgroundColor: AppColor.scaffoldColor(context),
-      body: Stack(
-        children: [
-          // Soft brand glow that follows the current slide accent.
-          Positioned.fill(
-            child: IgnorePointer(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 450),
-                curve: Curves.easeOut,
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, -0.9),
-                    radius: 1.15,
-                    colors: [
-                      currentItem.accentColor.withValues(alpha: 0.16),
-                      AppColor.scaffoldColor(context),
-                    ],
-                  ),
+      backgroundColor: bgColor,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isCompact =
+                constraints.maxHeight < 560 &&
+                constraints.maxWidth > constraints.maxHeight;
+
+            return Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: isCompact ? 900 : 520,
+                ),
+                child: Column(
+                  children: [
+                    _buildStoryProgressBars(
+                      isDark
+                          ? AppColor.darkSuccess
+                          : const Color(0xFF059669),
+                    ),
+                    _buildTopBar(),
+                    Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onLongPressStart: (_) => _pauseStory(),
+                        onLongPressEnd: (_) => _resumeStory(),
+                        onLongPressCancel: _resumeStory,
+                        onTapUp: (details) =>
+                            _handleTapUp(details, constraints.maxWidth),
+                        child: PageView.builder(
+                          controller: _pageController,
+                          itemCount: _items.length,
+                          onPageChanged: (index) {
+                            if (index == _currentIndex) return;
+                            setState(() => _currentIndex = index);
+                            _restartStory();
+                          },
+                          itemBuilder: (context, index) {
+                            return PageSlideWidget(
+                              item: _items[index],
+                              isCompact: isCompact,
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    _buildBottomBar(currentItem, isCompact: isCompact),
+                  ],
                 ),
               ),
-            ),
-          ),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // Short, wide screens (phone landscape) use a side-by-side
-                // layout instead of stacking the artwork above the copy.
-                final isCompact =
-                    constraints.maxHeight < 560 &&
-                    constraints.maxWidth > constraints.maxHeight;
+            );
+          },
+        ),
+      ),
+    );
+  }
 
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: isCompact ? 900 : 520,
-                    ),
-                    child: Column(
-                      children: [
-                        _buildTopBar(),
-                        Expanded(
-                          child: PageView.builder(
-                            controller: _pageController,
-                            itemCount: _items.length,
-                            onPageChanged: (index) {
-                              setState(() => _currentIndex = index);
-                            },
-                            itemBuilder: (context, index) {
-                              return PageSlideWidget(
-                                item: _items[index],
-                                isCompact: isCompact,
-                              );
-                            },
-                          ),
-                        ),
-                        _buildBottomBar(currentItem, isCompact: isCompact),
-                      ],
+  /// WhatsApp / Stories-style segmented progress bars at the top of the screen.
+  Widget _buildStoryProgressBars(Color activeColor) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final trackColor = isDark
+        ? Colors.white.withValues(alpha: 0.16)
+        : Colors.black.withValues(alpha: 0.12);
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 2.h),
+      child: AnimatedBuilder(
+        animation: _storyController,
+        builder: (context, _) {
+          return Row(
+            children: List.generate(_items.length, (index) {
+              double fill;
+              if (index < _currentIndex) {
+                fill = 1.0;
+              } else if (index == _currentIndex) {
+                fill = _storyController.value;
+              } else {
+                fill = 0.0;
+              }
+
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 3.w),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10.r),
+                    child: SizedBox(
+                      height: 4.h,
+                      child: LinearProgressIndicator(
+                        value: fill.clamp(0.0, 1.0),
+                        backgroundColor: trackColor,
+                        valueColor: AlwaysStoppedAnimation<Color>(activeColor),
+                        minHeight: 4.h,
+                      ),
                     ),
                   ),
-                );
-              },
-            ),
-          ),
-        ],
+                ),
+              );
+            }),
+          );
+        },
       ),
     );
   }
 
   Widget _buildTopBar() {
     final isLastPage = _currentIndex == _items.length - 1;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primary = isDark
+        ? AppColor.darkPrimary
+        : AppColor.primaryColor(context);
+    final surface = isDark ? AppColor.darkSurface : AppColor.cardColor(context);
+    final border = isDark ? AppColor.darkBorder : AppColor.borderColor(context);
+    final titleColor = isDark
+        ? AppColor.darkTextPrimary
+        : AppColor.titleFormFiledColor(context);
+    final mutedColor = isDark
+        ? AppColor.darkTextSecondary
+        : AppColor.darkTextColor(context);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 4.h),
+      padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 4.h),
       child: Row(
         children: [
           // Brand mark
@@ -152,21 +301,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             width: 40.r,
             height: 40.r,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF1E3A8A), Color(0xFF3B82F6)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: isDark
+                  ? AppColor.darkPrimaryContainer.withValues(alpha: 0.45)
+                  : primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12.r),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF1E40AF).withValues(alpha: 0.28),
-                  blurRadius: 14,
-                  offset: const Offset(0, 5),
-                ),
-              ],
+              border: Border.all(
+                color: primary.withValues(alpha: isDark ? 0.35 : 0.25),
+              ),
             ),
-            child: Icon(Icons.hub_rounded, color: Colors.white, size: 21.r),
+            child: Padding(
+              padding: EdgeInsets.all(6.r),
+              child: Image.asset(
+                AppImages.assetsGlobalIconLogo,
+                fit: BoxFit.contain,
+              ),
+            ),
           ),
           Gap(11.w),
           Expanded(
@@ -179,10 +328,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyle.bodyMedium(context).copyWith(
-                    fontSize: 14.sp,
+                    fontSize: 14.5.sp,
                     fontWeight: FontWeight.w900,
-                    letterSpacing: 0.9,
-                    color: AppColor.titleFormFiledColor(context),
+                    letterSpacing: 0.8,
+                    color: titleColor,
                   ),
                 ),
                 Gap(1.h),
@@ -191,17 +340,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyle.bodySmall(context).copyWith(
-                    fontSize: 9.sp,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.2,
-                    color: AppColor.primaryColor(context),
+                    fontSize: 10.5.sp,
+                    fontWeight: FontWeight.w600,
+                    color: primary,
                   ),
                 ),
               ],
             ),
           ),
           Gap(8.w),
-          // Skip is hidden on the last page, where the CTA is the only way out.
+          // Skip button hidden on the last page
           AnimatedOpacity(
             duration: const Duration(milliseconds: 250),
             opacity: isLastPage ? 0 : 1,
@@ -210,22 +358,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: TextButton(
                 onPressed: _navigateToLogin,
                 style: TextButton.styleFrom(
+                  backgroundColor: surface,
                   padding: EdgeInsets.symmetric(
                     horizontal: 16.w,
-                    vertical: 9.h,
+                    vertical: 8.h,
                   ),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   shape: StadiumBorder(
-                    side: BorderSide(color: AppColor.borderColor(context)),
+                    side: BorderSide(color: border),
                   ),
                 ),
                 child: Text(
                   AppLocaleKey.skip.tr(),
                   style: AppTextStyle.bodySmall(context).copyWith(
-                    fontSize: 12.5.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColor.titleFormFiledColor(context),
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: mutedColor,
                   ),
                 ),
               ),
@@ -241,145 +390,79 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     required bool isCompact,
   }) {
     final isLastPage = _currentIndex == _items.length - 1;
-    final accent = currentItem.accentColor;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final ctaBg = isDark
+        ? AppColor.darkPrimary
+        : AppColor.primaryColor(context);
+    final ctaFg = isDark ? AppColor.darkBackground : Colors.white;
 
     return Padding(
       padding: isCompact
-          ? EdgeInsets.fromLTRB(24.w, 6.h, 24.w, 10.h)
-          : EdgeInsets.fromLTRB(24.w, 10.h, 24.w, 18.h),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Page indicators
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(
-              _items.length,
-              (index) => _buildIndicator(index, accent),
-            ),
+          ? EdgeInsets.fromLTRB(20.w, 6.h, 20.w, 10.h)
+          : EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 18.h),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: isCompact ? 440 : double.infinity,
           ),
-          Gap(isCompact ? 10.h : 18.h),
-
-          // Primary CTA
-          Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: isCompact ? 440 : double.infinity,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: isCompact ? 48.h : 56.h,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 350),
-                  curve: Curves.easeOut,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        accent,
-                        Color.lerp(accent, AppColor.royalNavy, 0.45) ?? accent,
-                      ],
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16.r),
-                    boxShadow: [
-                      BoxShadow(
-                        color: accent.withValues(alpha: 0.35),
-                        blurRadius: 20,
-                        offset: const Offset(0, 9),
-                      ),
-                    ],
-                  ),
-                  child: ElevatedButton(
-                    onPressed: _onNext,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      shadowColor: Colors.transparent,
-                      elevation: 0,
-                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16.r),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 220),
-                            child: Text(
-                              isLastPage
-                                  ? AppLocaleKey.startNow.tr()
-                                  : AppLocaleKey.next.tr(),
-                              key: ValueKey('cta_label_$isLastPage'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 15.sp,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.3,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Gap(10.w),
-                        Container(
-                          width: 26.r,
-                          height: 26.r,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.18),
-                            shape: BoxShape.circle,
-                          ),
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 220),
-                            child: Icon(
-                              isLastPage
-                                  ? Icons.rocket_launch_rounded
-                                  : (_isArabic
-                                        ? Icons.arrow_back_rounded
-                                        : Icons.arrow_forward_rounded),
-                              key: ValueKey('cta_icon_$isLastPage'),
-                              size: 15.r,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+          child: SizedBox(
+            width: double.infinity,
+            height: isCompact ? 48.h : 54.h,
+            child: ElevatedButton(
+              onPressed: _onNext,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: ctaBg,
+                foregroundColor: ctaFg,
+                shadowColor: Colors.transparent,
+                elevation: 0,
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14.r),
                 ),
               ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (isLastPage) ...[
+                    Icon(
+                      Icons.rocket_launch_outlined,
+                      size: 19.r,
+                      color: ctaFg,
+                    ),
+                    Gap(8.w),
+                  ],
+                  Flexible(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 220),
+                      child: Text(
+                        isLastPage
+                            ? AppLocaleKey.startNow.tr()
+                            : AppLocaleKey.next.tr(),
+                        key: ValueKey('cta_label_$isLastPage'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w800,
+                          color: ctaFg,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (!isLastPage) ...[
+                    Gap(8.w),
+                    Icon(
+                      _isArabic
+                          ? Icons.arrow_back_rounded
+                          : Icons.arrow_forward_rounded,
+                      size: 19.r,
+                      color: ctaFg,
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildIndicator(int index, Color accent) {
-    final isActive = _currentIndex == index;
-
-    return Semantics(
-      label: '${index + 1} / ${_items.length}',
-      selected: isActive,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-        margin: EdgeInsets.symmetric(horizontal: 4.w),
-        height: 8.h,
-        width: isActive ? 26.w : 8.w,
-        decoration: BoxDecoration(
-          color: isActive ? accent : accent.withValues(alpha: 0.22),
-          borderRadius: BorderRadius.circular(8.r),
-          boxShadow: isActive
-              ? [
-                  BoxShadow(
-                    color: accent.withValues(alpha: 0.45),
-                    blurRadius: 8,
-                  ),
-                ]
-              : null,
         ),
       ),
     );

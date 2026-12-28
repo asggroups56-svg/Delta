@@ -1051,7 +1051,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
           fontSize: 15.sp,
           fontWeight: FontWeight.w700,
           color: AppColor.appBarTextColor(context),
-          fontFamily: 'Tajawal',
         ),
       ),
       actions: [
@@ -1079,7 +1078,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                   fontSize: 9.sp,
                   fontWeight: FontWeight.w800,
                   color: AppColor.buttonTextColor(context),
-                  fontFamily: 'Tajawal',
                   letterSpacing: 0.5,
                 ),
               ),
@@ -1137,7 +1135,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                     fontSize: 13.sp,
                     fontWeight: FontWeight.bold,
                     color: AppColor.titleFormFiledColor(context),
-                    fontFamily: 'Tajawal',
                   ),
                 ),
                 Gap(2.h),
@@ -1146,7 +1143,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                   style: TextStyle(
                     fontSize: 10.sp,
                     color: AppColor.darkTextColor(context),
-                    fontFamily: 'Tajawal',
                   ),
                 ),
               ],
@@ -1246,7 +1242,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                             fontSize: 12.sp,
                             fontWeight: FontWeight.bold,
                             color: AppColor.titleFormFiledColor(context),
-                            fontFamily: 'Tajawal',
                           ),
                         ),
                         Gap(4.h),
@@ -1255,7 +1250,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                           style: TextStyle(
                             fontSize: 10.sp,
                             color: AppColor.darkTextColor(context),
-                            fontFamily: 'Tajawal',
                           ),
                         ),
                       ],
@@ -1296,7 +1290,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                           style: TextStyle(
                             fontSize: 13.sp,
                             color: AppColor.darkTextColor(context),
-                            fontFamily: 'Tajawal',
                           ),
                         ),
                       ],
@@ -1390,7 +1383,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                             fontSize: 10.5.sp,
                             fontWeight: FontWeight.bold,
                             color: AppColor.titleFormFiledColor(context),
-                            fontFamily: 'Tajawal',
                           ),
                         ),
                       ],
@@ -1535,7 +1527,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                 fontSize: 12.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColor.titleFormFiledColor(context),
-                fontFamily: 'Tajawal',
               ),
             ),
             Text(
@@ -1543,7 +1534,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
               style: TextStyle(
                 fontSize: 9.5.sp,
                 color: AppColor.darkTextColor(context),
-                fontFamily: 'Tajawal',
               ),
             ),
           ],
@@ -1563,7 +1553,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
               fontSize: 10.sp,
               fontWeight: FontWeight.bold,
               color: AppColor.titleFormFiledColor(context),
-              fontFamily: 'Tajawal',
             ),
           ),
         ),
@@ -1606,7 +1595,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                   color: isPdf
                       ? const Color(0xFFEF4444)
                       : const Color(0xFF0EA5E9),
-                  fontFamily: 'Tajawal',
                 ),
               ),
             ],
@@ -1626,7 +1614,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                   fontSize: 11.sp,
                   fontWeight: FontWeight.bold,
                   color: AppColor.titleFormFiledColor(context),
-                  fontFamily: 'Tajawal',
                 ),
               ),
               Gap(2.h),
@@ -1635,7 +1622,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                 style: TextStyle(
                   fontSize: 9.5.sp,
                   color: AppColor.darkTextColor(context),
-                  fontFamily: 'Tajawal',
                 ),
               ),
             ],
@@ -1659,7 +1645,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                 fontSize: 10.sp,
                 fontWeight: FontWeight.bold,
                 color: const Color(0xFF8B5CF6),
-                fontFamily: 'Tajawal',
               ),
             ),
           ),
@@ -1694,7 +1679,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                 fontSize: 10.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColor.titleFormFiledColor(context),
-                fontFamily: 'Tajawal',
               ),
             ),
           ],
@@ -1732,7 +1716,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
               fontSize: 13.sp,
               fontWeight: FontWeight.bold,
               color: AppColor.titleFormFiledColor(context),
-              fontFamily: 'Tajawal',
             ),
           ),
           Gap(6.h),
@@ -1741,7 +1724,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
             style: TextStyle(
               fontSize: 10.sp,
               color: AppColor.darkTextColor(context),
-              fontFamily: 'Tajawal',
             ),
           ),
           Gap(16.h),
@@ -1774,7 +1756,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
               color: done
                   ? Colors.white.withValues(alpha: 0.8)
                   : Colors.white.withValues(alpha: 0.4),
-              fontFamily: 'Tajawal',
             ),
           ),
         ],
@@ -1835,7 +1816,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                         fontSize: 13.sp,
                         fontWeight: FontWeight.bold,
                         color: AppColor.titleFormFiledColor(context),
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                   ),
@@ -1854,7 +1834,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                         fontSize: 9.5.sp,
                         fontWeight: FontWeight.bold,
                         color: const Color(0xFF06B6D4),
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                   ),
@@ -1920,7 +1899,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                     fontSize: 11.sp,
                     fontWeight: FontWeight.w800,
                     color: const Color(0xFF06B6D4),
-                    fontFamily: 'Tajawal',
                   ),
                 ),
               ),
@@ -1937,7 +1915,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                         height: 1.5,
                         fontWeight: FontWeight.w700,
                         color: AppColor.titleFormFiledColor(context),
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                     Gap(4.h),
@@ -1946,7 +1923,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                       style: TextStyle(
                         fontSize: 9.5.sp,
                         color: AppColor.darkTextColor(context),
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                   ],
@@ -2021,7 +1997,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
             style: TextStyle(
               fontSize: 9.sp,
               color: AppColor.darkTextColor(context),
-              fontFamily: 'Tajawal',
             ),
           ),
           Text(
@@ -2030,7 +2005,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
               fontSize: 9.5.sp,
               fontWeight: FontWeight.w700,
               color: AppColor.titleFormFiledColor(context),
-              fontFamily: 'Tajawal',
             ),
           ),
         ],
@@ -2070,7 +2044,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
         //       //       fontSize: 13.sp,
         //       //       fontWeight: FontWeight.bold,
         //       //       color: AppColor.titleFormFiledColor(context),
-        //       //       fontFamily: 'Tajawal',
         //       //     ),
         //       //   ),
         //       // ),
@@ -2096,7 +2069,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
         //         //       fontSize: 11.sp,
         //         //       fontWeight: FontWeight.w700,
         //         //       color: AppColor.titleFormFiledColor(context),
-        //         //       fontFamily: 'Tajawal',
         //         //     ),
         //         //   ),
         //         // ),
@@ -2164,7 +2136,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                     color: _hasExtractedData
                         ? AppColor.darkTextColor(context)
                         : AppColor.roseDanger,
-                    fontFamily: 'Tajawal',
                   ),
                 ),
               ),
@@ -2209,7 +2180,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                       fontSize: 12.sp,
                       fontWeight: FontWeight.bold,
                       color: AppColor.titleFormFiledColor(context),
-                      fontFamily: 'Tajawal',
                     ),
                   ),
                 ),
@@ -2219,7 +2189,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                     fontSize: 9.5.sp,
                     fontWeight: FontWeight.bold,
                     color: AppColor.emeraldTeal,
-                    fontFamily: 'Tajawal',
                   ),
                 ),
               ],
@@ -2282,7 +2251,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
             fontSize: 10.sp,
             fontWeight: FontWeight.bold,
             color: AppColor.emeraldTeal,
-            fontFamily: 'Tajawal',
           ),
         ),
       ),
@@ -2303,7 +2271,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
             fontSize: 10.5.sp,
             fontWeight: FontWeight.w600,
             color: AppColor.darkTextColor(context),
-            fontFamily: 'Tajawal',
           ),
         ),
       ),
@@ -2327,7 +2294,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                   fontSize: 11.5.sp,
                   fontWeight: FontWeight.w600,
                   color: AppColor.darkTextColor(context),
-                  fontFamily: 'Tajawal',
                 ),
               ),
             ),
@@ -2346,7 +2312,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColor.titleFormFiledColor(context),
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                   ),
@@ -2389,7 +2354,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                 fontSize: 9.sp,
                 fontWeight: FontWeight.bold,
                 color: field.accentColor,
-                fontFamily: 'Tajawal',
               ),
             ),
           ),
@@ -2409,7 +2373,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                     style: TextStyle(
                       fontSize: 11.sp,
                       color: AppColor.darkTextColor(context),
-                      fontFamily: 'Tajawal',
                     ),
                   ),
                 ),
@@ -2450,7 +2413,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                           color: isEmpty
                               ? Colors.red.withValues(alpha: 0.6)
                               : Colors.white,
-                          fontFamily: 'Tajawal',
                         ),
                       ),
                     ),
@@ -2484,7 +2446,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
           'تعديل: ${_fields[index].label}',
           style: TextStyle(
             color: AppColor.titleFormFiledColor(context),
-            fontFamily: 'Tajawal',
             fontSize: 14.sp,
           ),
         ),
@@ -2493,7 +2454,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
           autofocus: true,
           style: TextStyle(
             color: AppColor.titleFormFiledColor(context),
-            fontFamily: 'Tajawal',
           ),
           decoration: InputDecoration(
             filled: true,
@@ -2513,7 +2473,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                 color: AppColor.titleFormFiledColor(
                   context,
                 ).withValues(alpha: 0.54),
-                fontFamily: 'Tajawal',
                 fontSize: 12.sp,
               ),
             ),
@@ -2533,7 +2492,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
               'حفظ',
               style: TextStyle(
                 color: AppColor.titleFormFiledColor(context),
-                fontFamily: 'Tajawal',
                 fontSize: 12.sp,
               ),
             ),
@@ -2561,7 +2519,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
           style: TextStyle(
             fontSize: 13.sp,
             fontWeight: FontWeight.bold,
-            fontFamily: 'Tajawal',
           ),
         ),
         style: ElevatedButton.styleFrom(
@@ -2609,7 +2566,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                   fontSize: 13.sp,
                   fontWeight: FontWeight.bold,
                   color: AppColor.titleFormFiledColor(context),
-                  fontFamily: 'Tajawal',
                 ),
               ),
             ],
@@ -2633,7 +2589,6 @@ class _PurchaseOcrScreenState extends State<PurchaseOcrScreen>
                       style: TextStyle(
                         fontSize: 11.sp,
                         color: AppColor.darkTextColor(context),
-                        fontFamily: 'Tajawal',
                       ),
                     ),
                   ),

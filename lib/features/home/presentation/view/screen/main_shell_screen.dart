@@ -1,22 +1,21 @@
+// ignore: deprecated_member_use
 import 'package:easy_localization/easy_localization.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:my_template/core/routes/routes_name.dart';
+import 'package:my_template/core/custom_widgets/erp_ui/erp_ui.dart';
 import 'package:my_template/core/services/app_update_service.dart';
 import 'package:my_template/core/services/services_locator.dart';
 import 'package:my_template/core/theme/app_colors.dart';
-import 'package:my_template/core/utils/navigator_methods.dart';
-import 'package:my_template/features/auth/presentation/view/cubit/auth_cubit.dart';
 import 'package:my_template/features/company/presentation/view/cubit/company_cubit.dart';
-import 'package:my_template/features/company/presentation/view/screen/company_profile_screen.dart';
-import 'package:my_template/features/home/presentation/view/screen/accounting_dashboard_screen.dart';
+import 'package:my_template/features/daily_invoices/presentation/view/screen/daily_invoices_screen.dart';
+import 'package:my_template/features/daily_movement/presentation/view/screen/daily_movement_screen.dart';
 import 'package:my_template/features/home/presentation/view/screen/home_screen.dart';
-import 'package:my_template/features/home/presentation/view/widget/accounting_dashboard_shell_widget.dart';
+import 'package:my_template/features/home/presentation/view/screen/periodic_preparation_screen.dart';
 import 'package:my_template/features/home/presentation/view/widget/ai_chat_bottom_sheet_widget.dart';
-import 'package:my_template/features/home/presentation/view/widget/aipulsing_fab_widget.dart';
-import 'package:my_template/features/home/presentation/view/widget/bottom_nav_bar_widget.dart';
 import 'package:my_template/features/reports/presentation/view/screen/reports_screen.dart';
+
 class MainShellScreen extends StatefulWidget {
   const MainShellScreen({super.key});
 
@@ -30,10 +29,10 @@ class _MainShellScreenState extends State<MainShellScreen>
   late final AnimationController _fadeController;
   late final Animation<double> _fadeAnimation;
 
-  // Cubits are created once and owned by this State, so toggling the language
-  // never recreates providers / subtrees (and their running animations).
+  // The Home cubit is created once and owned by this State, so toggling the
+  // language never recreates providers / subtrees (and their running
+  // animations).
   CompanyCubit? _homeCompanyCubit;
-  CompanyCubit? _profileCompanyCubit;
   String? _languageCode;
 
   @override
@@ -60,7 +59,6 @@ class _MainShellScreenState extends State<MainShellScreen>
 
     if (_homeCompanyCubit == null) {
       _homeCompanyCubit = sl<CompanyCubit>()..getCompany(languageCode: code);
-      _profileCompanyCubit = sl<CompanyCubit>();
     } else if (_languageCode != code) {
       // Language changed -> refetch company data in the new language.
       _homeCompanyCubit!.getCompany(languageCode: code);
@@ -72,7 +70,6 @@ class _MainShellScreenState extends State<MainShellScreen>
   void dispose() {
     _fadeController.dispose();
     _homeCompanyCubit?.close();
-    _profileCompanyCubit?.close();
     super.dispose();
   }
 
@@ -80,13 +77,6 @@ class _MainShellScreenState extends State<MainShellScreen>
     final next = context.locale.languageCode == 'ar' ? 'en' : 'ar';
     await context.setLocale(Locale(next));
     if (mounted) setState(() {});
-  }
-
-  Future<void> _logout() async {
-    // Call auth/logout API first, then navigate to login
-    await sl<AuthCubit>().logout();
-    if (!mounted) return;
-    NavigatorMethods.pushReplacementNamed(context, RoutesName.loginScreen);
   }
 
   void _openAiChat() {
@@ -108,7 +98,7 @@ class _MainShellScreenState extends State<MainShellScreen>
 
   @override
   Widget build(BuildContext context) {
-    // New instances on every build so Home/Profile pick up the new locale,
+    // New instances on every build so screens pick up the new locale,
     // while the cubits (and the element tree) stay the same.
     final pages = <Widget>[
       BlocProvider<CompanyCubit>.value(
@@ -119,43 +109,35 @@ class _MainShellScreenState extends State<MainShellScreen>
           onToggleLanguage: _toggleLanguage,
         ),
       ),
-      BlocProvider<CompanyCubit>.value(
-        value: _profileCompanyCubit!,
-        child: CompanyProfileScreen(
-          onLogout: _logout,
-          onToggleLanguage: _toggleLanguage,
-        ),
-      ),
-      const AccountingDashboardShell(
-        sectionMode: AccountingSectionMode.dailyMovements,
-      ),
-      const AccountingDashboardShell(
-        sectionMode: AccountingSectionMode.dailyInvoices,
-      ),
-      const ReportsScreen(),
+      const DailyMovementScreen(),
+      const PeriodicPreparationScreen(),
+      const DailyInvoicesScreen(),
+      ReportsScreen(onToggleLanguage: _toggleLanguage),
     ];
 
-    return Scaffold(
-      backgroundColor: AppColor.scaffoldColor(context),
-      body: Stack(
-        children: [
-          // ── Main Content with fade transition ────────────────────
-          FadeTransition(
-            opacity: _fadeAnimation,
-            child: IndexedStack(index: _currentIndex, children: pages),
-          ),
+    // Light theme headers are light surfaces (dark status icons); dark theme
+    // headers are dark surfaces (light status icons).
+    final overlayStyle = Theme.of(context).brightness == Brightness.dark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
 
-          // ── Floating AI Pill FAB ─────────────────────────────────
-          // Positioned(
-          //   bottom: 20.h,
-          //   right: 20.w,
-          //   child: AiPulsingFab(onTap: _openAiChat),
-          // ),
-        ],
-      ),
-      bottomNavigationBar: BottomNavBarWidget(
-        currentIndex: _currentIndex,
-        onTap: _onTabChanged,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlayStyle,
+      child: Scaffold(
+        backgroundColor: AppColor.erpBackground(context),
+        body: Stack(
+          children: [
+            // ── Main Content with fade transition ──────────────────
+            FadeTransition(
+              opacity: _fadeAnimation,
+              child: IndexedStack(index: _currentIndex, children: pages),
+            ),
+          ],
+        ),
+        bottomNavigationBar: BottomNavBar(
+          currentIndex: _currentIndex,
+          onTap: _onTabChanged,
+        ),
       ),
     );
   }

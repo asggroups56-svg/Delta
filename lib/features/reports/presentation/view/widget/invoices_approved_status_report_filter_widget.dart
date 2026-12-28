@@ -162,7 +162,7 @@ class _InvoicesApprovedStatusReportFilterWidgetState
                             setState(() => _toCustomer = value),
                       ),
                       Gap(12.h),
-                      SwitchListTile.adaptive(
+                      Material(color: Colors.transparent, child: SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
                         value: _includeDates,
                         activeThumbColor: accent,
@@ -172,7 +172,7 @@ class _InvoicesApprovedStatusReportFilterWidgetState
                         ),
                         onChanged: (value) =>
                             setState(() => _includeDates = value),
-                      ),
+                      )),
                       if (_includeDates) ...[
                         Row(
                           children: [

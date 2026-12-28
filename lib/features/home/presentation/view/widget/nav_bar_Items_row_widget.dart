@@ -94,7 +94,6 @@ class NavBarItemsRowWidget extends StatelessWidget {
                           color: isSelected
                               ? accentColor
                               : inactiveColor,
-                          fontFamily: 'Tajawal',
                         ),
                         child: Text(
                           label,

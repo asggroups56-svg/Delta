@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
@@ -311,7 +312,7 @@ class ReportsCategoryFilterWidget extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 3.h),
         scrollDirection: Axis.horizontal,
         itemCount: available.length,
-        separatorBuilder: (_, __) => Gap(8.w),
+        separatorBuilder: (_, _) => Gap(8.w),
         itemBuilder: (context, itemIndex) {
           final category = available[itemIndex];
           final isSelected = category == selectedCategory;
@@ -372,6 +373,7 @@ class ReportsCategoryFilterWidget extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 class ReportsCategorySectionData {
   final int id;
+  final String key;
   final String title;
   final IconData icon;
   final Color accent;
@@ -379,6 +381,7 @@ class ReportsCategorySectionData {
 
   const ReportsCategorySectionData({
     required this.id,
+    required this.key,
     required this.title,
     required this.icon,
     required this.accent,

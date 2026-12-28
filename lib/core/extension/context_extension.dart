@@ -1,20 +1,18 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
+import '../theme/app_font.dart';
 
 extension ContextExtension on BuildContext {
   double width() => MediaQuery.sizeOf(this).width;
 
   double height() => MediaQuery.sizeOf(this).height;
 
-  String fontFamily() => apiTr(ar: 'Tajawal', en: 'Tajawal');
-  String fontFamilyAr() => 'Tajawal';
-  String fontFamilyEn() => 'Tajawal';
+  String fontFamily() => AppFont.family;
+  String fontFamilyAr() => AppFont.family;
+  String fontFamilyEn() => AppFont.family;
 
-  String apiTr({
-    required String ar,
-    required String en,
-  }) {
+  String apiTr({required String ar, required String en}) {
     String text = '';
     switch (locale.languageCode) {
       case 'ar':
@@ -27,10 +25,7 @@ extension ContextExtension on BuildContext {
     return text;
   }
 
-  dynamic getByLang({
-    required dynamic ar,
-    required dynamic en,
-  }) {
+  dynamic getByLang({required dynamic ar, required dynamic en}) {
     switch (locale.languageCode) {
       case 'ar':
         return ar;
@@ -39,10 +34,7 @@ extension ContextExtension on BuildContext {
     }
   }
 
-  void doByLang({
-    required VoidCallback ar,
-    required VoidCallback en,
-  }) {
+  void doByLang({required VoidCallback ar, required VoidCallback en}) {
     switch (locale.languageCode) {
       case 'ar':
         ar.call();

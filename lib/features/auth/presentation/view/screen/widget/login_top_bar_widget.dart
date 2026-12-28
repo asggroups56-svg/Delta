@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:my_template/core/images/app_images.dart';
 import 'package:gap/gap.dart';
 import 'package:my_template/core/theme/app_colors.dart';
 
@@ -40,7 +41,13 @@ class _BrandMark extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(10.r),
           ),
-          child: Icon(Icons.hub_rounded, color: AppColor.whiteColor(context), size: 20.r),
+          child: Padding(
+            padding: EdgeInsets.all(6.r),
+            child: Image.asset(
+              AppImages.assetsGlobalIconLogo,
+              fit: BoxFit.contain,
+            ),
+          ),
         ),
         Gap(10.w),
         Column(

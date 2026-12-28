@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:animate_do/animate_do.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +26,7 @@ class PageSlideWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     if (isCompact) {
       return Padding(
-        padding: EdgeInsets.fromLTRB(24.w, 4.h, 24.w, 0),
+        padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 0),
         child: Row(
           children: [
             Expanded(
@@ -38,11 +36,11 @@ class PageSlideWidget extends StatelessWidget {
                 children: [
                   _buildTitle(context, fontSize: 19.sp),
                   Gap(8.h),
-                  _buildSubtitle(context, fontSize: 11.5.sp),
+                  _buildSubtitle(context, fontSize: 12.sp),
                 ],
               ),
             ),
-            Gap(24.w),
+            Gap(20.w),
             Expanded(
               flex: 5,
               child: _buildPreviewPanel(context, scaleDown: true),
@@ -53,42 +51,29 @@ class PageSlideWidget extends StatelessWidget {
     }
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(24.w, 10.h, 24.w, 0),
+      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 0),
       child: Column(
         children: [
-          // Illustration inside a premium "product preview" panel.
           Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // Keep the panel close to square instead of letting it stretch
-                // into a tall strip on phones and tablets.
-                final panelHeight = math.min(
-                  constraints.maxHeight,
-                  constraints.maxWidth * 1.15,
-                );
-
-                return Align(
-                  alignment: Alignment.bottomCenter,
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: panelHeight,
-                    child: _buildPreviewPanel(context),
-                  ),
-                );
-              },
+            child: Center(
+              child: _buildPreviewPanel(context),
             ),
           ),
-          Gap(26.h),
-          _buildTitle(context, fontSize: 23.sp),
+          Gap(28.h),
+          _buildTitle(context, fontSize: 25.sp),
           Gap(10.h),
-          _buildSubtitle(context, fontSize: 13.sp),
-          Gap(20.h),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 10.w),
+            child: _buildSubtitle(context, fontSize: 13.5.sp),
+          ),
+          Gap(24.h),
         ],
       ),
     );
   }
 
   Widget _buildTitle(BuildContext context, {required double fontSize}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return FadeInUp(
       key: ValueKey('title_${item.type}'),
       duration: const Duration(milliseconds: 400),
@@ -99,14 +84,16 @@ class PageSlideWidget extends StatelessWidget {
           fontSize: fontSize,
           fontWeight: FontWeight.w900,
           height: 1.3,
-          letterSpacing: -0.2,
-          color: AppColor.titleFormFiledColor(context),
+          color: isDark
+              ? AppColor.darkTextPrimary
+              : AppColor.titleFormFiledColor(context),
         ),
       ),
     );
   }
 
   Widget _buildSubtitle(BuildContext context, {required double fontSize}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return FadeInUp(
       key: ValueKey('subtitle_${item.type}'),
       duration: const Duration(milliseconds: 500),
@@ -116,86 +103,45 @@ class PageSlideWidget extends StatelessWidget {
         style: AppTextStyle.bodyMedium(context).copyWith(
           fontSize: fontSize,
           fontWeight: FontWeight.w400,
-          color: AppColor.darkTextColor(context),
-          height: 1.6,
+          color: isDark
+              ? AppColor.darkTextSecondary
+              : AppColor.darkTextColor(context),
+          height: 1.65,
         ),
       ),
     );
   }
 
   Widget _buildPreviewPanel(BuildContext context, {bool scaleDown = false}) {
-    return Container(
-      width: double.infinity,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            const Color(0xFF0B1220),
-            Color.lerp(const Color(0xFF0F1A2E), item.accentColor, 0.24) ??
-                const Color(0xFF0F1A2E),
-          ],
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? AppColor.darkSurface : AppColor.cardColor(context);
+    final border = isDark ? AppColor.darkBorder : AppColor.borderColor(context);
+
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(18.r),
+        decoration: BoxDecoration(
+          color: cardBg,
+          borderRadius: BorderRadius.circular(22.r),
+          border: Border.all(color: border, width: 1),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
         ),
-        borderRadius: BorderRadius.circular(28.r),
-        border: Border.all(color: item.accentColor.withValues(alpha: 0.24)),
-        boxShadow: [
-          BoxShadow(
-            color: item.accentColor.withValues(alpha: 0.18),
-            blurRadius: 30,
-            offset: const Offset(0, 14),
-          ),
-          BoxShadow(
-            color: const Color(0xFF0B1220).withValues(alpha: 0.12),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          // Decorative rings
-          Positioned(
-            top: -70.r,
-            right: -60.r,
-            child: Container(
-              width: 190.r,
-              height: 190.r,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: item.accentColor.withValues(alpha: 0.16),
-                  width: 1.5,
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -80.r,
-            left: -50.r,
-            child: Container(
-              width: 170.r,
-              height: 170.r,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: item.accentColor.withValues(alpha: 0.07),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: Padding(
-              padding: EdgeInsets.all(14.r),
-              child: Center(
-                child: scaleDown
-                    ? FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: _buildGraphicIllustration(item),
-                      )
-                    : _buildGraphicIllustration(item),
-              ),
-            ),
-          ),
-        ],
+        child: scaleDown
+            ? FittedBox(
+                fit: BoxFit.scaleDown,
+                child: _buildGraphicIllustration(item),
+              )
+            : _buildGraphicIllustration(item),
       ),
     );
   }

@@ -13,19 +13,35 @@ import 'package:my_template/core/theme/app_text_style.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
 import 'package:my_template/core/utils/navigator_methods.dart';
 import 'package:my_template/features/splash/presentation/view/widget/bottom_progress_indicator_footer_widget.dart';
-import 'package:my_template/features/splash/presentation/view/widget/chip_badge_widget.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulseController;
+  late final Animation<double> _pulseAnimation;
 
-class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    )..repeat(reverse: true);
+    _pulseAnimation = CurvedAnimation(
+      parent: _pulseController,
+      curve: Curves.easeInOut,
+    );
     _navigateToNext();
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
   }
 
   void _navigateToNext() {
@@ -79,162 +95,214 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark
+        ? AppColor.darkBackground
+        : AppColor.scaffoldColor(context);
+    final surface = isDark ? AppColor.darkSurface : Colors.white;
+    final titleColor = isDark
+        ? AppColor.darkTextPrimary
+        : AppColor.titleFormFiledColor(context);
+    final primary = isDark ? AppColor.darkPrimary : AppColor.primaryColor(context);
+    final muted = isDark
+        ? AppColor.darkTextSecondary
+        : AppColor.darkTextColor(context);
+
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppColor.deepColor(context), // Deep Dark Emerald
-              AppColor.deepIndigoColor(context), // Delta Primary Emerald
-              AppColor.accentPurpleColor(context), // Ocean Blue Accent
-            ],
-            stops: [0.0, 0.6, 1.0],
-          ),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            // Ambient Decorative Glow Elements
-            Positioned(
-              top: -80.h,
-              right: -60.w,
-              child: Container(
-                width: 260.w,
-                height: 260.h,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColor.whiteColor(context).withValues(alpha: 0.04),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -100.h,
-              left: -80.w,
-              child: Container(
-                width: 320.w,
-                height: 320.h,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xFF017E84).withValues(alpha: 0.12),
-                ),
-              ),
-            ),
-
-            // Central Animated Content
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // App Brand Logo Container with Glow effect
-                ZoomIn(
-                  duration: const Duration(milliseconds: 900),
-                  child: Container(
-                    padding: EdgeInsets.all(22.r),
+      backgroundColor: bgColor,
+      body: Stack(
+        alignment: Alignment.center,
+        children: [
+          // Soft ambient radial glow behind the center logo
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _pulseAnimation,
+                builder: (context, _) {
+                  final t = _pulseAnimation.value;
+                  return DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AppColor.buttonTextColor(
-                        context,
-                      ).withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF714B67).withValues(alpha: 0.5),
-                          blurRadius: 35,
-                          spreadRadius: 8,
-                        ),
-                        BoxShadow(
-                          color: Colors.blueAccent.withValues(alpha: 0.3),
-                          blurRadius: 20,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    child: Image.asset(
-                      AppImages.assetsGlobalIconLogoAnimated,
-                      width: 68.w,
-                      height: 68.h,
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => Icon(
-                        Icons.widgets_rounded,
-                        size: 64.r,
-                        color: AppColor.accentIndigoColor(context),
+                      gradient: RadialGradient(
+                        center: Alignment.center,
+                        radius: 0.65 + (t * 0.14),
+                        colors: [
+                          primary.withValues(alpha: isDark ? 0.16 + (t * 0.06) : 0.12),
+                          primary.withValues(alpha: isDark ? 0.04 : 0.03),
+                          bgColor.withValues(alpha: 0),
+                        ],
+                        stops: const [0.0, 0.45, 1.0],
                       ),
                     ),
-                  ),
-                ),
-                Gap(28.h),
-                // Brand Title
-                FadeInUp(
-                  duration: const Duration(milliseconds: 600),
-                  delay: const Duration(milliseconds: 300),
-                  child: Text(
-                    'DELTA ERP',
-                    style: AppTextStyle.bodyMedium(context).copyWith(
-                      fontSize: 28.sp,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2.5,
-                      color: AppColor.buttonTextColor(context),
-                      shadows: [
-                        Shadow(
-                          color: AppColor.backColor(
-                            context,
-                          ).withValues(alpha: 0.3),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Gap(8.h),
+                  );
+                },
+              ),
+            ),
+          ),
 
-                // Subtitle / Slogan
-                FadeInUp(
-                  duration: const Duration(milliseconds: 600),
-                  delay: const Duration(milliseconds: 500),
-                  child: Text(
-                    AppLocaleKey.integratedBusinessManagementSystem.tr(),
-                    textAlign: TextAlign.center,
-                    style: AppTextStyle.bodySmall(context).copyWith(
-                      color: AppColor.buttonTextColor(
-                        context,
-                      ).withValues(alpha: 0.85),
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
-                Gap(36.h),
-                // Floating Modules Badges Preview
-                FadeInUp(
-                  duration: const Duration(milliseconds: 700),
-                  delay: const Duration(milliseconds: 700),
-                  child: Row(
+          // Central Logo + Soft Halo + Wordmark
+          Positioned.fill(
+            child: SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 28.w),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      ChipBadgeWidget(
-                        icon: Icons.shopping_bag_rounded,
-                        label: AppLocaleKey.sales.tr(),
+                      ZoomIn(
+                        duration: const Duration(milliseconds: 800),
+                        child: AnimatedBuilder(
+                          animation: _pulseAnimation,
+                          builder: (context, child) {
+                            final t = _pulseAnimation.value;
+                            return SizedBox(
+                              width: 170.r,
+                              height: 170.r,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  // Outer breathing halo ring
+                                  Container(
+                                    width: 152.r + (t * 16.r),
+                                    height: 152.r + (t * 16.r),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: primary.withValues(
+                                          alpha: (isDark ? 0.14 : 0.18) *
+                                              (1 - t * 0.45),
+                                        ),
+                                        width: 1.2,
+                                      ),
+                                    ),
+                                  ),
+                                  // Middle luminous halo
+                                  Container(
+                                    width: 122.r + (t * 8.r),
+                                    height: 122.r + (t * 8.r),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: primary.withValues(
+                                        alpha: isDark
+                                            ? 0.07 + (t * 0.04)
+                                            : 0.06,
+                                      ),
+                                    ),
+                                  ),
+                                  child!,
+                                ],
+                              ),
+                            );
+                          },
+                          child: Container(
+                            width: 96.r,
+                            height: 96.r,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: surface,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: primary.withValues(
+                                  alpha: isDark ? 0.45 : 0.3,
+                                ),
+                                width: 1.4,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: primary.withValues(
+                                    alpha: isDark ? 0.32 : 0.18,
+                                  ),
+                                  blurRadius: 34,
+                                  spreadRadius: 2,
+                                ),
+                                BoxShadow(
+                                  color: Colors.black.withValues(
+                                    alpha: isDark ? 0.45 : 0.08,
+                                  ),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            child: Image.asset(
+                              AppImages.assetsGlobalIconLogoAnimated,
+                              width: 54.r,
+                              height: 54.r,
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Image.asset(
+                                    AppImages.assetsGlobalIconLogo,
+                                    width: 46.r,
+                                    height: 46.r,
+                                    fit: BoxFit.contain,
+                                  ),
+                            ),
+                          ),
+                        ),
                       ),
-                      Gap(8.w),
-                      ChipBadgeWidget(
-                        icon: Icons.inventory_rounded,
-                        label: AppLocaleKey.inventory.tr(),
+                      Gap(24.h),
+                      // Brand Wordmark
+                      FadeInUp(
+                        duration: const Duration(milliseconds: 600),
+                        delay: const Duration(milliseconds: 220),
+                        child: Text(
+                          'DELTA ERP',
+                          textAlign: TextAlign.center,
+                          style: AppTextStyle.bodyMedium(context).copyWith(
+                            fontSize: 30.sp,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 4.0,
+                            color: titleColor,
+                          ),
+                        ),
                       ),
-                      Gap(8.w),
-                      ChipBadgeWidget(
-                        icon: Icons.calculate_rounded,
-                        label: AppLocaleKey.accounting.tr(),
+                      Gap(8.h),
+                      // Subtle Subtitle
+                      FadeInUp(
+                        duration: const Duration(milliseconds: 600),
+                        delay: const Duration(milliseconds: 380),
+                        child: Text(
+                          AppLocaleKey.integratedBusinessManagementSystem.tr(),
+                          textAlign: TextAlign.center,
+                          style: AppTextStyle.bodySmall(context).copyWith(
+                            fontSize: 13.5.sp,
+                            fontWeight: FontWeight.w500,
+                            color: muted,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ),
+                      Gap(20.h),
+                      // Slim glowing divider accent
+                      FadeIn(
+                        duration: const Duration(milliseconds: 700),
+                        delay: const Duration(milliseconds: 520),
+                        child: Container(
+                          width: 40.w,
+                          height: 2.5.h,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(4.r),
+                            gradient: LinearGradient(
+                              colors: [
+                                primary.withValues(alpha: 0.0),
+                                primary,
+                                primary.withValues(alpha: 0.0),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ],
+              ),
             ),
-            BottomProgressIndicatorFooterWidget(),
-          ],
-        ),
+          ),
+
+          // Slim Bottom Progress Bar & Version
+          const BottomProgressIndicatorFooterWidget(),
+        ],
       ),
     );
   }
