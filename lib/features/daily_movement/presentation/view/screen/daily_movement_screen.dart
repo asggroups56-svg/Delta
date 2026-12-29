@@ -12,6 +12,8 @@ import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
 import 'package:my_template/core/utils/common_methods.dart';
 import 'package:my_template/core/utils/in_app_web_links.dart';
+import 'package:my_template/features/daily_invoices/data/models/daily_invoice_models.dart';
+import 'package:my_template/features/daily_invoices/presentation/view/widget/invoice_group_card.dart';
 import 'package:my_template/features/daily_movement/data/models/daily_movement_models.dart';
 import 'package:my_template/features/daily_movement/presentation/view/cubit/daily_movement_cubit.dart';
 import 'package:my_template/features/daily_movement/presentation/view/cubit/daily_movement_state.dart';
@@ -23,7 +25,7 @@ import 'package:my_template/features/reports/data/repository/reports_repo.dart';
 import 'package:my_template/features/reports/presentation/view/screen/cash_voucher_webview_screen.dart';
 import 'package:my_template/features/reports/presentation/view/screen/general_journal_webview_screen.dart';
 import 'package:my_template/features/reports/presentation/view/screen/in_app_web_page_screen.dart';
-import 'package:my_template/features/reports/presentation/view/screen/tax_invoice_webview_screen.dart';
+import 'package:my_template/features/reports/presentation/view/screen/vat_returns_screen.dart';
 import 'package:my_template/features/reports/presentation/view/widget/fullscreen_pdf_viewer_screen.dart';
 
 /// Dark-themed Daily Movement screen (quick actions, purchases, banks).
@@ -123,21 +125,51 @@ class _DailyMovementViewState extends State<_DailyMovementView> {
     );
   }
 
-  void _openTaxInvoice(BuildContext context) {
+  void _openWebPage(BuildContext context, Uri uri, String title) {
     Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => const TaxInvoiceWebViewScreen()),
+      MaterialPageRoute<void>(
+        builder: (_) => InAppWebPageScreen(uri: uri, title: title),
+      ),
     );
   }
 
-  void _openPreliminaryInvoiceApproval(BuildContext context) {
+  void _openVatReturns(BuildContext context) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => InAppWebPageScreen(
-          uri: InAppWebLinks.preliminaryInvoices,
-          title: AppLocaleKey.erpPreliminaryInvoiceApproval.tr(),
-        ),
+        builder: (_) => VatReturnsScreen(reportsRepo: sl<ReportsRepo>()),
       ),
     );
+  }
+
+  void _onExpensesTaxTap(BuildContext context, DailyInvoiceItemData item) {
+    final title = item.titleKey.tr();
+    switch (item.destination) {
+      case DailyInvoiceDestination.taxableExpenses:
+        _openCashVoucher(context, 3);
+      case DailyInvoiceDestination.taxReturns:
+        _openVatReturns(context);
+      case DailyInvoiceDestination.taxReturn:
+        _openWebPage(context, InAppWebLinks.vatReturnEdit, title);
+      case DailyInvoiceDestination.withdrawDepositing:
+        _openWebPage(context, InAppWebLinks.withdrawDepositing, title);
+      case DailyInvoiceDestination.checkSigning:
+        _openWebPage(context, InAppWebLinks.checkSigning, title);
+      case DailyInvoiceDestination.generalJournalWithApproval:
+        _openWebPage(context, InAppWebLinks.generalJournalWithApproval, title);
+      case DailyInvoiceDestination.receiptVoucherWithApproval:
+        _openWebPage(context, InAppWebLinks.receiptVoucherWithApproval, title);
+      case DailyInvoiceDestination.paymentVoucherWithApproval:
+        _openWebPage(context, InAppWebLinks.paymentVoucherWithApproval, title);
+      case DailyInvoiceDestination.taxableExpensesWithApproval:
+        _openWebPage(context, InAppWebLinks.taxableExpensesWithApproval, title);
+      case DailyInvoiceDestination.taxInvoice:
+      case DailyInvoiceDestination.taxPurchases:
+      case DailyInvoiceDestination.preliminaryInvoices:
+      case DailyInvoiceDestination.preliminaryInvoiceApproval:
+      case DailyInvoiceDestination.customers:
+      case DailyInvoiceDestination.supplierMovements:
+        break;
+    }
   }
 
   void _onQuickAction(BuildContext context, QuickActionType type) {
@@ -190,7 +222,6 @@ class _DailyMovementViewState extends State<_DailyMovementView> {
                         SectionTitle(title: AppLocaleKey.erpCoreModules.tr()),
                         Gap(9.h),
                         PurchasesCard(
-                          onTaxInvoiceTap: () => _openTaxInvoice(context),
                           onUploadTap: () =>
                               UploadInvoiceBottomSheetWidget.show(context),
                         ),
@@ -203,9 +234,14 @@ class _DailyMovementViewState extends State<_DailyMovementView> {
                           onRefresh: cubit.refresh,
                           onAccountTap: _openBankReport,
                         ),
-                        Gap(12.h),
-                        PreliminaryInvoiceCard(
-                          onTap: () => _openPreliminaryInvoiceApproval(context),
+                        Gap(16.h),
+                        SectionTitle(
+                          title: DailyInvoicesData.expensesTaxGroup.titleKey.tr(),
+                        ),
+                        Gap(9.h),
+                        InvoiceGroupCard(
+                          items: DailyInvoicesData.expensesTaxGroup.items,
+                          onItemTap: (item) => _onExpensesTaxTap(context, item),
                         ),
                       ],
                     ),

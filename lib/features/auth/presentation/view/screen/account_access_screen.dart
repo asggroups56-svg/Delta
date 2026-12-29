@@ -33,8 +33,10 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
     final saved = CacheHelper.sharedPreferences.getString(
       CacheHelper.selectedModuleKey,
     );
-    _selectedModuleId =
-        workspaceModuleById(saved)?.id ?? workspaceModules.first.id;
+    final savedModule = workspaceModuleById(saved);
+    _selectedModuleId = (savedModule != null && savedModule.isEnabled)
+        ? savedModule.id
+        : workspaceModules.firstWhere((m) => m.isEnabled).id;
   }
 
   Future<void> _continueToLogin() async {
@@ -59,6 +61,7 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
   }
 
   void _selectModule(WorkspaceModule module) {
+    if (!module.isEnabled) return;
     setState(() {
       _selectedModuleId = module.id;
       _moduleError = null;
@@ -174,81 +177,89 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
   }
 
   Widget _buildModuleCard(WorkspaceModule module) {
-    final selected = _selectedModuleId == module.id;
+    final enabled = module.isEnabled;
+    final selected = enabled && _selectedModuleId == module.id;
     return Semantics(
-      button: true,
+      button: enabled,
+      enabled: enabled,
       selected: selected,
       label: module.title(_isArabic),
-      child: InkWell(
-        onTap: () => _selectModule(module),
-        borderRadius: BorderRadius.circular(14),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          constraints: const BoxConstraints(minHeight: 73),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: selected
-                ? AuthColors.surfaceAlt(context)
-                : AuthColors.surface(context),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
+      child: Opacity(
+        opacity: enabled ? 1.0 : 0.45,
+        child: InkWell(
+          onTap: enabled ? () => _selectModule(module) : null,
+          borderRadius: BorderRadius.circular(14),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            constraints: const BoxConstraints(minHeight: 73),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
               color: selected
-                  ? AuthColors.accent(context)
-                  : AuthColors.border(context),
-            ),
-          ),
-          child: Row(
-            // Keep the selection affordance on the left and the module icon
-            // on the right in both language directions.
-            textDirection: ui.TextDirection.ltr,
-            children: [
-              _SelectionMark(selected: selected),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      module.title(_isArabic),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: AuthColors.text(context),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        height: 1.15,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      module.description(_isArabic),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: AuthColors.muted(context),
-                        fontSize: 10,
-                        height: 1.15,
-                      ),
-                    ),
-                  ],
-                ),
+                  ? AuthColors.surfaceAlt(context)
+                  : AuthColors.surface(context),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: selected
+                    ? AuthColors.accent(context)
+                    : AuthColors.border(context),
               ),
-              const SizedBox(width: 12),
-              Container(
-                width: 43,
-                height: 43,
-                decoration: BoxDecoration(
-                  color: module.color.withValues(alpha: 0.11),
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(
-                    color: module.color.withValues(alpha: 0.65),
+            ),
+            child: Row(
+              // Keep the selection affordance on the left and the module icon
+              // on the right in both language directions.
+              textDirection: ui.TextDirection.ltr,
+              children: [
+                if (enabled)
+                  _SelectionMark(selected: selected)
+                else
+                  _SoonHintBadge(isArabic: _isArabic),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        module.title(_isArabic),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AuthColors.text(context),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        module.description(_isArabic),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AuthColors.muted(context),
+                          fontSize: 10,
+                          height: 1.15,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                child: Icon(module.icon, color: module.color, size: 23),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Container(
+                  width: 43,
+                  height: 43,
+                  decoration: BoxDecoration(
+                    color: module.color.withValues(alpha: 0.11),
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(
+                      color: module.color.withValues(alpha: 0.65),
+                    ),
+                  ),
+                  child: Icon(module.icon, color: module.color, size: 23),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -387,6 +398,32 @@ class _SelectionMark extends StatelessWidget {
               color: AuthColors.buttonText(context),
             )
           : null,
+    );
+  }
+}
+
+class _SoonHintBadge extends StatelessWidget {
+  final bool isArabic;
+
+  const _SoonHintBadge({required this.isArabic});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: AuthColors.surfaceAlt(context),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AuthColors.border(context)),
+      ),
+      child: Text(
+        isArabic ? 'قريباً' : 'Soon',
+        style: TextStyle(
+          color: AuthColors.muted(context),
+          fontSize: 9.5,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }

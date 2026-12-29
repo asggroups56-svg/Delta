@@ -9,15 +9,13 @@ import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/theme/app_text_style.dart';
 import 'package:my_template/core/utils/app_locale_key.dart';
 
-/// Purchases core-module card: AI description, tax invoice tile, upload tile
-/// joined by an "or" divider and the smart-capture info banner.
+/// Purchases core-module card: AI description, upload invoice tile
+/// and the smart-capture info banner.
 class PurchasesCard extends StatelessWidget {
-  final VoidCallback onTaxInvoiceTap;
   final VoidCallback onUploadTap;
 
   const PurchasesCard({
     super.key,
-    required this.onTaxInvoiceTap,
     required this.onUploadTap,
   });
 
@@ -68,29 +66,12 @@ class PurchasesCard extends StatelessWidget {
             ],
           ),
           Gap(12.h),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: _ModuleChoiceTile(
-                  icon: Icons.qr_code_2_rounded,
-                  accent: AppColor.erpPurple(context),
-                  title: AppLocaleKey.erpTaxInvoice.tr(),
-                  description: AppLocaleKey.erpTaxInvoiceDesc.tr(),
-                  onTap: onTaxInvoiceTap,
-                ),
-              ),
-              _OrDivider(label: AppLocaleKey.orLabel.tr()),
-              Expanded(
-                child: _ModuleChoiceTile(
-                  icon: Icons.upload_file_rounded,
-                  accent: AppColor.erpAmber(context),
-                  title: AppLocaleKey.erpUploadInvoice.tr(),
-                  description: AppLocaleKey.erpUploadInvoiceDesc.tr(),
-                  onTap: onUploadTap,
-                ),
-              ),
-            ],
+          _ModuleChoiceTile(
+            icon: Icons.upload_file_rounded,
+            accent: AppColor.erpAmber(context),
+            title: AppLocaleKey.erpUploadInvoice.tr(),
+            description: AppLocaleKey.erpUploadInvoiceDesc.tr(),
+            onTap: onUploadTap,
           ),
           Gap(12.h),
           Container(
@@ -280,37 +261,6 @@ class _ModuleChoiceTile extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _OrDivider extends StatelessWidget {
-  final String label;
-
-  const _OrDivider({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 28.r,
-      height: 28.r,
-      margin: EdgeInsets.symmetric(horizontal: 5.w),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColor.erpSurface(context),
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColor.erpBorder(context), width: 1),
-      ),
-      child: Text(
-        label,
-        style: AppTextStyle.erp(
-          context: context,
-          size: 9.5,
-          weight: FontWeight.w700,
-          color: AppColor.erpTextMuted(context),
-          height: 1.1,
         ),
       ),
     );

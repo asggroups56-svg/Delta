@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:my_template/core/routes/routes_name.dart';
-import 'package:my_template/core/custom_widgets/erp_ui/erp_theme_toggle_button.dart';
 import 'package:my_template/core/services/services_locator.dart';
 import 'package:my_template/core/theme/app_colors.dart';
 import 'package:my_template/core/theme/app_text_style.dart';
@@ -53,7 +52,34 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _logout() async {
+  
+    Future<void> _logout() async {
+    final isAr = context.locale.languageCode == 'ar';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(isAr ? 'تسجيل الخروج' : 'Logout'),
+        content: Text(
+          isAr
+              ? 'هل أنت متأكد من رغبتك في تسجيل الخروج؟'
+              : 'Are you sure you want to log out?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(isAr ? 'إلغاء' : 'Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(
+              isAr ? 'خروج' : 'Logout',
+              style: TextStyle(color: AppColor.erpRed(ctx)),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
     await sl<AuthCubit>().logout();
     if (!mounted) return;
     NavigatorMethods.pushReplacementNamed(context, RoutesName.loginScreen);
@@ -232,7 +258,29 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             Gap(6.w),
-                            const ErpThemeToggleButton(),
+                            InkWell(
+                              onTap: _logout,
+                              borderRadius: BorderRadius.circular(12.r),
+                              child: Container(
+                                width: 40.r,
+                                height: 40.r,
+                                decoration: BoxDecoration(
+                                  color: Colors.redAccent.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(12.r),
+                                  
+                                  border: Border.all(
+                                    color: AppColor.borderColor(context),
+                                  ),
+                                ),
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  Icons.logout_rounded,
+                                  size: 20.r,
+                                  color:Colors.redAccent,
+                                ),
+                              ),
+                            ),
+                          // const ErpThemeToggleButton(),
                             Gap(6.w),
                             InkWell(
                               onTap:(){},

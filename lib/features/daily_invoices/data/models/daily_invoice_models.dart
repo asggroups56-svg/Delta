@@ -5,8 +5,10 @@ import 'package:my_template/core/utils/app_locale_key.dart';
 
 /// Navigation targets available from the Daily Invoices screen.
 enum DailyInvoiceDestination {
+  taxInvoice,
   taxPurchases,
   preliminaryInvoices,
+  preliminaryInvoiceApproval,
   customers,
   supplierMovements,
   taxableExpenses,
@@ -63,6 +65,14 @@ class DailyInvoicesData {
         titleKey: AppLocaleKey.erpGroupPurchasesPartners,
         items: [
           DailyInvoiceItemData(
+            id: 'tax_invoice',
+            titleKey: AppLocaleKey.erpTaxInvoice,
+            subtitleKey: AppLocaleKey.erpTaxInvoiceDesc,
+            icon: Icons.qr_code_2_rounded,
+            accent: ErpAccent.purple,
+            destination: DailyInvoiceDestination.taxInvoice,
+          ),
+          DailyInvoiceItemData(
             id: 'tax_purchases',
             titleKey: AppLocaleKey.erpTaxPurchases,
             subtitleKey: AppLocaleKey.erpTaxPurchasesDesc,
@@ -77,6 +87,14 @@ class DailyInvoicesData {
             icon: Icons.pending_actions_rounded,
             accent: ErpAccent.primary,
             destination: DailyInvoiceDestination.preliminaryInvoices,
+          ),
+          DailyInvoiceItemData(
+            id: 'preliminary_invoice_approval',
+            titleKey: AppLocaleKey.erpPreliminaryInvoiceApproval,
+            subtitleKey: AppLocaleKey.erpPreliminaryInvoiceApprovalDesc,
+            icon: Icons.approval_rounded,
+            accent: ErpAccent.purple,
+            destination: DailyInvoiceDestination.preliminaryInvoiceApproval,
           ),
           DailyInvoiceItemData(
             id: 'customers',
@@ -96,10 +114,14 @@ class DailyInvoicesData {
           ),
         ],
       ),
-      DailyInvoiceGroupData(
-        id: 'expenses_tax',
-        titleKey: AppLocaleKey.erpGroupExpensesTax,
-        items: [
+    ],
+  );
+
+  /// Expenses & tax items moved to the Daily Movement screen.
+  static const DailyInvoiceGroupData expensesTaxGroup = DailyInvoiceGroupData(
+    id: 'expenses_tax',
+    titleKey: AppLocaleKey.erpGroupExpensesTax,
+    items: [
           DailyInvoiceItemData(
             id: 'taxable_expenses',
             titleKey: AppLocaleKey.erpTaxableExpenses,
@@ -173,7 +195,5 @@ class DailyInvoicesData {
             destination: DailyInvoiceDestination.taxableExpensesWithApproval,
           ),
         ],
-      ),
-    ],
   );
 }

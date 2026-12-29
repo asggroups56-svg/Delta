@@ -12,6 +12,7 @@ class WorkspaceModule {
   final String descriptionEn;
   final IconData icon;
   final Color color;
+  final bool isEnabled;
 
   const WorkspaceModule({
     required this.id,
@@ -21,6 +22,7 @@ class WorkspaceModule {
     required this.descriptionEn,
     required this.icon,
     required this.color,
+    this.isEnabled = true,
   });
 
   String title(bool isArabic) => isArabic ? titleAr : titleEn;
@@ -46,6 +48,7 @@ const List<WorkspaceModule> workspaceModules = [
     descriptionEn: 'Fixed assets, depreciation and custody',
     icon: Icons.domain_rounded,
     color: AppColor.oceanBlue,
+    isEnabled: false,
   ),
   WorkspaceModule(
     id: 'sales',
@@ -55,6 +58,7 @@ const List<WorkspaceModule> workspaceModules = [
     descriptionEn: 'Invoices, customers and collections',
     icon: Icons.point_of_sale_rounded,
     color: AppColor.indigoLight,
+    isEnabled: false,
   ),
   WorkspaceModule(
     id: 'purchases',
@@ -64,6 +68,7 @@ const List<WorkspaceModule> workspaceModules = [
     descriptionEn: 'Purchase orders, vendors and expenses',
     icon: Icons.shopping_cart_rounded,
     color: AppColor.warningOrange,
+    isEnabled: false,
   ),
   WorkspaceModule(
     id: 'inventory',
@@ -73,6 +78,7 @@ const List<WorkspaceModule> workspaceModules = [
     descriptionEn: 'Items, warehouses and stock movements',
     icon: Icons.inventory_2_rounded,
     color: Color(0xFF7C3AED),
+    isEnabled: false,
   ),
 ];
 
