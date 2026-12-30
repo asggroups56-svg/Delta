@@ -443,7 +443,7 @@
   "erpTaxPurchasesDesc": "فواتير المشتريات الخاضعة للضريبة",
   "erpPreliminaryInvoices": "الفواتير المبدئية",
   "erpPreliminaryInvoicesDesc": "مراجعة الفواتير قبل الاعتماد",
-  "erpCustomers": "العملاء",
+  "erpCustomers": "حركات الماليه للعملاء",
   "erpCustomersDesc": "كشوف وحركات الأرصدة المالية",
   "erpSupplierMovements": "حركة مالية للموردين",
   "erpSupplierMovementsDesc": "حركات وأرصدة الموردين المالية",

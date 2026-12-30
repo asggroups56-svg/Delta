@@ -15,25 +15,27 @@ class SalesAndReturnsChartModel {
       throw const FormatException('Invalid sales and returns response.');
     }
 
-    final months = <MonthlySalesAndReturns>[];
+    final byMonth = <int, MonthlySalesAndReturns>{};
     for (final item in data) {
       if (item is! Map || item.keys.any((key) => key is! String)) {
         throw const FormatException('Invalid monthly sales data.');
       }
-      months.add(
-        MonthlySalesAndReturns.fromJson(Map<String, dynamic>.from(item)),
+      final parsed = MonthlySalesAndReturns.fromJson(
+        Map<String, dynamic>.from(item),
       );
+      byMonth[parsed.monthNumber] = parsed;
     }
-    months.sort((a, b) => a.monthNumber.compareTo(b.monthNumber));
 
-    if (months.length != 12 ||
-        months.asMap().entries.any(
-          (entry) => entry.value.monthNumber != entry.key + 1,
-        )) {
-      throw const FormatException(
-        'Sales and returns response must contain each month exactly once.',
-      );
-    }
+    final months = List<MonthlySalesAndReturns>.generate(12, (index) {
+      final monthNumber = index + 1;
+      return byMonth[monthNumber] ??
+          MonthlySalesAndReturns(
+            monthNumber: monthNumber,
+            sales: 0,
+            salesReturns: 0,
+            netSales: 0,
+          );
+    });
 
     return SalesAndReturnsChartModel(months: months);
   }

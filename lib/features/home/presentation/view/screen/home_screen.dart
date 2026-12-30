@@ -15,6 +15,10 @@ import 'package:my_template/features/company/presentation/view/cubit/company_cub
 import 'package:my_template/features/company/presentation/view/cubit/company_state.dart';
 import 'package:my_template/features/company/presentation/view/screen/company_profile_screen.dart';
 import 'package:my_template/features/company/presentation/view/widget/company_identity_card.dart';
+import 'package:my_template/features/home/data/repository/home_repo.dart';
+import 'package:my_template/features/home/presentation/view/cubit/home_dashboard_cubit.dart';
+import 'package:my_template/features/home/presentation/view/cubit/home_dashboard_state.dart';
+import 'package:my_template/features/home/presentation/view/widget/home_dashboard_format.dart';
 import 'package:my_template/features/knowledge/presentation/view/screen/knowledge_screen.dart';
 import 'package:my_template/features/home/presentation/view/widget/ai_chat_bottom_sheet_widget.dart';
 import 'package:my_template/features/home/presentation/view/widget/ai_fab_widget.dart';
@@ -35,8 +39,21 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  late final HomeDashboardCubit _dashboardCubit;
   int _selectedChartTab = 0;
-  int _selectedMonthIndex = 11;
+  int _selectedMonthIndex = DateTime.now().month - 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _dashboardCubit = HomeDashboardCubit(sl<HomeRepo>())..load();
+  }
+
+  @override
+  void dispose() {
+    _dashboardCubit.close();
+    super.dispose();
+  }
   Future<void> _toggleLanguage() async {
     if (widget.onToggleLanguage != null) {
       widget.onToggleLanguage!();
@@ -122,11 +139,20 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
       floatingActionButton: widget.embeddedInShell ? null : const AiFabWidget(),
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        child: BlocProvider<HomeDashboardCubit>.value(
+          value: _dashboardCubit,
+          child: BlocBuilder<HomeDashboardCubit, HomeDashboardState>(
+            builder: (context, dashState) {
+              return RefreshIndicator(
+                color: AppColor.primaryColor(context),
+                onRefresh: () => _dashboardCubit.load(forceRefresh: true),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
               // 1. الهيدر + المركز المالي الفوري (مطابق للتصميم المرفق)
               BlocBuilder<CompanyCubit, CompanyState>(
                 builder: (context, state) {
@@ -345,7 +371,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         Gap(14.h),
-                        _buildInstantFinancialCenterCard(context, company),
+                        _buildInstantFinancialCenterCard(
+                          context,
+                          company,
+                          dashState,
+                        ),
                       ],
                     ),
                   );
@@ -355,7 +385,7 @@ class _HomeScreenState extends State<HomeScreen> {
               // 3. تحليل الأداء الشهري
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: _buildMonthlyPerformanceCard(context),
+                child: _buildMonthlyPerformanceCard(context, dashState),
               ),
               Gap(20.h),
               // 3. الشجرات المحاسبية (وصول سريع)
@@ -432,6 +462,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               Gap(widget.embeddedInShell ? 110.h : 90.h),
             ],
+          ),
+        ),
+              );
+            },
           ),
         ),
       ),
@@ -540,10 +574,33 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildInstantFinancialCenterCard(
     BuildContext context,
     dynamic company,
+    HomeDashboardState dashState,
   ) {
     final isAr = context.locale.languageCode == 'ar';
     final journalConfig = company?.deltaconfig ?? '1';
     final isJrlUpdated = company?.jrlUpdate == 1;
+    final metrics = dashState.metrics;
+    final netSalesText = metrics != null
+        ? '${HomeDashboardFormat.moneyFull(metrics.totalNetSales, isArabic: isAr)} '
+        : (dashState.isLoading ? '... ' : '— ');
+    final bestMonth = metrics?.bestSalesMonth;
+    final bestMonthText = bestMonth != null
+        ? (isAr
+              ? 'أفضل شهر: ${HomeDashboardFormat.monthLong(bestMonth.monthNumber, isArabic: true)}'
+              : 'Best: ${HomeDashboardFormat.monthLong(bestMonth.monthNumber, isArabic: false)}')
+        : (dashState.isLoading
+              ? (isAr ? 'جاري التحميل...' : 'Loading...')
+              : (isAr ? 'لا توجد بيانات' : 'No data'));
+    final netCashFlowText = metrics != null
+        ? '${HomeDashboardFormat.moneyFull(metrics.netCashFlow, isArabic: isAr)} '
+        : (dashState.isLoading ? '... ' : '— ');
+    final flowStatusText = metrics != null
+        ? (metrics.netCashFlow >= 0
+              ? (isAr ? 'تدفق إيجابي مستقر' : 'Stable positive flow')
+              : (isAr ? 'تدفق سلبي يحتاج متابعة' : 'Negative cash flow'))
+        : (dashState.isLoading
+              ? (isAr ? 'جاري التحميل...' : 'Loading...')
+              : (isAr ? 'لا توجد بيانات' : 'No data'));
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
@@ -638,7 +695,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         text: TextSpan(
                           children: [
                             TextSpan(
-                              text: '430,265 ',
+                              text: netSalesText,
                               style: AppTextStyle.bigNumber(context),
                             ),
                             TextSpan(
@@ -663,7 +720,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           Gap(4.w),
                           Expanded(
                             child: Text(
-                              isAr ? 'أفضل شهر: ديسمبر' : 'Best: December',
+                              bestMonthText,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -706,7 +763,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         text: TextSpan(
                           children: [
                             TextSpan(
-                              text: '15,620.5 ',
+                              text: netCashFlowText,
                               style: AppTextStyle.bigNumber(
                                 context,
                                 color: AppColor.erpTextPrimary(context),
@@ -725,7 +782,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       Gap(6.h),
                       Text(
-                        isAr ? 'تدفق إيجابي مستقر' : 'Stable positive flow',
+                        flowStatusText,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -745,7 +802,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildMonthlyPerformanceCard(BuildContext context) {
+  Widget _buildMonthlyPerformanceCard(
+    BuildContext context,
+    HomeDashboardState dashState,
+  ) {
     final isAr = context.locale.languageCode == 'ar';
     final isSales = _selectedChartTab == 0;
     final months = isAr
@@ -777,43 +837,61 @@ class _HomeScreenState extends State<HomeScreen> {
             'Nov',
             'Dec',
           ];
-    final ratios = isSales
-        ? [
-            0.12,
-            0.18,
-            0.22,
-            0.15,
-            0.28,
-            0.20,
-            0.08,
-            0.10,
-            0.16,
-            0.11,
-            0.09,
-            0.92,
-          ]
-        : [
-            0.20,
-            0.35,
-            0.28,
-            0.40,
-            0.32,
-            0.45,
-            0.18,
-            0.25,
-            0.42,
-            0.30,
-            0.55,
-            0.78,
-          ];
+
+    final metrics = dashState.metrics;
+    final hasTabSeries = metrics != null &&
+        (isSales
+            ? metrics.salesMonths.length == 12
+            : metrics.flowMonths.length == 12);
+    final values = !hasTabSeries
+        ? List<double>.filled(12, 0)
+        : (isSales
+              ? metrics.salesMonths.map((m) => m.netSales).toList()
+              : metrics.flowMonths
+                    .map((m) => m.income - m.expenses)
+                    .toList());
+    final maxVal = values.fold<double>(
+      0,
+      (prev, v) => v.abs() > prev ? v.abs() : prev,
+    );
+    final ratios = values
+        .map(
+          (v) => maxVal <= 0
+              ? 0.08
+              : (v.abs() / maxVal).clamp(0.08, 1.0),
+        )
+        .toList();
+
     final activeColor = isSales
         ? AppColor.primaryColor(context)
         : AppColor.erpGreen(context);
-    final selectedMonth = months[_selectedMonthIndex.clamp(0, 11)];
-    final selectedAmount =
-        ((ratios[_selectedMonthIndex.clamp(0, 11)] * (isSales ? 776000 : 20000))
-                .round())
-            .toString();
+    final selectedIdx = _selectedMonthIndex.clamp(0, 11);
+    final selectedMonth = months[selectedIdx];
+    final selectedAmount = hasTabSeries
+        ? HomeDashboardFormat.moneyFull(values[selectedIdx], isArabic: isAr)
+        : '—';
+    String secondarySummary;
+    if (hasTabSeries) {
+      if (isSales) {
+        final m = metrics.salesMonths[selectedIdx];
+        secondarySummary = isAr
+            ? 'مبيعات ${HomeDashboardFormat.moneyCompact(m.sales, isArabic: true)} • مرتجعات ${HomeDashboardFormat.moneyCompact(m.salesReturns, isArabic: true)}'
+            : 'Sales ${HomeDashboardFormat.moneyCompact(m.sales, isArabic: false)} • Returns ${HomeDashboardFormat.moneyCompact(m.salesReturns, isArabic: false)}';
+      } else {
+        final m = metrics.flowMonths[selectedIdx];
+        secondarySummary = isAr
+            ? 'إيرادات ${HomeDashboardFormat.moneyCompact(m.income, isArabic: true)} • مصروفات ${HomeDashboardFormat.moneyCompact(m.expenses, isArabic: true)}'
+            : 'Income ${HomeDashboardFormat.moneyCompact(m.income, isArabic: false)} • Expenses ${HomeDashboardFormat.moneyCompact(m.expenses, isArabic: false)}';
+      }
+    } else if (dashState.isLoading) {
+      secondarySummary = isAr ? 'جاري تحميل البيانات...' : 'Loading data...';
+    } else if (dashState.errorMessage != null) {
+      secondarySummary = isAr
+          ? 'تعذر التحميل • اسحب للتحديث'
+          : 'Load failed • Pull to refresh';
+    } else {
+      secondarySummary = '';
+    }
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
@@ -935,21 +1013,32 @@ class _HomeScreenState extends State<HomeScreen> {
                     tabularNumbers: true,
                   ),
                 ),
-                Text(
-                  isSales
-                      ? (isAr
-                            ? 'مبيعات 357k • مرتجعات -357k'
-                            : 'Sales 357k • Returns -357k')
-                      : (isAr ? 'تدفق إيجابي مستقر' : 'Stable positive flow'),
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w600,
-                    color: AppColor.darkTextColor(context),
+                Flexible(
+                  child: Text(
+                    secondarySummary,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColor.darkTextColor(context),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
+          if (dashState.isLoading || dashState.isRefreshing) ...[
+            Gap(8.h),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4.r),
+              child: LinearProgressIndicator(
+                minHeight: 2.5.h,
+                color: activeColor,
+                backgroundColor: activeColor.withValues(alpha: 0.14),
+              ),
+            ),
+          ],
           Gap(16.h),
           SizedBox(
             height: 150.h,

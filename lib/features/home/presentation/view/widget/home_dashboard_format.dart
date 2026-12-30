@@ -68,7 +68,7 @@ class HomeDashboardFormat {
   ];
 
   static String moneyFull(double value, {required bool isArabic}) {
-    return NumberFormat('#,##0', isArabic ? 'ar' : 'en').format(value);
+    return NumberFormat('#,##0.##', 'en').format(value);
   }
 
   static String moneyCompact(double value, {required bool isArabic}) {

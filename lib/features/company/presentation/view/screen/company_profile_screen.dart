@@ -37,7 +37,6 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     await context.setLocale(Locale(next));
     if (mounted) setState(() {});
   }
- 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<CompanyProfileCubit>(
@@ -46,38 +45,30 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     );
   }
 }
-
 class _CompanyProfileView extends StatefulWidget {
   final VoidCallback onToggleLanguage;
-
   const _CompanyProfileView({required this.onToggleLanguage});
-
   @override
   State<_CompanyProfileView> createState() => _CompanyProfileViewState();
 }
-
 class _CompanyProfileViewState extends State<_CompanyProfileView> {
   static const String _fiscalKey = 'fiscal';
   static const String _journalKey = 'journal';
   static const String _addressKey = 'address';
   static const String _taxKey = 'tax';
   static const String _settingsKey = 'settings';
-
   final Set<String> _expanded = <String>{};
-
   void _toggle(String key) {
     setState(() {
       if (!_expanded.add(key)) _expanded.remove(key);
     });
   }
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CompanyProfileCubit, CompanyProfileState>(
       builder: (context, state) {
         final data = state.data;
         final cubit = context.read<CompanyProfileCubit>();
-
         return Scaffold(
           backgroundColor: AppColor.erpBackground(context),
           body: Column(

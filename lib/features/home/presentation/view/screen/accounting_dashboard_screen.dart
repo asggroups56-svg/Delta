@@ -306,8 +306,8 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
                 icon: Icons.swap_horiz_rounded,
                 accent: const Color(0xFF0F766E),
                 title: _t(
-                  'العملاء',
-                  'Customers',
+                  "حركات الماليه للعملاء",
+                  'Customers Financial Transactions',
                 ),
                 subtitle: _t(
                   'كشوف وحركات الأرصدة المالية',
@@ -316,8 +316,8 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
                 onTap: () => _openWebPage(
                   InAppWebLinks.customersSuppliersTransactions,
                   _t(
-                    'العملاء',
-                    'Customers',
+                    "حركات الماليه للعملاء",
+                    'Customers Financial Transactions',
                   ),
                 ),
               ),

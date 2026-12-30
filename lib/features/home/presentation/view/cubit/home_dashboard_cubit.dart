@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/models/home_dashboard_metrics.dart';
@@ -29,34 +30,46 @@ class HomeDashboardCubit extends Cubit<HomeDashboardState> {
       ),
     );
 
-    try {
-      final responses = await Future.wait<Object>([
-        _repo.getSalesAndReturnsChart(forceRefresh: forceRefresh),
-        _repo.getIncomeAndExpensesChart(forceRefresh: forceRefresh),
-      ]);
-      if (isClosed) return;
+    SalesAndReturnsChartModel? sales;
+    IncomeAndExpensesChartModel? flow;
+    Object? lastError;
 
-      final sales = responses[0] as SalesAndReturnsChartModel;
-      final flow = responses[1] as IncomeAndExpensesChartModel;
+    await Future.wait([
+      _repo.getSalesAndReturnsChart(forceRefresh: forceRefresh).then((value) {
+        sales = value;
+      }).catchError((Object error) {
+        lastError = error;
+        debugPrint('HomeDashboardCubit sales error: $error');
+      }),
+      _repo.getIncomeAndExpensesChart(forceRefresh: forceRefresh).then((value) {
+        flow = value;
+      }).catchError((Object error) {
+        lastError = error;
+        debugPrint('HomeDashboardCubit flow error: $error');
+      }),
+    ]);
 
-      emit(
-        HomeDashboardState(
-          metrics: HomeDashboardMetrics(
-            salesMonths: sales.months,
-            flowMonths: flow.months,
-          ),
-          refreshCount: refreshCount,
-        ),
-      );
-    } catch (_) {
-      if (isClosed) return;
+    if (isClosed) return;
+
+    if (sales == null && flow == null) {
       emit(
         HomeDashboardState(
           metrics: state.metrics,
-          errorMessage: 'Unable to load dashboard data.',
+          errorMessage: lastError?.toString() ?? 'Unable to load dashboard data.',
           refreshCount: refreshCount,
         ),
       );
+      return;
     }
+
+    emit(
+      HomeDashboardState(
+        metrics: HomeDashboardMetrics(
+          salesMonths: sales?.months ?? state.metrics?.salesMonths ?? const [],
+          flowMonths: flow?.months ?? state.metrics?.flowMonths ?? const [],
+        ),
+        refreshCount: refreshCount,
+      ),
+    );
   }
 }

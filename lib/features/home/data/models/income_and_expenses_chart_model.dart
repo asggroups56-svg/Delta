@@ -15,25 +15,26 @@ class IncomeAndExpensesChartModel {
       throw const FormatException('Invalid income and expenses response.');
     }
 
-    final months = <MonthlyIncomeAndExpenses>[];
+    final byMonth = <int, MonthlyIncomeAndExpenses>{};
     for (final item in data) {
       if (item is! Map || item.keys.any((key) => key is! String)) {
         throw const FormatException('Invalid monthly chart data.');
       }
-      months.add(
-        MonthlyIncomeAndExpenses.fromJson(Map<String, dynamic>.from(item)),
+      final parsed = MonthlyIncomeAndExpenses.fromJson(
+        Map<String, dynamic>.from(item),
       );
+      byMonth[parsed.monthNumber] = parsed;
     }
-    months.sort((a, b) => a.monthNumber.compareTo(b.monthNumber));
 
-    if (months.length != 12 ||
-        months.asMap().entries.any(
-          (entry) => entry.value.monthNumber != entry.key + 1,
-        )) {
-      throw const FormatException(
-        'Income and expenses response must contain each month exactly once.',
-      );
-    }
+    final months = List<MonthlyIncomeAndExpenses>.generate(12, (index) {
+      final monthNumber = index + 1;
+      return byMonth[monthNumber] ??
+          MonthlyIncomeAndExpenses(
+            monthNumber: monthNumber,
+            income: 0,
+            expenses: 0,
+          );
+    });
 
     return IncomeAndExpensesChartModel(months: months);
   }

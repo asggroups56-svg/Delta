@@ -25,6 +25,37 @@ class ServerFailure extends Failure {
     try {
       final statusCode = dioError.response?.statusCode;
 
+      // Attempt to parse raw response data into a Map<String, dynamic>
+      final raw = dioError.response?.data;
+      Map<String, dynamic>? map;
+      if (raw != null) {
+        if (raw is Map<String, dynamic>) {
+          map = raw;
+        } else if (raw is Map) {
+          map = Map<String, dynamic>.from(raw);
+        } else if (raw is String) {
+          try {
+            final decoded = jsonDecode(raw);
+            if (decoded is Map) map = Map<String, dynamic>.from(decoded);
+          } catch (_) {
+            map = null;
+          }
+        } else if (raw is List<int>) {
+          try {
+            final decoded = jsonDecode(utf8.decode(raw));
+            if (decoded is Map) map = Map<String, dynamic>.from(decoded);
+          } catch (_) {
+            map = null;
+          }
+        }
+      }
+
+      final errorDescription =
+          map?['error_description'] ?? map?['errorDescription'];
+      if (errorDescription is String && errorDescription.trim().isNotEmpty) {
+        return ServerFailure(errorDescription.trim(), statusCode: statusCode);
+      }
+
       // Handle 404 and 401/403 status codes with localized Arabic messages
       if (statusCode == StatusCode.notFound || statusCode == 404) {
         return ServerFailure('لا توجد بيانات', statusCode: 404);
@@ -34,28 +65,6 @@ class ServerFailure extends Failure {
       }
       if (statusCode == StatusCode.forbidden || statusCode == 403) {
         return ServerFailure('لا توجد صلاحيات', statusCode: 403);
-      }
-
-      // Attempt to parse raw response data into a Map<String, dynamic>
-      final raw = dioError.response?.data;
-      Map<String, dynamic>? map;
-      if (raw != null) {
-        if (raw is Map<String, dynamic>) {
-          map = raw;
-        } else if (raw is String) {
-          try {
-            map = jsonDecode(raw) as Map<String, dynamic>;
-          } catch (_) {
-            map = null;
-          }
-        } else if (raw is List<int>) {
-          try {
-            final decoded = utf8.decode(raw);
-            map = jsonDecode(decoded) as Map<String, dynamic>;
-          } catch (_) {
-            map = null;
-          }
-        }
       }
 
       final languageCode = dioError.requestOptions.headers['Accept-Language']
@@ -118,10 +127,9 @@ class ServerFailure extends Failure {
         }
       }
 
-      if (response is Map<String, dynamic> &&
-          response['message'] is String &&
-          (response['message'] as String).trim().isNotEmpty) {
-        return ServerFailure(response['message'] as String, statusCode: statusCode);
+      final serverMessage = _responseMessage(response);
+      if (serverMessage != null) {
+        return ServerFailure(serverMessage, statusCode: statusCode);
       }
 
       switch (statusCode) {
@@ -150,6 +158,8 @@ String? _responseMessage(dynamic response) {
   }
   if (response is Map) {
     for (final key in const [
+      'error_description',
+      'errorDescription',
       'message',
       'Message',
       'detail',
@@ -186,7 +196,15 @@ String? _localizedResponseMessage(Map<String, dynamic> response, bool isArabic) 
     final value = response[key];
     if (value is String && value.trim().isNotEmpty) return value;
   }
-  for (final key in const ['message', 'Message', 'detail', 'title', 'error']) {
+  for (final key in const [
+    'error_description',
+    'errorDescription',
+    'message',
+    'Message',
+    'detail',
+    'title',
+    'error',
+  ]) {
     final value = response[key];
     if (value is String && value.trim().isNotEmpty) return value;
   }

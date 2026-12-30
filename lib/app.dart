@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:bot_toast/bot_toast.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -13,7 +12,6 @@ import 'core/services/services_locator.dart';
 import 'core/theme/cubit/app_theme_cubit.dart';
 import 'core/theme/style.dart';
 import 'core/theme/theme_enum.dart';
-
 class DeltaApp extends StatefulWidget {
   const DeltaApp({super.key});
 

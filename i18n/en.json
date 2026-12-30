@@ -443,7 +443,7 @@
   "erpTaxPurchasesDesc": "VAT purchase invoices",
   "erpPreliminaryInvoices": "Preliminary Invoices",
   "erpPreliminaryInvoicesDesc": "Review invoices before approval",
-  "erpCustomers": "Customers",
+  "erpCustomers": "Customers Financial Transactions",
   "erpCustomersDesc": "Statements and balance movements",
   "erpSupplierMovements": "Supplier Financial Movements",
   "erpSupplierMovementsDesc": "Supplier movements and balances",
